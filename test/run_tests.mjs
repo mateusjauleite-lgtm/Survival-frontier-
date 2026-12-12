@@ -90,10 +90,10 @@ check('canon fixes Three.js as the permanent engine',
   canonIndex.includes('permanent Three.js engine'));
 check('locked v3.0.1 Bible hash matches CANON.md',
   bibleHash === expectedBibleHash && canonIndex.includes(expectedBibleHash), bibleHash);
-check('package identity points at Survival Frontier',
-  packageMeta.name === 'survival-frontier' && packageMeta.repository?.url?.includes('Survival-frontier-'));
-check('public document uses the Survival Frontier identity',
-  indexHtml.includes('<title>Survival Frontier</title>') && !/Space You Land/i.test(indexHtml));
+check('package identity points at Star Frontier',
+  packageMeta.name === 'star-frontier' && packageMeta.repository?.url?.includes('Survival-frontier-'));
+check('public document uses the Star Frontier identity',
+  indexHtml.includes('<title>Star Frontier</title>') && !/Space You Land|Survival Frontier/i.test(indexHtml));
 check('asset provenance manifest has unique, complete local records',
   assetManifest.assets.length > 0 &&
   new Set(assetManifest.assets.map(asset => asset.assetId)).size === assetManifest.assets.length &&
