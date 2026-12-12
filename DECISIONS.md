@@ -7,16 +7,16 @@ history remains visible in git, `HANDOFF.md`, and `CHANGELOG.md`.
 
 ## Product and delivery
 
-1. **Three.js is the current game runtime.** Star Frontier is currently delivered as a
-   browser game from this repository. Unreal Engine and Unity are not target runtimes.
+1. **Three.js is the permanent game runtime.** SYL is built and released as a
+   browser game. Unreal Engine and Unity are not target runtimes.
 2. **One responsive client.** `index.html` is the product entry for phone and
    desktop browsers. Phone/touch is primary and full fidelity. `desktop.html`
    is a preserved, on-hold legacy experiment.
 3. **Canonical public route.** The game is hosted at
-   `(no public hosted URL has been established for this repository)`. The game repository owns
+   `https://www.heartbeatobservatory.com/games/syl/`. The game repository owns
    source; the Heartbeat repository contains the deployed mirror.
 4. **No assumed mobile downgrade.** Performance changes require measurements on
-   the deployed game and the target physical device. Optimize the measured
+   the deployed game and Jaron's physical phone. Optimize the measured
    bottleneck without removing state-bearing physical detail.
 
 ## World and physics

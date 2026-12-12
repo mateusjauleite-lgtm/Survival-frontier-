@@ -1,3 +1,14 @@
+## 2026-12-12 — Star Frontier identity consolidation
+
+- Established **Star Frontier** as the sole public product identity for the imported playable foundation.
+- Replaced inherited operational instructions that redirected work to the source project's owner, hosting site, and repository.
+- Preserved original source attribution, MIT licensing, and historical source documents under `docs/source/`.
+- Updated active product documentation, browser entry labels, desktop experiment labels, and asset metadata.
+- No gameplay systems were removed or imported from Star Frontier Principal or Beta.
+- Validation status for this change is recorded in the pull request; browser and physical Android testing remain separate gates.
+
+---
+
 # CHANGELOG.md
 
 > Historical record only. Older entries preserve what was believed and shipped
