@@ -1,4 +1,4 @@
-# STAR FRONTIER — Architecture
+# SURVIVAL FRONTIER — Architecture
 
 **Status:** Foundation / initial architecture  
 **Repository:** `mateusjauleite-lgtm/Survival-frontier-`  
@@ -8,7 +8,7 @@
 
 Build an independent game foundation for one continuous, explorable universe: from Earth's surface through the atmosphere and orbit to deep space.
 
-The Star Frontier repository is its own project. It does not inherit the runtime, directory structure, dependencies, or implementation choices of Principal or Beta by default.
+The Survival Frontier repository is its own project. It does not inherit the runtime, directory structure, dependencies, or implementation choices of Principal or Beta by default.
 
 ## 2. Architectural principles
 
@@ -140,14 +140,15 @@ Each record should state the context, decision, alternatives considered, consequ
 
 ## 10. Current status and next steps
 
-The repository now contains the imported playable Three.js foundation in addition to this destination architecture. The imported snapshot includes traversal, character movement, ship flight/building, HUD, inventory, crafting, local saves, and optional realtime presence. These features are inherited V1 behavior and are not proof that the proposed server-authoritative universe architecture is implemented. No systems from Star Frontier Principal or Star Frontier Beta have been imported.
+At this stage, this repository contains the architecture definition only. No gameplay code or modules from Principal or Beta have been imported.
 
 Recommended sequence:
 
-1. Complete the branding, provenance, dependency, and license audit for the imported playable baseline.
-2. Re-run the imported regression suite and local server smoke checks.
-3. Perform browser and target-device testing when the required environments are available.
-4. Record the actual runtime boundaries and remaining limitations.
-5. Only after baseline approval, audit candidate modules from Principal and Beta against the integration policy.
+1. Confirm repository baseline and document the current toolchain.
+2. Choose the minimal application/runtime stack based on the target Android device and browser requirements.
+3. Define the Core Runtime lifecycle and the first rendering contract.
+4. Produce the first Earth globe prototype.
+5. Add surface approach and the initial Character Runtime.
+6. Audit candidate modules from Principal and Beta against the integration policy.
 
 **Change-control rule:** diagnose and correct the smallest evidenced cause first. Expand scope or change architecture only when evidence shows that the current boundary is insufficient and the change is approved.

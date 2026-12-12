@@ -1,12 +1,12 @@
-# Star Frontier — Project Canon
+# Survival Frontier — Project Canon
 
 ## Product identity
 
-The public product name is **Star Frontier**. Browser titles, menus, HUD, player-facing messages, package metadata, and public presentation must use this identity.
+The public product name is **Survival Frontier**. Browser titles, menus, HUD, player-facing messages, package metadata, and public presentation must use this identity.
 
 ## Engine and platform
 
-Star Frontier is a browser-based 3D game built on the permanent Three.js engine. Mobile browsers and touchscreen input are first-class targets; desktop browsers use the same responsive gameplay entry at `index.html`.
+Survival Frontier is a browser-based 3D game built on the permanent Three.js engine. Mobile browsers and touchscreen input are first-class targets; desktop browsers use the same responsive gameplay entry at `index.html`.
 
 ## Imported foundation and provenance
 
@@ -20,9 +20,9 @@ The imported source's locked v3.0.1 universe Bible remains unmodified as source 
 
 ## Authority and boundaries
 
-1. This document governs Star Frontier's public identity and destination-level product decisions.
+1. This document governs Survival Frontier's public identity and destination-level product decisions.
 2. `ARCHITECTURE.md` governs destination architecture and integration boundaries.
-3. `docs/source/` contains historical source-project documentation and attribution; it does not override Star Frontier identity.
+3. `docs/source/` contains historical source-project documentation and attribution; it does not override Survival Frontier identity.
 4. Imported code and source tests are evidence of existing behavior, not proof that every feature is production-ready.
 5. Do not integrate Star Frontier systems until the imported gameplay baseline has been validated and approved.
 6. Preserve continuous traversal and avoid introducing blocking loading screens as a convenience.

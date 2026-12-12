@@ -1,4 +1,6 @@
-# SYL Canon Traceability
+# Star Frontier Canon Traceability
+
+This is a traceability view of the imported source design and its current implementation. References to the source canon are retained for provenance; they do not rename the Star Frontier product.
 
 This matrix prevents implemented V1 behavior from being mistaken for completed
 canon. Status values are `implemented`, `partial`, `legacy-conflict`, or
