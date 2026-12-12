@@ -1,0 +1,156 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.js'
+      - '.github/workflows/android-apk.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.js'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build installable Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Set Android version
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          gradle = Path("android/app/build.gradle")
+          content = gradle.read_text()
+          run_number = os.environ["GITHUB_RUN_NUMBER"]
+          content, count = re.subn(r'versionCode\s+\d+', f'versionCode {run_number}', content, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionCode in generated build.gradle")
+          content, count = re.subn(r'versionName\s+"[^"]+"', f'versionName "0.1.{run_number}"', content, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionName in generated build.gradle")
+          gradle.write_text(content)
+          PY
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android sdkmanager was not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          "$SDKMANAGER" --licenses < <(yes) >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configure release signing when secrets exist
+        id: signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.STAR_FRONTIER_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.STAR_FRONTIER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.STAR_FRONTIER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.STAR_FRONTIER_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/star-frontier-release.jks"
+            {
+              echo "storeFile=$RUNNER_TEMP/star-frontier-release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/keystore.properties
+            cat >> android/app/build.gradle <<'GRADLE'
+
+          def keystoreProperties = new Properties()
+          def keystoreFile = rootProject.file("keystore.properties")
+          if (keystoreFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystoreFile))
+              android {
+                  signingConfigs {
+                      release {
+                          storeFile file(keystoreProperties['storeFile'])
+                          storePassword keystoreProperties['storePassword']
+                          keyAlias keystoreProperties['keyAlias']
+                          keyPassword keystoreProperties['keyPassword']
+                      }
+                  }
+                  buildTypes {
+                      release {
+                          signingConfig signingConfigs.release
+                      }
+                  }
+              }
+          }
+          GRADLE
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Release secrets not configured; producing debug APK."
+          fi
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          if [[ "${{ steps.signing.outputs.release }}" == "true" ]]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-frontier-apk-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
