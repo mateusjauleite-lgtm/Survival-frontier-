@@ -921,6 +921,7 @@ console.log('\n== 11. Retired layers stay retired ==');
   // spaceProps.js is preserved as migration evidence but must not be wired
   // into the client. If someone re-imports it, this fails.
   const mainSrc = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8');
+  check('main.js uses Star Frontier boot branding', mainSrc.includes("'STAR FRONTIER<br>'") && !/SURVIVAL FRONTIER/i.test(mainSrc));
   check('main.js does not import spaceProps', !/from\s+'\.\/world\/spaceProps\.js'/.test(mainSrc));
   check('main.js never constructs SpaceProps', !/new\s+SpaceProps/.test(mainSrc));
   check('SpaceProps module is marked RETIRED',

@@ -627,7 +627,7 @@ if (SaveSystem.hasSave()) {
   ui.showToast('Save found — press F9 to continue, or play fresh.', 6000);
 }
 ui.showCenter(
-  'SURVIVAL FRONTIER<br>' +
+  'STAR FRONTIER<br>' +
   '<span class="dim">Your ship is damaged. Gather crates (F), repair and fuel it (B), then fly to another world.<br>' +
   (touchActive
     ? 'Left stick flies · right stick banks/pitches · DESCEND lands. Or board the civil transport at a terminal.</span>'

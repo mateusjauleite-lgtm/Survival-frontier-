@@ -99,13 +99,13 @@ For each candidate module:
 1. Identify its source repository, branch, commit, and version.
 2. Record its purpose, ownership, dependencies, and runtime assumptions.
 3. Inspect its entry points, data contracts, side effects, and platform requirements.
-4. Identify duplicated responsibilities and conflicts with Survival's system boundaries.
+4. Identify duplicated responsibilities and conflicts with Star Frontier's system boundaries.
 5. Run the relevant tests or reproduce the claimed behavior where possible.
 6. Decide whether to adopt, adapt, defer, or reject it.
 7. Record the decision and rationale in `docs/integration/` or an architecture decision record.
 8. Integrate only the approved module through a reviewed change.
 
-No module is approved merely because it builds in its source project. No source project is modified as part of Survival integration work.
+No module is approved merely because it builds in its source project. No source project is modified as part of Star Frontier integration work.
 
 ## 7. First playable milestone
 
