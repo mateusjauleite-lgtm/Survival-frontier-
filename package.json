@@ -1,7 +1,7 @@
 {
-  "name": "survival-frontier",
+  "name": "star-frontier",
   "version": "0.5.0",
-  "description": "Survival Frontier — a Three.js planetary exploration and survival game for mobile and desktop browsers.",
+  "description": "Star Frontier — a Three.js planetary exploration and survival game for mobile and desktop browsers.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
