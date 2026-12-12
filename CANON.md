@@ -1,61 +1,32 @@
-# Space You Land — Canon Index
+# Survival Frontier — Project Canon
 
-Owner: Jaron K. Bragg
+## Product identity
 
-Canonical public game: https://www.heartbeatobservatory.com/games/syl/
+The public product name is **Survival Frontier**. Browser titles, menus, HUD, player-facing messages, package metadata, and public presentation must use this identity.
 
-Source repository: https://github.com/JaronKBragg7337/SYL-Full-Game
+## Engine and platform
 
-Deployment mirror: https://github.com/JaronKBragg7337/heartbeat-observatory/tree/main/games/syl
+Survival Frontier is a browser-based 3D game built on the permanent Three.js engine. Mobile browsers and touchscreen input are first-class targets; desktop browsers use the same responsive gameplay entry at `index.html`.
 
-Space You Land is the full, permanent Three.js browser game. It is not a
-prototype for Unreal Engine or Unity. Phone/touch is a first-class,
-full-fidelity play path. Desktop browsers run the same responsive game.
+## Imported foundation and provenance
 
-## Effective canon
+The gameplay foundation was imported from [JaronKBragg7337/SYL-Full-Game](https://github.com/JaronKBragg7337/SYL-Full-Game), source commit `8db1f2d1727a15927a6e475a7494687d8828acbb`.
 
-Read these sources in this order:
+Original author and contributors: **Jaron K. Bragg and contributors**. The imported source is licensed under MIT; the original copyright and license terms remain in `LICENSE`. Historical source documents, including the original canon and architecture, are preserved under `docs/source/`.
 
-1. `docs/canon/SYL_CANON_AMENDMENTS.md`, newest accepted amendment first, only
-   where it explicitly changes or extends an earlier rule.
-2. `docs/canon/SYL_UNIVERSE_CODEX_v3.0.1.md`, the locked owner-supplied design
-   Bible.
-3. `DECISIONS.md`, for implementation decisions that do not conflict with
-   canon.
-4. `VISION.md` and `ARCHITECTURE.md`, which derive product and technical
-   contracts from the sources above.
-5. `ROADMAP.md`, implementation status, and current code.
-6. `HANDOFF.md` and `CHANGELOG.md`, which are historical records only.
+The imported source's locked v3.0.1 universe Bible remains unmodified as source material. Its SHA-256 is:
 
-If code, tests, README text, or an old handoff contradicts canon, the code or
-document is technical debt. It does not redefine SYL.
+`347b809e9205a574f94b4c624f92f8588fdb74dccafd596585068a54138d57ec`
 
-## Locked-document rule
+## Authority and boundaries
 
-`docs/canon/SYL_UNIVERSE_CODEX_v3.0.1.md` is immutable after its preservation
-commit. Do not correct, reorganize, modernize, or silently merge later
-decisions into it. Record later owner decisions as new append-only amendments.
+1. This document governs Survival Frontier's public identity and destination-level product decisions.
+2. `ARCHITECTURE.md` governs destination architecture and integration boundaries.
+3. `docs/source/` contains historical source-project documentation and attribution; it does not override Survival Frontier identity.
+4. Imported code and source tests are evidence of existing behavior, not proof that every feature is production-ready.
+5. Do not integrate Star Frontier systems until the imported gameplay baseline has been validated and approved.
+6. Preserve continuous traversal and avoid introducing blocking loading screens as a convenience.
 
-A replacement Bible version may be created only when Jaron explicitly approves
-a new version. The old version remains in the repository.
+## Validation truth
 
-## Scope boundaries
-
-- Fable Survival is a separate game. Never use its route, code, saves, or
-  product identity as SYL canon.
-- `desktop.html` and `src/desktop/` are preserved, on-hold experiments. They are
-  not the official product, a separate PC edition, or a higher-fidelity
-  authority.
-- The current V1 code is migration evidence and a source of proven planetary
-  traversal techniques. It is not the definition of the finished game.
-- The source repository is authoritative for game source. The website
-  repository contains the deployed mirror at `games/syl/`.
-- `docs/canon/SYL_ORIGINAL_SPACE_GAME_CONCEPT.md` preserves the earlier design
-  origin as historical context. It cannot override the Bible or amendments.
-
-## Integrity
-
-The SHA-256 of the locked v3.0.1 Bible is recorded here after its preservation
-commit and must be checked before any future canon migration:
-
-`SHA-256: 347b809e9205a574f94b4c624f92f8588fdb74dccafd596585068a54138d57ec`
+Headless tests validate only the contracts they exercise. Browser, mobile-device, multiplayer-service, persistence, and hosted-server behavior require separate verification.

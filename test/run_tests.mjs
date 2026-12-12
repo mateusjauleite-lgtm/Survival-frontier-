@@ -75,8 +75,9 @@ function sha256File(path) {
 }
 
 console.log('\n== 0. Product truth and locked canon ==');
-const canonicalUrl = 'https://www.heartbeatobservatory.com/games/syl/';
+const sourceCanonicalUrl = 'https://www.heartbeatobservatory.com/games/syl/';
 const canonIndex = readFileSync(join(ROOT, 'CANON.md'), 'utf8');
+const sourceCanon = readFileSync(join(ROOT, 'docs', 'source', 'SYL_CANON.md'), 'utf8');
 const biblePath = join(ROOT, 'docs', 'canon', 'SYL_UNIVERSE_CODEX_v3.0.1.md');
 const bibleHash = sha256File(biblePath);
 const expectedBibleHash = '347b809e9205a574f94b4c624f92f8588fdb74dccafd596585068a54138d57ec';
@@ -84,15 +85,15 @@ const packageMeta = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 const assetManifest = JSON.parse(readFileSync(join(ROOT, 'assets', 'manifest.json'), 'utf8'));
 const indexHtml = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
-check('canon names the exact public SYL URL', canonIndex.includes(canonicalUrl));
+check('source provenance preserves the original public URL', sourceCanon.includes(sourceCanonicalUrl));
 check('canon fixes Three.js as the permanent engine',
-  canonIndex.includes('full, permanent Three.js browser game'));
+  canonIndex.includes('permanent Three.js engine'));
 check('locked v3.0.1 Bible hash matches CANON.md',
   bibleHash === expectedBibleHash && canonIndex.includes(expectedBibleHash), bibleHash);
-check('package identity points at the canonical game',
-  packageMeta.name === 'space-you-land' && packageMeta.homepage === canonicalUrl);
-check('public document no longer labels SYL a foundation build',
-  indexHtml.includes('<title>SYL — Space You Land</title>') && !/foundation build/i.test(indexHtml));
+check('package identity points at Survival Frontier',
+  packageMeta.name === 'survival-frontier' && packageMeta.repository?.url?.includes('Survival-frontier-'));
+check('public document uses the Survival Frontier identity',
+  indexHtml.includes('<title>Survival Frontier</title>') && !/Space You Land/i.test(indexHtml));
 check('asset provenance manifest has unique, complete local records',
   assetManifest.assets.length > 0 &&
   new Set(assetManifest.assets.map(asset => asset.assetId)).size === assetManifest.assets.length &&
