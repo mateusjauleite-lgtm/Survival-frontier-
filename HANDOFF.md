@@ -1,13 +1,16 @@
-## 2026-12-12 — Star Frontier import and identity review
+## 2026-12-12 — Star Frontier identity and dependency audit
 
-**Scope:** Continue PR #2 only on `integration/syl-game-import`. Establish Star Frontier as the public game identity, remove inherited operational instructions that redirect work to the original project, and preserve original author credits and MIT licensing.
+**Scope:** Complete the player-facing rebrand and final baseline audit on `integration/syl-game-import`. No changes to `main`, Star Frontier Principal, or Star Frontier Beta; no additional gameplay systems imported.
 
-**Branch baseline:** `b4ce209ebb17cf2a7c74c70f607ee21d692f9791`.
+**Branch baseline:** `e4449d3697516fa76abf1cf8390504707cca5c42`.
 
-**Boundaries:** No changes to `main`, Star Frontier Principal, or Star Frontier Beta. No additional system imports. The imported gameplay baseline remains intact.
+**Shipped:** Corrected the startup splash from the inherited Survival Frontier label to **STAR FRONTIER**; added a regression assertion for that player-facing label; replaced remaining active architecture references to Survival with Star Frontier; upgraded GitHub Actions to `actions/checkout@v7` and `actions/setup-node@v7`, running CI on Node.js 24. Preserved internal `.syl-*` selectors to avoid compatibility risk. Added `THIRD_PARTY_NOTICES.md` for vendored Three.js r160 MIT attribution. `package.json` declares no npm runtime dependencies; Three.js is vendored.
 
-**Validation:** Pending CI rerun after identity changes. Browser and physical Android-device playtesting have not been performed as part of this documentation/branding pass.
+**Verified:** GitHub Actions run [#48970542213](https://github.com/mateusjauleite-lgtm/Survival-frontier-/actions/runs/48970542213) succeeded: **156 passed, 0 failed**. Local server smoke test passed and required entry/assets responded. The previous Node.js 20 / punycode deprecation warnings no longer appeared in the updated run.
 
+**Not verified:** Interactive browser playtesting, physical Android-device testing, multiplayer authority, and hosted deployment remain unverified.
+
+**Next up:** Perform the visual browser and target-device playtest before approving the imported baseline for the next integration stage. PR #2 remains open and unmerged.
 ---
 
 # HANDOFF.md — Session Log
