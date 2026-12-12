@@ -2,7 +2,7 @@
 // server.js — zero-dependency static file server for local play.
 // Run: node server.js  →  http://localhost:8377
 // (ES modules require http://, not file:// — that is this file's only job.)
-// This serves only the current Three.js client. Future authoritative Survival Frontier universe services require separate
+// This serves only the current Three.js client. Future authoritative Star Frontier universe services require separate
 // authoritative universe services; this local helper is not that backend.
 // ============================================================================
 import { createServer } from 'http';
