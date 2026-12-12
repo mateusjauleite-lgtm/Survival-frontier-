@@ -1,6 +1,6 @@
 # STAR FRONTIER — Architecture
 
-**Status:** Foundation / initial architecture  
+**Status:** Imported playable foundation plus destination architecture  
 **Repository:** `mateusjauleite-lgtm/Survival-frontier-`  
 **Default branch:** `main`
 
@@ -12,7 +12,7 @@ The Star Frontier repository is its own project. It does not inherit the runtime
 
 ## 2. Architectural principles
 
-1. **Independent foundation.** Survival owns its entry point, runtime lifecycle, data contracts, dependency graph, build configuration, and tests.
+1. **Independent foundation.** Star Frontier owns its entry point, runtime lifecycle, data contracts, dependency graph, build configuration, and tests.
 2. **No automatic imports.** Nothing is copied, synchronized, or pulled from Principal or Beta automatically.
 3. **Evidence before adoption.** A candidate module must be audited, tested, and explicitly approved before integration.
 4. **Contracts before implementations.** Modules communicate through documented interfaces and events rather than reaching into one another's internals.
