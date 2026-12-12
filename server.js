@@ -30,4 +30,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404); res.end('not found');
   }
-}).listen(PORT, () => console.log(`Survival Frontier running → http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`Star Frontier running → http://localhost:${PORT}`));
