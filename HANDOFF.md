@@ -1,3 +1,15 @@
+## 2026-12-12 — Star Frontier import and identity review
+
+**Scope:** Continue PR #2 only on `integration/syl-game-import`. Establish Star Frontier as the public game identity, remove inherited operational instructions that redirect work to the original project, and preserve original author credits and MIT licensing.
+
+**Branch baseline:** `b4ce209ebb17cf2a7c74c70f607ee21d692f9791`.
+
+**Boundaries:** No changes to `main`, Star Frontier Principal, or Star Frontier Beta. No additional system imports. The imported gameplay baseline remains intact.
+
+**Validation:** Pending CI rerun after identity changes. Browser and physical Android-device playtesting have not been performed as part of this documentation/branding pass.
+
+---
+
 # HANDOFF.md — Session Log
 
 > Historical record only. Entries preserve what was believed and shipped at

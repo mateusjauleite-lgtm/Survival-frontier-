@@ -1,4 +1,4 @@
-name: Star Frontier repository checks
+name: Survival Frontier repository checks
 
 on:
   pull_request:
@@ -27,16 +27,16 @@ jobs:
       - name: Smoke-test local game server
         shell: bash
         run: |
-          node server.js > /tmp/star-frontier-server.log 2>&1 &
+          node server.js > /tmp/survival-frontier-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 20); do
-            if curl --fail --silent http://127.0.0.1:8377/ -o /tmp/star-frontier-index.html; then
+            if curl --fail --silent http://127.0.0.1:8377/ -o /tmp/survival-frontier-index.html; then
               break
             fi
             sleep 0.5
           done
-          grep -q '<title>Star Frontier</title>' /tmp/star-frontier-index.html
+          grep -q '<title>Survival Frontier</title>' /tmp/survival-frontier-index.html
           curl --fail --silent --show-error http://127.0.0.1:8377/src/main.js -o /dev/null
           curl --fail --silent --show-error http://127.0.0.1:8377/lib/three.module.js -o /dev/null
           curl --fail --silent --show-error http://127.0.0.1:8377/assets/manifest.json -o /dev/null
