@@ -1,4 +1,4 @@
-# ROADMAP.md — Space You Land V2
+# ROADMAP.md — Star Frontier
 
 Work in order. One slice is implemented, tested, browser-verified, documented,
 committed, pushed, deployed, and public-URL verified before the next begins.
@@ -6,8 +6,8 @@ committed, pushed, deployed, and public-URL verified before the next begins.
 
 ## North star
 
-Space You Land is the permanent Three.js game at
-https://www.heartbeatobservatory.com/games/syl/. It is a server-authoritative,
+Star Frontier is the permanent Three.js game at
+the Star Frontier deployment target (not yet configured). It is a server-authoritative,
 persistent physical universe—not an engine prototype or decorative map.
 
 Every phase has two gates:
@@ -18,7 +18,7 @@ Every phase has two gates:
    consequence with the HUD closed.
 
 Phone/touch is a primary full-fidelity path. Performance decisions follow
-measurements on Jaron's physical phone and the deployed page.
+measurements on the target physical device and the deployed page.
 
 ## Phase 0 — Canon and repository truth
 
@@ -127,7 +127,7 @@ round cannot damage hidden components; detached parts survive restart.
 - [ ] Reconcile stock, price displays, custody, damage, construction stages,
       Rebuild Credit, services, patrols, and access after reload/second client.
 
-Exit: SYL's core identity is playable and physically observable in one honest
+Exit: Star Frontier's core identity is playable and physically observable in one honest
 place.
 
 ## Phase 6 — One contested regional economy
