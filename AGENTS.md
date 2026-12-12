@@ -1,41 +1,92 @@
-# AGENTS.md — Star Frontier contribution rules
+# AGENTS.md — Instructions for Every AI Agent
 
-This repository is the independent **Star Frontier** game project. Its public identity, scope, and integration decisions are governed by `CANON.md` and `ARCHITECTURE.md`.
+This repository is AI-built and AI-maintained under the direction and ownership
+of Jaron K. Bragg. Explain outcomes in plain language. Automate structural
+verification and ask Jaron for real-device feel tests when human judgment is
+actually required.
 
 ## Read before changing anything
 
-1. `CANON.md` — product identity, provenance, and project boundaries.
-2. `ARCHITECTURE.md` — current runtime and intended system boundaries.
-3. `docs/integration/SYL_GAME_IMPORT_PLAN.md` — import scope and validation record.
-4. `docs/source/IMPORT_PROVENANCE.md` and `LICENSE` — original source attribution and legal terms.
-5. `HANDOFF.md`, `DECISIONS.md`, and `ROADMAP.md` — current state and approved next steps.
+1. `CANON.md` — precedence and scope boundaries.
+2. `docs/canon/SYL_CANON_AMENDMENTS.md` — accepted decisions after v3.0.1.
+3. `docs/canon/SYL_UNIVERSE_CODEX_v3.0.1.md` — locked universe Bible.
+4. `CLAUDE.md` — operating rules; despite the filename, it applies to all agents.
+5. The newest entry in `HANDOFF.md` — current repository state.
+6. `VISION.md`, `ARCHITECTURE.md`, and `DECISIONS.md` — derived product and
+   technical contracts.
+7. `ROADMAP.md` — current implementation order.
 
-Historical material under `docs/source/` records the imported project's origin. It is not an instruction to work in the source repository and does not override Star Frontier decisions.
+Old code, tests, comments, handoffs, and changelog entries never override canon.
 
-## Product identity and provenance
+## Product truth
 
-- The public game name is **Star Frontier**. Use it in browser titles, startup text, menus, HUD, player-facing messages, package metadata, and public documentation.
-- Do not present "Survival Frontier" or "SYL — Space You Land" as the product name.
-- Preserve the original authorship, copyright notices, MIT license, and source-provenance records for Jaron K. Bragg and contributors.
-- Internal legacy identifiers and historical source documents may retain their original names when changing them would break compatibility or erase provenance. Do not expose those identifiers as player-facing branding.
+- Space You Land is permanently a Three.js browser game. It is not an Unreal
+  Engine or Unity prototype and has no engine-port destination.
+- The complete public game lives at
+  `https://www.heartbeatobservatory.com/games/syl/`.
+- There is one responsive game. Phone/touch is a primary full-fidelity play
+  path; desktop browsers run the same client. The old `desktop.html` route is a
+  preserved, on-hold experiment, not a product lane.
+- Never reduce fidelity based on an assumed phone limitation. Measure the
+  deployed game on Jaron's physical phone, identify the actual bottleneck, and
+  optimize that bottleneck without removing state-bearing physical detail.
+- Fable Survival is a separate game. Its route, product identity, saves, and
+  architecture are not SYL canon.
 
-## Scope and integration boundaries
+## Non-negotiable system laws
 
-- This repository is independent. Do not modify Star Frontier Principal or Star Frontier Beta during work here.
-- Do not import additional systems from those repositories until the imported playable baseline has been validated and the integration step is explicitly opened.
-- Do not remove working gameplay features merely to simplify a refactor.
-- Prefer the smallest evidenced correction. Diagnose the cause before expanding scope or changing architecture.
-- Keep source code, assets, tests, and documentation consistent with the behavior actually implemented. Distinguish implemented behavior from planned architecture.
+- The server decides canonical economy, ownership, custody, territory,
+  enforcement, damage, construction, and persistent world state. Clients submit
+  intentions and render accepted outcomes.
+- AI Director output is proposal-only. Custodian and YOM behavior is
+  deterministic, capability-bounded server simulation, not LLM authority.
+- If a system matters, its local consequence must be physically observable.
+- Gameplay positions use f64 hierarchical frames. Three.js meshes are local
+  projections of state, never the persistence layer.
+- A planet is a materially conserved volume. Rendering, collision, navigation,
+  support, excavation, caves, and deposits derive from one terrain revision.
+- Gameplay-relevant assets are component assemblies with stable IDs and named
+  structural/system connections. Damage is location/material/energy aware;
+  failed connections may create persistent detached entities.
+- Roads, building parcels, doors, docks, utilities, vehicle lanes, and AI
+  routes derive from one measured spatial plan. AI never guesses geometry from
+  pixels.
+- Ships and stations are walkable physical places. Cargo and convoys are
+  physical, conserved entities, not menu substitutions.
+- External texture inputs must be CC0 with recorded source, license, and
+  checksum. Runtime assets require real dimensions, component material zones,
+  collision, connectors, and measured LODs.
+- No fake travel teleport or loading screen may replace physical traversal.
+- Stable V1 IDs and saves require an explicit migration when replaced. Legacy
+  local saves are not server authority.
 
-## Engineering and validation
+## Physics and performance
 
-- Inspect the target branch and current diff before editing. Work on the designated feature branch; do not make direct changes to `main`.
-- Run `npm test` before and after relevant changes and report exact results.
-- Validate the local server with `node server.js` and HTTP smoke checks when server, entry, or asset paths change.
-- Do not claim browser, mobile-device, Android, multiplayer, or hosted deployment validation unless that specific test was actually performed.
-- Preserve dependency and asset provenance. The MIT code license does not automatically license every third-party asset or vendored dependency.
-- Record limitations and unresolved findings in the handoff or PR description.
+- Preserve the proven f64 floating-origin and camera-relative rendering pattern.
+- Do not run a float32 physics world at planetary coordinates. Bounded
+  rigid-body simulation is allowed inside rebased local frames when a measured
+  feature such as detachment requires it.
+- Do not allocate a dense voxel planet. Use deterministic procedural geology
+  plus sparse persistent edits.
+- Rendering, collision, and navigation must never consume different accepted
+  revisions of a changed object or terrain chunk.
+- Phone performance is established by measurements on the public build and
+  Jaron's actual device, not a pre-selected fidelity ceiling.
 
-## Change control
+## Session protocol
 
-Make focused commits with clear messages. Never merge the import PR as part of a branding or validation task unless the repository owner explicitly asks for the merge.
+1. Run `git status -sb`. Preserve unrelated user changes.
+2. Run `npm test` before editing and record the baseline.
+3. Complete one coherent roadmap slice with tests.
+4. Run `npm test` again and browser-verify the affected public flow.
+5. Update the top of `HANDOFF.md`, add a forward entry to `CHANGELOG.md`, and
+   correct any active document invalidated by the work.
+6. Commit with a plain-language message and the required Codex attribution
+   trailer when Codex participates.
+7. Push the source-repository change. For gameplay changes, sync the verified
+   client into `heartbeat-observatory/games/syl/`, push that repository, and
+   verify the exact public URL without authentication.
+
+Do not advertise `/games/syl-test/` as isolated staging. Its current legacy
+client shares the production origin and default save key. Use a genuinely
+isolated preview only after it is implemented and verified.

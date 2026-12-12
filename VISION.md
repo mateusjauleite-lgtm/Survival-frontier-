@@ -1,16 +1,13 @@
-# VISION.md — What Space You Land Is
+# VISION.md — Star Frontier
 
-This is Jaron K. Bragg's game. It has been in development as an idea since he
-was fifteen. Do not shrink it into a decorative space demo.
+Star Frontier is an independent game project. Its imported playable foundation preserves the original authorship and license of the source contributors. Do not shrink the project into a decorative space demo.
 
 This file is derived from `CANON.md`, the locked v3.0.1 Universe Codex, and its
 accepted amendments. Those sources win if this summary ever drifts.
 
 ## The product
 
-Space You Land is the permanent, full Three.js browser game hosted at:
-
-https://www.heartbeatobservatory.com/games/syl/
+Star Frontier is the public product identity. The current imported build runs as a Three.js browser game from this repository's local server. No external production hosting URL is established by this import.
 
 It is a first-person, persistent 3D galaxy where leadership is temporary,
 stability is earned, and anyone can matter. Players physically inhabit ships,
@@ -18,7 +15,7 @@ stations, planets, settlements, cargo routes, conflicts, governments, and
 reconstruction—not menu substitutes for them.
 
 There is one responsive web client. Phone/touch is a primary full-fidelity
-experience and the user's physical phone is the acceptance device. Desktop
+experience and target mobile devices require explicit acceptance testing. Desktop
 browsers run the same game. Unreal Engine and Unity are not future destinations.
 
 ## The governing experience
@@ -100,13 +97,13 @@ These references describe qualities, not licenses to copy their content.
 
 ## Current implementation
 
-V1 proves f64 camera-relative rendering, radial traversal, continuous planetary
+The imported playable foundation currently demonstrates f64 camera-relative rendering, radial traversal, continuous planetary
 flight, mobile controls, and modular ship data. It does not yet implement most
 of this vision. Its shell terrain, generated dressing, fake road layout,
 primitive sealed buildings, placeholder factions, local saves, and
 client-broadcast presence are explicitly noncanonical migration debt.
 
-V2 is built in this repository and remains Three.js throughout. The first honest
+The longer-term Star Frontier architecture remains Three.js. The destination architecture is documented separately from the imported runtime, and proposed V2 systems are not considered implemented until verified. The first honest
 slice is a Fortis Recovery Corridor connected to a volumetric quarry and a
 component-damage laboratory. It must prove that authoritative economic,
 political, territorial, geological, and reconstruction state becomes physical,
