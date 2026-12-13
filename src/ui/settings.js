@@ -8,6 +8,7 @@
 const LS_KEYS = {
   mouseSens: 'syl_settings_mouseSens',
   touchSens: 'syl_settings_touchSens',
+  shipSens: 'syl_settings_shipSens',
   graphics: 'syl_settings_graphics',
   sound: 'syl_settings_sound',
 };
@@ -15,6 +16,7 @@ const LS_KEYS = {
 const DEFAULTS = {
   mouseSens: 1.0,
   touchSens: 1.0,
+  shipSens: 1.0,
   graphics: 'high',
   sound: 'on',
 };
@@ -23,7 +25,7 @@ export class Settings {
   get(key) {
     const raw = localStorage.getItem(LS_KEYS[key]);
     if (raw === null) return DEFAULTS[key];
-    if (key === 'mouseSens' || key === 'touchSens') {
+    if (key === 'mouseSens' || key === 'touchSens' || key === 'shipSens') {
       const n = parseFloat(raw);
       return Number.isFinite(n) ? Math.max(0.1, Math.min(3.0, n)) : DEFAULTS[key];
     }
