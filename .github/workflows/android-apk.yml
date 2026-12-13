@@ -143,7 +143,7 @@ jobs:
           import re
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
-          pattern = r'(<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)'
+          pattern = r'(<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)'
           match = re.search(pattern, content)
           if not match:
               raise SystemExit("MainActivity declaration not found in AndroidManifest.xml")
