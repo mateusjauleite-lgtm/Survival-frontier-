@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { buildSphericalTileGeometry } from '../src/world/earth/sphericalTileGeometry.js';
+import { buildBodyTerrainTile } from '../src/world/planet.js';
 
 const geometry = buildSphericalTileGeometry({
   tile: { x: 0, y: 0, z: 0 },
@@ -47,6 +48,20 @@ assert.throws(() => buildSphericalTileGeometry({
 assert.throws(() => buildSphericalTileGeometry({
   tile: { x: 0, y: 0, z: 0 }, baseRadius: 3000, elevationAt: () => 0, segments: 1
 }), RangeError);
+
+// The planet integration wrapper samples the same radius grid used by collision.
+const body = {
+  radius: 100,
+  _centerV: new THREE.Vector3(),
+  _terrainGrid: { W: 8, H: 4, radii: new Float64Array((8 + 1) * (4 + 1)).fill(100) }
+};
+const bodyTile = buildBodyTerrainTile(body, { x: 0, y: 0, z: 0 }, 4);
+const bodyPositions = bodyTile.getAttribute('position');
+for (let i = 0; i < bodyPositions.count; i++) {
+  const p = new THREE.Vector3().fromBufferAttribute(bodyPositions, i);
+  assert.ok(Math.abs(p.length() - 100) < 0.001);
+}
+bodyTile.dispose();
 
 geometry.dispose();
 elevated.dispose();
