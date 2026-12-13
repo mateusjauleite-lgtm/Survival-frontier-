@@ -282,16 +282,19 @@ export function updateEarthElevationForPosition(body, worldPosition) {
   const altitude = worldPosition.distanceTo(body._centerV) - body.radius;
   runtime.lastAltitude = altitude;
 
-  if (isEarthDemReleaseAltitude(altitude) && (runtime.active || runtime.loading)) {
-    runtime.generation++;
-    runtime.loading = false;
-    runtime.active = false;
-    resetEarthEtopoGrid(body, runtime.bodyMesh);
+  if (isEarthDemReleaseAltitude(altitude)) {
+    if (runtime.active || runtime.loading) {
+      runtime.generation++;
+      runtime.loading = false;
+      runtime.active = false;
+      resetEarthEtopoGrid(body, runtime.bodyMesh);
+    }
+    runtime.failed = false;
     body._earthElevationState = 'dormant';
     return;
   }
 
-  if (!isEarthDemActivationAltitude(altitude) || runtime.active || runtime.loading) return;
+  if (!isEarthDemActivationAltitude(altitude) || runtime.active || runtime.loading || runtime.failed) return;
   const generation = ++runtime.generation;
   runtime.loading = true;
   body._earthElevationState = 'loading';
@@ -303,16 +306,19 @@ export function updateEarthElevationForPosition(body, worldPosition) {
     if (runtime.generation !== generation || runtime.lastAltitude >= 12000) return;
     runtime.loading = false;
     if (!grid) {
+      runtime.failed = true;
       body._earthElevationState = 'fallback';
       return;
     }
     runtime.active = applyEarthEtopoGrid(body, runtime.bodyMesh, grid);
+    runtime.failed = !runtime.active;
     body._earthElevationState = runtime.active ? 'ready' : 'unavailable';
     if (!runtime.active) return;
     console.info('[Earth] NOAA ETOPO activated near the planet; render mesh and collision share one elevation grid.');
   }).catch(error => {
     if (runtime.generation !== generation) return;
     runtime.loading = false;
+    runtime.failed = true;
     body._earthElevationState = 'error';
     console.warn('[Earth] ETOPO activation failed; retaining the reference sphere.', error);
   });
@@ -555,6 +561,7 @@ export function buildBodyVisual(body, factionById) {
       generation: 0,
       active: false,
       loading: false,
+      failed: false,
       lastAltitude: Number.POSITIVE_INFINITY
     };
   }
