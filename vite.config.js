@@ -26,7 +26,9 @@ export default defineConfig({
   plugins: [{
     name: 'copy-star-frontier-runtime-assets',
     closeBundle() {
-      mkdirSync(fileURLToPath(new URL('./dist', import.meta.url)), { recursive: true });
+      const dist = fileURLToPath(new URL('./dist', import.meta.url));
+      mkdirSync(dist, { recursive: true });
+
       // These paths are loaded by URL at runtime rather than imported by JS.
       for (const directory of ['assets', 'lib']) {
         cpSync(
@@ -35,6 +37,12 @@ export default defineConfig({
           { recursive: true },
         );
       }
+
+      // publicDir is intentionally disabled for this imported game, so copy
+      // the generated Earth visual asset explicitly into Capacitor's webDir.
+      const earthSource = fileURLToPath(new URL('./public/earth', import.meta.url));
+      const earthTarget = fileURLToPath(new URL('./dist/earth', import.meta.url));
+      cpSync(earthSource, earthTarget, { recursive: true, errorOnExist: false });
     },
   }],
 });
