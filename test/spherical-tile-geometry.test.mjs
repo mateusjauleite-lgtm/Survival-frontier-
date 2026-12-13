@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { buildSphericalTileGeometry } from '../src/world/earth/sphericalTileGeometry.js';
-import { buildBodyTerrainTile } from '../src/world/planet.js';
+import { buildBodyTerrainTile, terrainRadiusAt } from '../src/world/planet.js';
 
 const geometry = buildSphericalTileGeometry({
   tile: { x: 0, y: 0, z: 0 },
@@ -59,7 +59,13 @@ const bodyTile = buildBodyTerrainTile(body, { x: 0, y: 0, z: 0 }, 4);
 const bodyPositions = bodyTile.getAttribute('position');
 for (let i = 0; i < bodyPositions.count; i++) {
   const p = new THREE.Vector3().fromBufferAttribute(bodyPositions, i);
-  assert.ok(Math.abs(p.length() - 100) < 0.001);
+  const direction = p.clone().normalize();
+  const expectedRadius = terrainRadiusAt(body, direction);
+  // The authoritative collision surface is the triangulated sphere, so its
+  // radial intersection can be slightly inside the nominal 100 m vertex grid.
+  // The tile must match that rendered/collision surface, not an ideal sphere.
+  assert.ok(Math.abs(p.length() - expectedRadius) < 0.001);
+  assert.ok(p.length() <= 100.001 && p.length() > 99);
 }
 bodyTile.dispose();
 
