@@ -9,11 +9,9 @@ export default defineConfig({
   base: './',
   publicDir: false,
   resolve: {
-    // Keep the imported game's vendored Three.js r160. Do not silently
-    // replace it with a newer npm release from the Principal project.
-    alias: {
-      three: fileURLToPath(new URL('./lib/three.module.js', import.meta.url)),
-    },
+    // Resolve one shared Three.js r171 instance from npm. three-tile and
+    // Takram's WebGL implementation both target this version range.
+    dedupe: ['three'],
   },
   build: {
     outDir: 'dist',
@@ -29,7 +27,7 @@ export default defineConfig({
       const dist = fileURLToPath(new URL('./dist', import.meta.url));
       mkdirSync(dist, { recursive: true });
 
-      // These paths are loaded by URL at runtime rather than imported by JS.
+      // Runtime assets are loaded by URL rather than imported by JS.
       for (const directory of ['assets', 'lib']) {
         cpSync(
           fileURLToPath(new URL('./' + directory, import.meta.url)),
