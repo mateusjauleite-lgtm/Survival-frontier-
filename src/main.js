@@ -532,31 +532,31 @@ function updatePrompt() {
   const carrying = getCarryingTransport();
   if (carrying) {
     ui.showPrompt(carrying.isDocked()
-      ? `E — disembark at ${carrying.currentStop().label}   ·   V — toggle view   ·   T — toggle door`
-      : `Riding civil transport → ${carrying.destinationLabel()}   ·   V — toggle view`);
+      ? `E — desembarcar em ${carrying.currentStop().label}   ·   V — mudar visão   ·   T — abrir/fechar porta`
+      : `A bordo do transporte civil → ${carrying.destinationLabel()}   ·   V — mudar visão`);
     return;
   }
   if (traversal.mode === MODE.ON_FOOT) {
     const boardable = civilTransportFleet.find((t) => t.canBoard(player));
     if (boardable) {
-      ui.showPrompt(`E — board civil transport → ${boardable.destinationLabel()}`);
+      ui.showPrompt(`E — embarcar no transporte civil → ${boardable.destinationLabel()}`);
       return;
     }
     for (const [, e] of pickupEntities) {
       if (player.worldPos.distanceTo(e.worldPos) < 4.5) {
-        ui.showPrompt(`F — gather ${getItem(e.itemId).name}`);
+        ui.showPrompt(`F — coletar ${getItem(e.itemId).name}`);
         return;
       }
     }
-    if (traversal.canEnterShip(player, ship)) { ui.showPrompt('E — board ship   ·   B — ship builder'); return; }
-    if (player.worldPos.distanceTo(ship.worldPos) < 12) { ui.showPrompt('B — ship builder'); return; }
+    if (traversal.canEnterShip(player, ship)) { ui.showPrompt('E — entrar na nave   ·   B — montar nave'); return; }
+    if (player.worldPos.distanceTo(ship.worldPos) < 12) { ui.showPrompt('B — montar nave'); return; }
   } else if (ship.landed) {
     ui.showPrompt(touchActive
-      ? 'E — exit ship   ·   hold stick — take off'
-      : 'E — exit ship   ·   Space — take off (if ready)   ·   V — interior view   ·   T — toggle door');
+      ? 'E — sair da nave   ·   segure o analógico para decolar'
+      : 'E — sair da nave   ·   Espaço — decolar (se pronta)   ·   V — visão interna   ·   T — abrir/fechar porta');
     return;
   } else if (traversal.mode === MODE.PILOTING) {
-    ui.showPrompt('V — interior view   ·   T — toggle door');
+    ui.showPrompt('V — visão interna   ·   T — abrir/fechar porta');
     return;
   }
   ui.hidePrompt();
