@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { parseEtopo2022Grid, sampleEtopoElevation } from '../src/world/earth/etopoElevation.js';
+import { isEarthDemActivationAltitude, isEarthDemReleaseAltitude } from '../src/world/earth/etopoProximity.js';
 
 const buffer = new ArrayBuffer(56 + 4 * 2);
 const view = new DataView(buffer);
@@ -23,3 +24,11 @@ assert.equal(sampleEtopoElevation(grid, -90, 0), 150);
 assert.equal(sampleEtopoElevation(grid, 270, 0), 150, 'longitude wraps across the globe');
 assert.equal(parseEtopo2022Grid(new ArrayBuffer(12)), null);
 console.log('ETOPO elevation parser and bilinear sampler: passed');
+
+assert.equal(isEarthDemActivationAltitude(9000), true, 'DEM activates at the near-planet threshold');
+assert.equal(isEarthDemActivationAltitude(9001), false, 'DEM stays dormant beyond activation range');
+assert.equal(isEarthDemReleaseAltitude(11999), false, 'DEM remains loaded inside the hysteresis band');
+assert.equal(isEarthDemReleaseAltitude(12000), true, 'DEM releases at the deep-space threshold');
+assert.equal(isEarthDemActivationAltitude(Number.NaN), false);
+assert.equal(isEarthDemReleaseAltitude(Number.POSITIVE_INFINITY), false);
+console.log('ETOPO proximity activation and release thresholds: passed');
