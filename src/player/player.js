@@ -89,7 +89,7 @@ export class Player {
     if (active) {
       // Mouse look.
       this.yaw += this.input.mouseDX * 0.0023 * this.mouseSensitivity;
-      this.pitch += this.input.mouseDY * 0.0023 * this.mouseSensitivity;
+      this.pitch -= this.input.mouseDY * 0.0023 * this.mouseSensitivity;
       this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
     }
 
