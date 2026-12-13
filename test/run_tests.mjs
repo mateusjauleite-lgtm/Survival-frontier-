@@ -278,7 +278,7 @@ console.log('\n== 3. Controls and local playability ==');
     `side=${shipStick.yaw.toFixed(2)} throttle=${shipStick.throttle.toFixed(2)} pitch=${shipStick.pitch.toFixed(2)}`);
   check('right attitude stick uses gentle capped bank/pitch speeds',
     attitudeRight.bank > 0.30 && attitudeRight.bank < 0.34 && attitudeRight.pitch === 0 &&
-    attitudeUp.pitch < -0.40 && attitudeUp.pitch > -0.44 && attitudeUp.bank === 0,
+    attitudeUp.pitch > 0.40 && attitudeUp.pitch < 0.44 && attitudeUp.bank === 0,
     `right=${attitudeRight.bank.toFixed(2)}/${attitudeRight.pitch.toFixed(2)} up=${attitudeUp.bank.toFixed(2)}/${attitudeUp.pitch.toFixed(2)}`);
   check('right attitude stick softens diagonal thumb drift',
     Math.abs(attitudeDiag.bank) < 0.13 && Math.abs(attitudeDiag.pitch) < 0.16 &&
