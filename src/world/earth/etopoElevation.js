@@ -1,4 +1,4 @@
-const MAGIC = 'ETOPO22\\0';
+const MAGIC = 'ETOPO22\0';
 const HEADER_BYTES = 56;
 const DATA_PATH = 'earth/data/etopo2022-global-0.25deg.bin';
 
