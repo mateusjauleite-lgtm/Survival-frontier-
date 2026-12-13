@@ -188,7 +188,7 @@ jobs:
       # APK as a private-repository prerelease asset instead of using
       # actions/upload-artifact, which fails before the retention window helps.
       - name: Publish APK as a GitHub prerelease asset
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.signing.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           APK_PATH: ${{ steps.apk.outputs.apk_path }}
