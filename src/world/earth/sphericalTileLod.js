@@ -17,9 +17,16 @@ function tileCap(tile) {
   const centerLon = (bounds.west + bounds.east) * 0.5;
   const centerLat = (bounds.north + bounds.south) * 0.5;
   const center = lonLatToUnitDirection(centerLon, centerLat);
+  // The z0 world tile spans all longitudes; its corners alone do not bound
+  // the equatorial antipode, so use a full-sphere cap for that root.
+  if (tile.z === 0) return { center, angularRadius: Math.PI };
+  const midLon = (bounds.west + bounds.east) * 0.5;
+  const midLat = (bounds.north + bounds.south) * 0.5;
   const corners = [
     [bounds.west, bounds.north], [bounds.east, bounds.north],
-    [bounds.west, bounds.south], [bounds.east, bounds.south]
+    [bounds.west, bounds.south], [bounds.east, bounds.south],
+    [midLon, bounds.north], [midLon, bounds.south],
+    [bounds.west, midLat], [bounds.east, midLat]
   ];
   let angularRadius = 0;
   for (const [lon, lat] of corners) {
