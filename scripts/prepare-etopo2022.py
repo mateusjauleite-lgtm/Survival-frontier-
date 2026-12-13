@@ -48,7 +48,7 @@ def main():
     values = np.concatenate((values[:, WIDTH // 2:], values[:, :WIDTH // 2]), axis=1)
     if np.count_nonzero(values != NODATA) < int(WIDTH * HEIGHT * .95):
         raise RuntimeError("ETOPO subset contains too many no-data cells")
-    header = struct.pack("<8sII4dhHI", b"ETOPO22\\0", WIDTH, HEIGHT,
+    header = struct.pack("<8sII4dhHI", b"ETOPO22\0", WIDTH, HEIGHT,
         WEST, EAST, SOUTH, NORTH, NODATA, 1, HEADER)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     temporary = OUTPUT.with_suffix(".bin.tmp")
