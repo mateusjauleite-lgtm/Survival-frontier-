@@ -410,8 +410,13 @@ export function buildBodyVisual(body, factionById) {
       terrainMap.needsUpdate = true;
     }
   }
-  let bodyMaterial;
-  if (isEarth) {
+  const bodyMaterial = new THREE.MeshLambertMaterial({
+    vertexColors: !isEarth,
+    map: terrainMap
+  });
+  // TextureLoader requires a browser image element. Keep headless Node tests
+  // DOM-free while applying the same Earth-only visual map in the game runtime.
+  if (isEarth && typeof document !== 'undefined') {
     const blueMarble = new THREE.TextureLoader().load(
       './assets/earth/blue-marble-topography-bathymetry.jpg'
     );
@@ -422,9 +427,8 @@ export function buildBodyVisual(body, factionById) {
     blueMarble.minFilter = THREE.LinearMipmapLinearFilter;
     blueMarble.magFilter = THREE.LinearFilter;
     blueMarble.anisotropy = 4;
-    bodyMaterial = new THREE.MeshLambertMaterial({ map: blueMarble });
-  } else {
-    bodyMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainMap });
+    bodyMaterial.map = blueMarble;
+    bodyMaterial.needsUpdate = true;
   }
   const bodyMesh = new THREE.Mesh(geo, bodyMaterial);
   bodyMesh.receiveShadow = true;
