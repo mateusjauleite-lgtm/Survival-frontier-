@@ -58,3 +58,22 @@ Implemented on `feat/spherical-geospatial-rendering`:
 Still intentionally not connected to the live scene: no quadtree scheduler, camera/horizon selection, asynchronous tile cache, edge stitching, or patch replacement of the global sphere. The current global ETOPO grid remains the authority; patches refine its existing interpolation, not its underlying source resolution. The current geometry uses radial normals; cross-tile normal continuity and terrain-gradient normals remain a later task.
 
 The standard three-tile TileMap/TileGeometry path is not used to create ground meshes because its documented TileGeometry inherits PlaneGeometry. Only its tile/LOD and loader concepts should be adapted after the spherical scheduler and source contract are verified.
+
+
+## Stage 3 — bounded spherical LOD selection
+
+Implemented:
+
+- `sphericalTileLod.js` selects visible Web-Mercator XYZ tiles using the camera's body-relative position, body radius, field of view, viewport height and a pixel-span split threshold.
+- A conservative spherical-cap horizon test rejects tiles outside the visible limb.
+- A breadth-first refinement policy prioritizes the largest projected tile and enforces a hard `maxTiles` ceiling. If a full child set does not fit, the parent is retained; it is never partially replaced.
+- Proximity activation returns an empty tile set outside the configured altitude band, so deep-space frames do not allocate or retain tile geometry.
+- The selector is pure: it does not fetch assets, create meshes, alter the scene or change collision. It can be tested independently of WebGL.
+- Tests cover deep-space deactivation, near-surface refinement, valid XYZ bounds, polar latitude limits, horizon constraints and the tile-count ceiling.
+
+Important boundaries:
+
+- Web Mercator stops at +/-85.0511 degrees. The existing global sphere remains visible as the polar and far-field fallback; no artificial polar tiles are generated.
+- This is a selection policy only. There is still no asynchronous tile cache, source loader, edge stitching, geomorphing, runtime scene replacement or new DEM resolution.
+- The selector is deliberately not wired into the gameplay frame loop yet. That requires a tested tile lifecycle and memory-release policy so Android devices do not accumulate geometry or network assets.
+- three-tile remains a dependency/reference for tile concepts; no unverified package API is called from this selector.
