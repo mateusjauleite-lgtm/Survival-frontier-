@@ -399,7 +399,7 @@ export function buildBodyVisual(body, factionById) {
   // Ground detail texture multiplied over vertex colors (WCC technique):
   // a 256px painted mottle repeated across the sphere. Null in headless Node.
   let terrainMap = null;
-  const baseDetailTex = groundDetailTexture();
+  const baseDetailTex = body.id === 'earth' ? null : groundDetailTexture();
   if (baseDetailTex) {
     terrainMap = baseDetailTex.clone();
     const rep = Math.max(48, Math.min(260, Math.round(body.radius / 14)));
@@ -410,6 +410,37 @@ export function buildBodyVisual(body, factionById) {
     geo,
     new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainMap })
   );
+  // Earth borrows the proven Blue Marble visual asset pipeline from the main
+  // Star Frontier repo. This is color/topography shading only: the mesh shape,
+  // terrain grid, altitude and all collision queries remain owned by this file.
+  if (body.id === 'earth' && typeof document !== 'undefined') {
+    body._blueMarbleTextureState = 'loading';
+    const textureUrl = new URL('earth/blue-marble-topography-bathymetry.jpg', document.baseURI).href;
+    new THREE.TextureLoader().load(
+      textureUrl,
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        texture.generateMipmaps = true;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.anisotropy = 4;
+        bodyMesh.material.map = texture;
+        bodyMesh.material.vertexColors = false;
+        bodyMesh.material.needsUpdate = true;
+        body._blueMarbleTextureState = 'ready';
+        console.info('[Earth] NASA Blue Marble visual texture loaded. Collision remains on Survival terrain grid.');
+      },
+      undefined,
+      (error) => {
+        bodyMesh.material.vertexColors = true;
+        bodyMesh.material.needsUpdate = true;
+        body._blueMarbleTextureState = 'fallback';
+        console.warn('[Earth] Blue Marble texture unavailable; retaining procedural visual.', error);
+      }
+    );
+  }
   bodyMesh.receiveShadow = true;
   bodyMesh.name = `terrain:${body.id}`;
   group.add(bodyMesh);
