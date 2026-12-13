@@ -43,6 +43,11 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Prepare NASA Blue Marble Earth visual asset
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 scripts/prepare-earth-blue-marble.py
+
       - name: Run regression tests
         run: npm test
 
