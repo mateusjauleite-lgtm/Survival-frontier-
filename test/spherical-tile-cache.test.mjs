@@ -38,6 +38,6 @@ assert.ok(disposed.includes('b'));
 cache.dispose();
 assert.equal(cache.size, 0);
 assert.equal(cache.bytes, 0);
-assert.throws(() => cache.request('after-dispose', load), /disposed/);
+await assert.rejects(cache.request('after-dispose', load), /disposed/);
 
 console.log('PASS spherical tile cache tests');
