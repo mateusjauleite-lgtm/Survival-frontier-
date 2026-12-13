@@ -184,19 +184,25 @@ jobs:
           ls -lh "$APK_PATH"
           echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
 
-      # GitHub Actions artifact storage is currently over quota. Publish the
-      # APK as a private-repository prerelease asset instead of using
-      # actions/upload-artifact, which fails before the retention window helps.
+      # Actions artifact storage is over quota, so publish both Debug and
+      # signed Release APKs as downloadable GitHub prerelease assets.
+      # Pull-request builds remain validation-only and do not create releases.
       - name: Publish APK as a GitHub prerelease asset
-        if: github.event_name != 'pull_request' && steps.signing.outputs.release == 'true'
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           APK_PATH: ${{ steps.apk.outputs.apk_path }}
           APK_SHA_PATH: ${{ steps.apk.outputs.apk_path }}.sha256
+          RELEASE_BUILD: ${{ steps.signing.outputs.release }}
           RELEASE_TAG: star-frontier-android-${{ github.run_number }}-${{ github.run_attempt }}
         run: |
+          if [[ "$RELEASE_BUILD" == "true" ]]; then
+            BUILD_TYPE="Release"
+          else
+            BUILD_TYPE="Debug"
+          fi
           gh release create "$RELEASE_TAG" "$APK_PATH" "$APK_SHA_PATH" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Star Frontier Android build #${{ github.run_number }}" \
-            --notes "Automated debug APK built from commit $GITHUB_SHA on integration/syl-game-import. SHA-256 is included as a separate asset." \
+            --title "STAR FRONTIER Android $BUILD_TYPE #${{ github.run_number }}" \
+            --notes "STAR FRONTIER Android $BUILD_TYPE APK. Commit: $GITHUB_SHA. Build run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. SHA-256 checksum is included as a separate asset." \
             --prerelease
