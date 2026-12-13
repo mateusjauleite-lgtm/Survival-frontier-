@@ -577,7 +577,9 @@ function discoverCivilStopIfDocked() {
 // Main update registration (order matters — see header).
 // ---------------------------------------------------------------------------
 let saveTimer = 0;
+let gameplayPaused = true;
 engine.addUpdater((dt) => {
+  if (gameplayPaused) { input.endFrame(); return; }
   updateLighting(lighting, engine, BODIES);
   const panelsOpen = ui.anyPanelOpen() || devTools.anyPanelOpen() || tuner.anyPanelOpen();
   controls.mouseSensitivity = settings.get('mouseSens');
@@ -641,9 +643,21 @@ startupExperience.updateProgress({ status: 'ready', progress: 100 });
 startupExperience.stop();
 document.getElementById('loading-screen')?.classList.add('sf-hidden');
 const mainMenu = document.getElementById('sf-main-menu');
-document.getElementById('sf-start-game')?.addEventListener('click', () => {
+const startGameButton = document.getElementById('sf-start-game');
+const returnMenuButton = document.getElementById('sf-return-menu');
+startGameButton?.addEventListener('click', () => {
   mainMenu?.classList.add('sf-hidden');
+  returnMenuButton?.classList.remove('sf-hidden');
+  gameplayPaused = false;
   ui.hideHelp();
+});
+returnMenuButton?.addEventListener('click', () => {
+  ui.closePanels();
+  ui.hidePrompt();
+  ui.hideHelp();
+  gameplayPaused = true;
+  returnMenuButton.classList.add('sf-hidden');
+  mainMenu?.classList.remove('sf-hidden');
 });
 mainMenu?.classList.remove('sf-hidden');
 if (SaveSystem.hasSave()) {
