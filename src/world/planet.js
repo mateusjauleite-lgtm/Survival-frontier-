@@ -343,7 +343,7 @@ export function buildBodyVisual(body, factionById) {
         gd.set(-Math.cos(phi) * st, Math.cos(theta), Math.sin(phi) * st);
         if (gd.lengthSq() < 1e-12) gd.set(0, theta < 1 ? 1 : -1, 0);
         gd.normalize();
-        radii[iy * (W + 1) + ix] = analyticTerrainRadiusAt(body, gd);
+        radii[iy * (W + 1) + ix] = body.id === 'earth' ? body.radius : analyticTerrainRadiusAt(body, gd);
       }
     }
     body._terrainGrid = { W, H, radii };
