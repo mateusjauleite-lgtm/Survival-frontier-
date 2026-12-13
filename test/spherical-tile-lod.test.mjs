@@ -49,7 +49,7 @@ const low = selectSphericalTiles({
   maxTiles: 128
 });
 assert.ok(low.tiles.length > 0);
-assert.ok(low.tiles.every(t => t.centerDot + Math.sin(t.angularRadius) >= low.horizonCos - 1e-9));
+assert.ok(low.tiles.every(t => t.centerDot >= Math.cos(Math.min(Math.PI, low.horizonAngle + t.angularRadius)) - 1e-9));
 assert.ok(low.tiles.every(t => t.centerDot > -0.2));
 
 assert.throws(() => selectSphericalTiles({
