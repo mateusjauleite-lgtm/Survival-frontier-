@@ -53,21 +53,21 @@ export function applyPayload(game, data) {
 export function save(game) {
   try {
     localStorage.setItem(keyFor(game), JSON.stringify(buildPayload(game)));
-    return { ok: true, msg: 'Progress saved.' };
+    return { ok: true, msg: 'Progresso salvo.' };
   } catch (e) {
-    return { ok: false, msg: `Save failed: ${e.message}` };
+    return { ok: false, msg: `Falha ao salvar: ${e.message}` };
   }
 }
 
 export function load(game) {
   try {
     const raw = localStorage.getItem(keyFor(game));
-    if (!raw) return { ok: false, msg: 'No save found.' };
+    if (!raw) return { ok: false, msg: 'Nenhum salvamento encontrado.' };
     const data = JSON.parse(raw);
-    if (!applyPayload(game, data)) return { ok: false, msg: 'Save unreadable.' };
-    return { ok: true, msg: `Loaded save from ${data.savedAt || 'unknown time'}.` };
+    if (!applyPayload(game, data)) return { ok: false, msg: 'Não foi possível ler o salvamento.' };
+    return { ok: true, msg: `Loaded save from ${data.savedAt || 'horário desconhecido'}.` };
   } catch (e) {
-    return { ok: false, msg: `Load failed: ${e.message}` };
+    return { ok: false, msg: `Falha ao carregar: ${e.message}` };
   }
 }
 
