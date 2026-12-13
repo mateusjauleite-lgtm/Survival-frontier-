@@ -368,9 +368,9 @@ export class Multiplayer {
     const here = this.remotes.size;
     const games = Math.max(0, this.lobbyIds.size - 1);
     if (!this.connected) return this.setChip('solo');
-    const hereText = here === 0 ? 'alone here' : here === 1 ? '1 here with you' : `${here} here with you`;
-    const gamesText = games > here ? ` · ${games} in games` : '';
-    this.setChip(`realtime · ${hereText}${gamesText}`);
+    const hereText = here === 0 ? 'ninguém por aqui' : here === 1 ? '1 jogador com você' : `${here} jogadores com você`;
+    const gamesText = games > here ? ` · ${games} em partidas` : '';
+    this.setChip(`tempo real · ${hereText}${gamesText}`);
   }
 
   setChip(text) {
@@ -407,7 +407,7 @@ function createRemote(engine, state) {
   ship.add(hull, nose, glow);
   group.add(ship);
 
-  const label = makeNameSprite(sanitize(state.name) || 'Pilot');
+  const label = makeNameSprite(sanitize(state.name) || 'Piloto');
   label.position.y = 2.1;
   group.add(label);
 
@@ -422,7 +422,7 @@ function createRemote(engine, state) {
     target: worldPos.clone(),
     targetQuat: new THREE.Quaternion(state.qx || 0, state.qy || 0, state.qz || 0, state.qw ?? 1),
     mode: state.mode === 'ship' ? 'ship' : 'foot',
-    name: sanitize(state.name) || 'Pilot',
+    name: sanitize(state.name) || 'Piloto',
     lastUpdate: performance.now(),
     buf: [],
     trackEntry
@@ -476,7 +476,7 @@ function getGuestId() {
 }
 
 function defaultGuestName(id) {
-  return 'Pilot ' + String(id).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
+  return 'Piloto  + String(id).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
 }
 
 function sanitize(raw) {
