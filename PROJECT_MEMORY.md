@@ -2,6 +2,8 @@
 
 > Living handoff notes for future work. Update this file after meaningful decisions, verified fixes, builds, and workflow changes. Treat the repository and current CI/PR state as the source of truth; do not assume an old note is still current.
 
+> **Snapshot update rule:** Whenever recording a new “latest” handoff, replace the existing `Latest session snapshot` section in place with the newest complete state. Do **not** append another dated snapshot or stack new status notes on top of old ones. Rewrite the section so its date/time, PR, branch, commit, workflow, CI result, and APK status all describe the current verified state; remove or correct stale details. Keep enduring project rules and architecture decisions in their own sections, updating those in place too when they change.
+
 ## Latest session snapshot — 2026-12-13, 20:02 (America/Sao_Paulo, UTC−03:00)
 
 This timestamp marks when this handoff snapshot was checked and written. For every future update, replace this section with the actual local date and time of that session.
