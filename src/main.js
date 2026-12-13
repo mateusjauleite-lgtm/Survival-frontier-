@@ -37,10 +37,17 @@ import { ColliderDebug } from './dev/colliderDebug.js';
 import { CivilTransport } from './world/civilTransport.js';
 import { initLighting, updateLighting } from './render/lighting.js';
 import { enableShadows } from './render/props.js';
+import { createStartupExperience } from './ui/startupExperience.js';
+import './ui/startup.css';
 
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
+const startupExperience = createStartupExperience({ documentRef: document });
+startupExperience.start();
+startupExperience.updateProgress({ status: 'running', currentStage: 'interface-visible', progress: 5 });
+await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
 const canvas = document.getElementById('game-canvas');
 const engine = new Engine(canvas);
 const input = new Input(canvas);
@@ -59,6 +66,7 @@ for (const body of BODIES) {
   engine.scene.add(group);
   engine.trackWorldObject({ worldPos: body._centerV, object3d: group });
 }
+startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
 stars.material.fog = false; // stars live above any atmosphere
 engine.scene.add(stars); // camera-anchored (position 0), rotates with nothing
@@ -92,6 +100,7 @@ player.shipRef = ship; // solid hull: the player collides with (and can stand on
   ship.placeAt(shipPos, upAt(homeBody, shipPos));
   applyStarterDamage(ship);
 }
+startupExperience.updateProgress({ status: 'running', currentStage: 'input-modes', progress: 68 });
 
 // ---------------------------------------------------------------------------
 // Pickups — salvage crates the player gathers (F).
@@ -200,6 +209,7 @@ window.game = game;
 // through the same Input as the keyboard. See src/ui/touch.js.
 const touchActive = initTouch(input, document.getElementById('ui-root'));
 if (touchActive) ui.hideHelp();
+startupExperience.updateProgress({ status: 'running', currentStage: 'input-modes', progress: 88 });
 
 // ---------------------------------------------------------------------------
 // World events → player-facing feedback + faction hooks.
@@ -623,13 +633,17 @@ engine.addUpdater((dt) => {
 // Start.
 // ---------------------------------------------------------------------------
 document.getElementById('boot-msg')?.remove();
+await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+startupExperience.updateProgress({ status: 'ready', progress: 100 });
+startupExperience.stop();
+document.getElementById('loading-screen')?.classList.add('sf-hidden');
+const mainMenu = document.getElementById('sf-main-menu');
+document.getElementById('sf-start-game')?.addEventListener('click', () => {
+  mainMenu?.classList.add('sf-hidden');
+  ui.hideHelp();
+});
+mainMenu?.classList.remove('sf-hidden');
 if (SaveSystem.hasSave()) {
   ui.showToast('Save found — press F9 to continue, or play fresh.', 6000);
 }
-ui.showCenter(
-  'STAR FRONTIER<br>' +
-  '<span class="dim">Your ship is damaged. Gather crates (F), repair and fuel it (B), then fly to another world.<br>' +
-  (touchActive
-    ? 'Left stick flies · right stick banks/pitches · DESCEND lands. Or board the civil transport at a terminal.</span>'
-    : 'Click to take mouse control. H toggles help. Or board the civil transport at a terminal.</span>'), 9000);
 engine.start();
