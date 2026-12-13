@@ -20,6 +20,7 @@ import { join } from 'path';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 await import('./procedural-world.test.mjs');
+await import('./performance.test.mjs');
 
 // --- three shim so `import 'three'` resolves in Node -----------------------
 const shimDir = join(ROOT, 'node_modules', 'three');
