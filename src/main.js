@@ -441,7 +441,7 @@ const _flipY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0
 // ---------------------------------------------------------------------------
 // Ship pilot controls (read per frame).
 // ---------------------------------------------------------------------------
-const controls = { pitch: 0, yaw: 0, roll: 0, thrustUp: false, brake: false, mouseSensitivity: settings.get('mouseSens'), touchSensitivity: settings.get('touchSens') };
+const controls = { pitch: 0, yaw: 0, roll: 0, thrustUp: false, brake: false, mouseSensitivity: settings.get('mouseSens'), touchCameraSensitivity: settings.get('touchSens'), shipSensitivity: settings.get('shipSens') };
 
 function readShipControls(dt) {
   // Assisted ship piloting:
@@ -464,10 +464,10 @@ function readShipControls(dt) {
   // Tune these two numbers for touch feel; keyboard/mouse uses the same client.
   const MOBILE_BANK_AUTHORITY = 0.35;  // bank/turn swing on phone (lowered from 0.5 — still felt too hard)
   const MOBILE_PITCH_AUTHORITY = 0.55; // nose up/down on phone (was effectively 1.0)
-  const shipBank = input.touchMode ? (input.touchShipBank || 0) * MOBILE_BANK_AUTHORITY * controls.touchSensitivity : keyRoll;
-  const shipPitch = input.touchMode ? (input.touchShipPitch || 0) * MOBILE_PITCH_AUTHORITY * controls.touchSensitivity : keyPitch;
+  const shipBank = input.touchMode ? (input.touchShipBank || 0) * MOBILE_BANK_AUTHORITY * controls.shipSensitivity : keyRoll;
+  const shipPitch = input.touchMode ? (input.touchShipPitch || 0) * MOBILE_PITCH_AUTHORITY * controls.shipSensitivity : keyPitch;
   const keySide = (input.down('KeyD') ? 1 : 0) - (input.down('KeyA') ? 1 : 0);
-  const assistStrafe = input.touchMode ? (input.touchShipYaw || 0) : keySide;
+  const assistStrafe = input.touchMode ? (input.touchShipYaw || 0) * controls.shipSensitivity : keySide;
   const descend = input.down('KeyZ');
   const touchAutoLift = input.touchMode && input.touchJoystickActive && !descend;
 
@@ -581,7 +581,8 @@ engine.addUpdater((dt) => {
   updateLighting(lighting, engine, BODIES);
   const panelsOpen = ui.anyPanelOpen() || devTools.anyPanelOpen() || tuner.anyPanelOpen();
   controls.mouseSensitivity = settings.get('mouseSens');
-  controls.touchSensitivity = settings.get('touchSens');
+  controls.touchCameraSensitivity = settings.get('touchSens');
+  controls.shipSensitivity = settings.get('shipSens');
 
   const carrying = getCarryingTransport();
   for (const t of civilTransportFleet) t.tick(dt, player);
@@ -590,8 +591,8 @@ engine.addUpdater((dt) => {
     ship.tick(dt, false, null);
     // Allow look-around while passenger (interior or exterior view).
     if (input.lookActive) {
-      player.yaw += input.mouseDX * 0.0023 * controls.mouseSensitivity;
-      player.pitch += input.mouseDY * 0.0023 * controls.mouseSensitivity;
+      player.yaw += input.mouseDX * 0.0023 * (input.touchMode ? controls.touchCameraSensitivity : controls.mouseSensitivity);
+      player.pitch += input.mouseDY * 0.0023 * (input.touchMode ? controls.touchCameraSensitivity : controls.mouseSensitivity);
       player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
     }
   } else if (traversal.mode === MODE.PILOTING) {
@@ -607,7 +608,7 @@ engine.addUpdater((dt) => {
   } else {
     const devFlying = devTools.tick(dt, !panelsOpen && input.lookActive);
     if (!devFlying) {
-      player.mouseSensitivity = input.touchMode ? controls.touchSensitivity : controls.mouseSensitivity;
+      player.mouseSensitivity = input.touchMode ? controls.touchCameraSensitivity : controls.mouseSensitivity;
       player.tick(dt, !panelsOpen && input.lookActive);
     }
     ship.tick(dt, false, null);
