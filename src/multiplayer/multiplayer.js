@@ -476,7 +476,7 @@ function getGuestId() {
 }
 
 function defaultGuestName(id) {
-  return 'Piloto  + String(id).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
+  return 'Piloto ' + String(id).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
 }
 
 function sanitize(raw) {
