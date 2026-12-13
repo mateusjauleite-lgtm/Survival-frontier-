@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - integration/syl-game-import
+      - feat/android-gameplay-menu
   pull_request:
     branches:
       - main
@@ -54,6 +55,29 @@ jobs:
 
       - name: Synchronize Capacitor
         run: npx cap sync android
+
+      - name: Force Android landscape orientation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          pattern = r'(<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)'
+          match = re.search(pattern, content)
+          if not match:
+              raise SystemExit("MainActivity declaration not found in AndroidManifest.xml")
+          tag = match.group(1)
+          if re.search(r'android:screenOrientation="[^"]+"', tag):
+              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="landscape"', tag)
+          else:
+              tag += ' android:screenOrientation="landscape"'
+          content = content[:match.start(1)] + tag + match.group(2) + content[match.end(2):]
+          manifest.write_text(content)
+          if 'android:screenOrientation="landscape"' not in manifest.read_text():
+              raise SystemExit("Landscape orientation was not applied")
+          PY
 
       - name: Build debug APK
         run: |
