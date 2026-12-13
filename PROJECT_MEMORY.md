@@ -2,6 +2,26 @@
 
 > Living handoff notes for future work. Update this file after meaningful decisions, verified fixes, builds, and workflow changes. Treat the repository and current CI/PR state as the source of truth; do not assume an old note is still current.
 
+## Latest session snapshot — 2026-12-13, 20:02 (America/Sao_Paulo, UTC−03:00)
+
+This timestamp marks when this handoff snapshot was checked and written. For every future update, replace this section with the actual local date and time of that session.
+
+### Last PR / branch / build / APK context
+
+- Repository: `mateusjauleite-lgtm/Survival-frontier-`; default branch: `main`.
+- Last relevant PR: [PR #6 — WIP: establish Three.js r171 WebGL geospatial baseline](https://github.com/mateusjauleite-lgtm/Survival-frontier-/pull/6).
+- PR status at snapshot: **OPEN, DRAFT**. Do not treat it as merged.
+- Head/source branch: `feat/spherical-geospatial-rendering`.
+- Base/target branch: `feat/earth-dem-proximity`.
+- Latest branch commit verified: `4aad98908259ac8d086f3312b63f7e80fc4ab4d8` — `Test spherical tile edge skirt geometry`.
+- Latest CI run: [GitHub Actions #49174125045](https://github.com/mateusjauleite-lgtm/Survival-frontier-/actions/runs/49174125045) (workflow run 78).
+- CI result: **SUCCESS**. The test job passed headless regression/canon checks and the local game-server smoke test.
+- APK status for this PR/run: **NO APK GENERATED / NO ARTIFACT**. The Actions artifacts endpoint returned `total_count: 0`; this run was repository checks/CI, not an Android APK build.
+- Therefore the accurate checkpoint is: spherical geospatial CI passed; PR #6 remains draft/open; Android device validation and APK generation are still outstanding/not confirmed.
+- Do not infer that a successful CI build means an APK exists. Record APK workflow URL, artifact name, and download availability only after verifying them.
+
+---
+
 ## Project identity and working rules
 
 - Repository: `mateusjauleite-lgtm/Survival-frontier-`.
