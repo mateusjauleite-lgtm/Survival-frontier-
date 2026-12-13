@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 import { Engine, Input } from './core/engine.js';
 import { BODIES, getBody } from './world/bodies.js';
-import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody } from './world/planet.js';
+import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody, updateEarthElevationForPosition } from './world/planet.js';
 import { WorldState } from './world/worldState.js';
 import { Traversal, MODE, PHASE } from './world/traversal.js';
 import { Player } from './player/player.js';
@@ -615,6 +615,9 @@ engine.addUpdater((dt) => {
     }
     ship.tick(dt, false, null);
   }
+
+  const earthFocusPosition = traversal.mode === MODE.PILOTING || carrying ? ship.worldPos : player.worldPos;
+  updateEarthElevationForPosition(homeBody, earthFocusPosition);
 
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
