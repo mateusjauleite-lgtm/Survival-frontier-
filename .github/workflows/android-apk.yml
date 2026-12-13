@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: star-frontier-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-apk:
     name: Test, build web app and package Android APK
@@ -56,6 +60,81 @@ jobs:
       - name: Synchronize Capacitor
         run: npx cap sync android
 
+      - name: Set Android version
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          gradle = Path("android/app/build.gradle")
+          content = gradle.read_text()
+          run_number = os.environ["GITHUB_RUN_NUMBER"]
+          content, count = re.subn(r'versionCode\s+\d+', f'versionCode {run_number}', content, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionCode in generated build.gradle")
+          content, count = re.subn(r'versionName\s+"[^"]+"', f'versionName "0.1.{run_number}"', content, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionName in generated build.gradle")
+          gradle.write_text(content)
+          PY
+
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android sdkmanager was not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          "$SDKMANAGER" --licenses < <(yes) >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configure release signing when secrets exist
+        id: signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.STAR_FRONTIER_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.STAR_FRONTIER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.STAR_FRONTIER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.STAR_FRONTIER_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/star-frontier-release.jks"
+            {
+              echo "storeFile=$RUNNER_TEMP/star-frontier-release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/keystore.properties
+            cat >> android/app/build.gradle <<'GRADLE'
+
+          def keystoreProperties = new Properties()
+          def keystoreFile = rootProject.file("keystore.properties")
+          if (keystoreFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystoreFile))
+              android {
+                  signingConfigs {
+                      release {
+                          storeFile file(keystoreProperties['storeFile'])
+                          storePassword keystoreProperties['storePassword']
+                          keyAlias keystoreProperties['keyAlias']
+                          keyPassword keystoreProperties['keyPassword']
+                      }
+                  }
+                  buildTypes {
+                      release {
+                          signingConfig signingConfigs.release
+                      }
+                  }
+              }
+          }
+          GRADLE
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Release secrets not configured; producing debug APK."
+          fi
+
       - name: Force Android landscape orientation
         shell: bash
         run: |
@@ -79,29 +158,40 @@ jobs:
               raise SystemExit("Landscape orientation was not applied")
           PY
 
-      - name: Build debug APK
+      - name: Build APK
+        id: build
+        working-directory: android
+        env:
+          RELEASE_BUILD: ${{ steps.signing.outputs.release }}
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          chmod +x ./gradlew
+          if [[ "$RELEASE_BUILD" == "true" ]]; then
+            ./gradlew assembleRelease --no-daemon
+            echo "apk_path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          else
+            ./gradlew assembleDebug --no-daemon
+            echo "apk_path=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verify APK output
         id: apk
+        env:
+          APK_PATH: ${{ steps.build.outputs.apk_path }}
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          sha256sum "$APK" | tee "$APK.sha256"
-          ls -lh "$APK"
+          test -s "$APK_PATH"
+          sha256sum "$APK_PATH" | tee "$APK_PATH.sha256"
+          ls -lh "$APK_PATH"
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
 
       # GitHub Actions artifact storage is currently over quota. Publish the
       # APK as a private-repository prerelease asset instead of using
       # actions/upload-artifact, which fails before the retention window helps.
       - name: Publish APK as a GitHub prerelease asset
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/integration/syl-game-import'
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          APK_PATH: android/app/build/outputs/apk/debug/app-debug.apk
-          APK_SHA_PATH: android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          APK_PATH: ${{ steps.apk.outputs.apk_path }}
+          APK_SHA_PATH: ${{ steps.apk.outputs.apk_path }}.sha256
           RELEASE_TAG: star-frontier-android-${{ github.run_number }}-${{ github.run_attempt }}
         run: |
           gh release create "$RELEASE_TAG" "$APK_PATH" "$APK_SHA_PATH" \
