@@ -42,7 +42,7 @@ export class Engine {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.performance = new RuntimePerformance(this.renderer, {
       enabled: options.adaptiveResolution !== false,
-      minScale: Math.min(1, initialPixelRatio),
+      minScale: Math.min(0.75, initialPixelRatio),
       maxScale: initialPixelRatio
     });
     if (options.highFidelity) {
