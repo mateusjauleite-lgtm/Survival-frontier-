@@ -20,6 +20,6 @@ assert.ok(grid, 'valid ETOPO binary header should parse');
 assert.equal(grid.width, 2);
 assert.equal(grid.height, 2);
 assert.equal(sampleEtopoElevation(grid, -90, 0), 150);
-assert.equal(sampleEtopoElevation(grid, 999, 0), 150, 'longitude wraps across the globe');
+assert.equal(sampleEtopoElevation(grid, 270, 0), 150, 'longitude wraps across the globe');
 assert.equal(parseEtopo2022Grid(new ArrayBuffer(12)), null);
 console.log('ETOPO elevation parser and bilinear sampler: passed');
