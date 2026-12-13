@@ -19,13 +19,11 @@ assert.equal(geometry.index.count, 8 * 8 * 6);
 assert.ok(geometry.boundingSphere.radius > 2999);
 assert.ok(geometry.boundingSphere.radius < 3001);
 
-// Every vertex remains on the requested sphere for zero elevation.
 for (let i = 0; i < positions.count; i++) {
   const p = new THREE.Vector3().fromBufferAttribute(positions, i);
   assert.ok(Math.abs(p.length() - 3000) < 0.001);
 }
 
-// Faces must have outward winding.
 const index = geometry.index;
 const a = new THREE.Vector3().fromBufferAttribute(positions, index.getX(0));
 const b = new THREE.Vector3().fromBufferAttribute(positions, index.getX(1));
@@ -42,6 +40,26 @@ const elevated = buildSphericalTileGeometry({
 });
 const ep = elevated.getAttribute('position');
 assert.ok(Math.abs(new THREE.Vector3().fromBufferAttribute(ep, 0).length() - 3006) < 0.001);
+
+// Skirts add only a visual edge curtain and leave the terrain grid intact.
+const skirted = buildSphericalTileGeometry({
+  tile: { x: 1, y: 1, z: 2 },
+  baseRadius: 3000,
+  segments: 4,
+  elevationAt: () => 0,
+  skirtDepth: 20
+});
+assert.equal(skirted.getAttribute('position').count, 25 + 16);
+assert.equal(skirted.index.count, 4 * 4 * 6 + 16 * 6);
+assert.equal(skirted.userData.sphericalTile.skirtDepth, 20);
+for (let i = 25; i < skirted.getAttribute('position').count; i++) {
+  const p = new THREE.Vector3().fromBufferAttribute(skirted.getAttribute('position'), i);
+  assert.ok(Math.abs(p.length() - 2980) < 0.001);
+}
+assert.throws(() => buildSphericalTileGeometry({
+  tile: { x: 0, y: 0, z: 0 }, baseRadius: 3000, elevationAt: () => 0, skirtDepth: -1
+}), /skirtDepth/);
+
 assert.throws(() => buildSphericalTileGeometry({
   tile: { x: 0, y: 0, z: 0 }, baseRadius: 3000, elevationAt: () => NaN
 }), /Missing authoritative elevation/);
@@ -49,7 +67,6 @@ assert.throws(() => buildSphericalTileGeometry({
   tile: { x: 0, y: 0, z: 0 }, baseRadius: 3000, elevationAt: () => 0, segments: 1
 }), RangeError);
 
-// The planet integration wrapper samples the same radius grid used by collision.
 const body = {
   radius: 100,
   _centerV: new THREE.Vector3(),
@@ -61,9 +78,6 @@ for (let i = 0; i < bodyPositions.count; i++) {
   const p = new THREE.Vector3().fromBufferAttribute(bodyPositions, i);
   const direction = p.clone().normalize();
   const expectedRadius = terrainRadiusAt(body, direction);
-  // The authoritative collision surface is the triangulated sphere, so its
-  // radial intersection can be slightly inside the nominal 100 m vertex grid.
-  // The tile must match that rendered/collision surface, not an ideal sphere.
   assert.ok(Number.isFinite(expectedRadius) && expectedRadius > 0);
   assert.ok(Math.abs(p.length() - expectedRadius) < 0.001);
 }
@@ -71,4 +85,5 @@ bodyTile.dispose();
 
 geometry.dispose();
 elevated.dispose();
+skirted.dispose();
 console.log('PASS spherical tile geometry tests');
