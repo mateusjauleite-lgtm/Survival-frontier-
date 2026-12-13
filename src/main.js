@@ -40,6 +40,8 @@ import { enableShadows } from './render/props.js';
 import { createStartupExperience } from './ui/startupExperience.js';
 import './ui/startup.css';
 
+async function bootStarFrontier() {
+
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
@@ -647,3 +649,15 @@ if (SaveSystem.hasSave()) {
   ui.showToast('Save found — press F9 to continue, or play fresh.', 6000);
 }
 engine.start();
+
+}
+
+bootStarFrontier().catch(error => {
+  console.error('Falha ao iniciar STAR FRONTIER:', error);
+  const status = document.getElementById('loading-status');
+  const stage = document.getElementById('loading-stage-name');
+  if (status) status.textContent = 'Não foi possível concluir a inicialização. Verifique o registro do sistema.';
+  if (stage) stage.textContent = 'Inicialização interrompida';
+  const screen = document.getElementById('loading-screen');
+  if (screen) screen.dataset.bootState = 'failed';
+});
