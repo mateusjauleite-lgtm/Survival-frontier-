@@ -1,0 +1,33 @@
+{
+  "name": "star-frontier",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Star Frontier — a Three.js planetary exploration and survival game for Android and web.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "node test/run_tests.mjs",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "author": "Jaron K. Bragg and contributors",
+  "homepage": "",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mateusjauleite-lgtm/Survival-frontier-.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
+    "vite": "^6.4.1"
+  }
+}

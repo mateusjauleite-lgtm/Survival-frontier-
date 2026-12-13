@@ -1,6 +1,6 @@
-# SURVIVAL FRONTIER — Architecture
+# STAR FRONTIER — Architecture
 
-**Status:** Foundation / initial architecture  
+**Status:** Imported playable foundation plus destination architecture  
 **Repository:** `mateusjauleite-lgtm/Survival-frontier-`  
 **Default branch:** `main`
 
@@ -8,11 +8,11 @@
 
 Build an independent game foundation for one continuous, explorable universe: from Earth's surface through the atmosphere and orbit to deep space.
 
-The Survival Frontier repository is its own project. It does not inherit the runtime, directory structure, dependencies, or implementation choices of Principal or Beta by default.
+The Star Frontier repository is its own project. It does not inherit the runtime, directory structure, dependencies, or implementation choices of Principal or Beta by default.
 
 ## 2. Architectural principles
 
-1. **Independent foundation.** Survival owns its entry point, runtime lifecycle, data contracts, dependency graph, build configuration, and tests.
+1. **Independent foundation.** Star Frontier owns its entry point, runtime lifecycle, data contracts, dependency graph, build configuration, and tests.
 2. **No automatic imports.** Nothing is copied, synchronized, or pulled from Principal or Beta automatically.
 3. **Evidence before adoption.** A candidate module must be audited, tested, and explicitly approved before integration.
 4. **Contracts before implementations.** Modules communicate through documented interfaces and events rather than reaching into one another's internals.
@@ -99,13 +99,13 @@ For each candidate module:
 1. Identify its source repository, branch, commit, and version.
 2. Record its purpose, ownership, dependencies, and runtime assumptions.
 3. Inspect its entry points, data contracts, side effects, and platform requirements.
-4. Identify duplicated responsibilities and conflicts with Survival's system boundaries.
+4. Identify duplicated responsibilities and conflicts with Star Frontier's system boundaries.
 5. Run the relevant tests or reproduce the claimed behavior where possible.
 6. Decide whether to adopt, adapt, defer, or reject it.
 7. Record the decision and rationale in `docs/integration/` or an architecture decision record.
 8. Integrate only the approved module through a reviewed change.
 
-No module is approved merely because it builds in its source project. No source project is modified as part of Survival integration work.
+No module is approved merely because it builds in its source project. No source project is modified as part of Star Frontier integration work.
 
 ## 7. First playable milestone
 
@@ -140,15 +140,14 @@ Each record should state the context, decision, alternatives considered, consequ
 
 ## 10. Current status and next steps
 
-At this stage, this repository contains the architecture definition only. No gameplay code or modules from Principal or Beta have been imported.
+The repository now contains the imported playable Three.js foundation in addition to this destination architecture. The imported snapshot includes traversal, character movement, ship flight/building, HUD, inventory, crafting, local saves, and optional realtime presence. These features are inherited V1 behavior and are not proof that the proposed server-authoritative universe architecture is implemented. No systems from Star Frontier Principal or Star Frontier Beta have been imported.
 
 Recommended sequence:
 
-1. Confirm repository baseline and document the current toolchain.
-2. Choose the minimal application/runtime stack based on the target Android device and browser requirements.
-3. Define the Core Runtime lifecycle and the first rendering contract.
-4. Produce the first Earth globe prototype.
-5. Add surface approach and the initial Character Runtime.
-6. Audit candidate modules from Principal and Beta against the integration policy.
+1. Complete the branding, provenance, dependency, and license audit for the imported playable baseline.
+2. Re-run the imported regression suite and local server smoke checks.
+3. Perform browser and target-device testing when the required environments are available.
+4. Record the actual runtime boundaries and remaining limitations.
+5. Only after baseline approval, audit candidate modules from Principal and Beta against the integration policy.
 
 **Change-control rule:** diagnose and correct the smallest evidenced cause first. Expand scope or change architecture only when evidence shows that the current boundary is insufficient and the change is approved.

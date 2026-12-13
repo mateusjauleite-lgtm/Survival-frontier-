@@ -1,0 +1,42 @@
+name: Star Frontier repository checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Run headless regression and canon checks
+        run: npm test
+
+      - name: Smoke-test local game server
+        shell: bash
+        run: |
+          node server.js > /tmp/star-frontier-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8377/ -o /tmp/star-frontier-index.html; then
+              break
+            fi
+            sleep 0.5
+          done
+          grep -q '<title>Star Frontier</title>' /tmp/star-frontier-index.html
+          curl --fail --silent --show-error http://127.0.0.1:8377/src/main.js -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8377/lib/three.module.js -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8377/assets/manifest.json -o /dev/null

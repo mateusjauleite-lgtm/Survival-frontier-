@@ -1,0 +1,97 @@
+name: Star Frontier Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/syl-game-import
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    name: Test, build web app and package Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python for Earth visual asset
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare NASA Blue Marble global texture
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python scripts/prepare-earth-blue-marble.py
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run regression tests
+        run: npm test
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Verify packaged web entry and runtime assets
+        run: |
+          test -s dist/index.html
+          test -s dist/assets/manifest.json
+          test -s dist/lib/three.module.js
+          test -s dist/src/main.js || grep -q '<script type="module"' dist/index.html
+          echo "Web bundle and runtime assets are present."
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Synchronize Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK output
+        id: apk
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK" | tee "$APK.sha256"
+          ls -lh "$APK"
+
+      # GitHub Actions artifact storage is currently over quota. Publish the
+      # APK as a private-repository prerelease asset instead of using
+      # actions/upload-artifact, which fails before the retention window helps.
+      - name: Publish APK as a GitHub prerelease asset
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/integration/syl-game-import'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_PATH: android/app/build/outputs/apk/debug/app-debug.apk
+          APK_SHA_PATH: android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          RELEASE_TAG: star-frontier-android-${{ github.run_number }}-${{ github.run_attempt }}
+        run: |
+          gh release create "$RELEASE_TAG" "$APK_PATH" "$APK_SHA_PATH" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Star Frontier Android build #${{ github.run_number }}" \
+            --notes "Automated debug APK built from commit $GITHUB_SHA on integration/syl-game-import. SHA-256 is included as a separate asset." \
+            --prerelease

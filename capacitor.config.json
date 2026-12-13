@@ -1,0 +1,15 @@
+{
+  "appId": "com.mateus.starfrontier",
+  "appName": "Star Frontier",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#030b18"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#030b18"
+    }
+  }
+}
