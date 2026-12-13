@@ -33,6 +33,7 @@
 import * as THREE from 'three';
 import { groundDetailTexture } from '../render/textures.js';
 import { fbm, smoothstep } from '../core/math3d.js';
+import { loadEtopo2022GlobalGrid, sampleEtopoElevation } from './earth/etopoElevation.js';
 
 // ---------------------------------------------------------------------------
 // LEGACY V1 ANALYTIC OUTER SURFACE — single source for the current client.
@@ -441,6 +442,65 @@ export function buildBodyVisual(body, factionById) {
       }
     );
   }
+  // Earth physical elevation is sourced from NOAA ETOPO, not inferred from
+  // the Blue Marble image. The same displaced vertex-radius grid is queried
+  // by terrainRadiusAt(), so visible terrain and collision stay in agreement.
+  if (body.id === 'earth' && typeof fetch === 'function') {
+    body._earthElevationState = 'loading';
+    loadEtopo2022GlobalGrid({ onStatus: status => { body._earthElevationState = status.state; } })
+      .then((grid) => {
+        if (!grid || !body._terrainGrid || !bodyMesh.geometry?.attributes?.position) {
+          body._earthElevationState = grid ? 'unavailable' : (body._earthElevationState || 'fallback');
+          return;
+        }
+        const { W, H, radii } = body._terrainGrid;
+        const scale = body.radius / 6371000;
+        const direction = new THREE.Vector3();
+        const heightAt = (dir) => {
+          const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)));
+          const longitude = THREE.MathUtils.radToDeg(Math.atan2(dir.z, dir.x));
+          const meters = sampleEtopoElevation(grid, longitude, latitude);
+          return Number.isFinite(meters) ? meters * scale : 0;
+        };
+        for (let iy = 0; iy <= H; iy++) {
+          const theta = (iy / H) * Math.PI;
+          for (let ix = 0; ix <= W; ix++) {
+            const phi = (ix / W) * Math.PI * 2;
+            const st = Math.sin(theta);
+            direction.set(-Math.cos(phi) * st, Math.cos(theta), Math.sin(phi) * st).normalize();
+            let height = heightAt(direction);
+            // Keep authored landing pads level, but place them at the real
+            // ETOPO elevation measured at each pad center.
+            for (const zone of body.landingZones) {
+              if (!zone.flatten) continue;
+              const angle = Math.acos(THREE.MathUtils.clamp(direction.dot(zone._dirV), -1, 1));
+              if (angle >= zone.angularRadius * 1.6) continue;
+              const flatHeight = heightAt(zone._dirV);
+              const blend = smoothstep(zone.angularRadius * 0.7, zone.angularRadius * 1.6, angle);
+              height = flatHeight + (height - flatHeight) * blend;
+            }
+            radii[iy * (W + 1) + ix] = body.radius + height;
+          }
+        }
+        const positions = bodyMesh.geometry.attributes.position;
+        for (let i = 0; i < positions.count; i++) {
+          direction.fromBufferAttribute(positions, i).normalize();
+          const radius = terrainRadiusAt(body, direction);
+          positions.setXYZ(i, direction.x * radius, direction.y * radius, direction.z * radius);
+        }
+        positions.needsUpdate = true;
+        bodyMesh.geometry.computeVertexNormals();
+        bodyMesh.geometry.computeBoundingSphere();
+        body._earthElevationSource = grid.source;
+        body._earthElevationState = 'ready';
+        console.info('[Earth] NOAA ETOPO physical elevation active; render mesh and collision share the same terrain grid.');
+      })
+      .catch((error) => {
+        body._earthElevationState = 'error';
+        console.warn('[Earth] ETOPO unavailable; retaining the existing procedural terrain.', error);
+      });
+  }
+
   bodyMesh.receiveShadow = true;
   bodyMesh.name = `terrain:${body.id}`;
   group.add(bodyMesh);
