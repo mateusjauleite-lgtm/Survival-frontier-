@@ -7,6 +7,9 @@ from urllib.request import Request, urlopen
 
 from PIL import Image
 
+# NASA's trusted 21600x10800 source exceeds Pillow's default pixel safety limit.
+Image.MAX_IMAGE_PIXELS = None
+
 SOURCE_URL = (
     "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/"
     "bmng/bmng-topography-bathymetry/january/"
