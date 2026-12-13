@@ -15,127 +15,127 @@ export const RECIPES = [
   // --- Refining ---
   {
     id: 'refine_titanium',
-    name: 'Refine Titanium Ore',
+    name: 'Refinar minério de titânio',
     category: 'refining',
     inputs: { titanium_ore: 2, salvage_alloy: 1 },
     output: { itemId: 'titanium_ingot', count: 1 },
-    description: 'Smelt titanium ore into usable ingots.',
+    description: 'Transforma minério de titânio em lingotes utilizáveis.',
   },
   {
     id: 'crack_ice',
-    name: 'Crack Water Ice',
+    name: 'Processar gelo de água',
     category: 'refining',
     inputs: { water_ice: 2 },
     output: { itemId: 'hydrogen_cracked', count: 1 },
-    description: 'Electrolyze water ice into high-grade hydrogen fuel.',
+    description: 'Separa o gelo de água para produzir hidrogênio combustível.',
   },
   {
     id: 'stabilize_crystal',
-    name: 'Stabilize Crystal Matrix',
+    name: 'Estabilizar matriz cristalina',
     category: 'refining',
     inputs: { crystal_matrix: 2, wiring_loom: 1 },
     output: { itemId: 'sensor_crystal', count: 1 },
-    description: 'Stabilize raw crystal matrix for sensor use.',
+    description: 'Estabiliza a matriz cristalina para uso em sensores.',
   },
   {
     id: 'forge_composite',
-    name: 'Forge Composite Alloy',
+    name: 'Forjar liga composta',
     category: 'refining',
     inputs: { titanium_ingot: 1, nickel_iron: 2, salvage_alloy: 1 },
     output: { itemId: 'alloy_composite', count: 1 },
-    description: 'Layer titanium and nickel-iron into heavy composite.',
+    description: 'Combina titânio e níquel-ferro para criar um composto resistente.',
   },
   {
     id: 'manufacture_circuit',
-    name: 'Manufacture Circuit Board',
+    name: 'Fabricar placa de circuito',
     category: 'refining',
     inputs: { scrap_electronics: 2, wiring_loom: 1 },
     output: { itemId: 'circuit_board', count: 1 },
-    description: 'Assemble working circuit boards from scrap.',
+    description: 'Monta placas de circuito funcionais a partir de sucata.',
   },
 
   // --- Manufacturing: Ship Parts ---
   {
     id: 'build_reactor',
-    name: 'Build Fusion Reactor',
+    name: 'Construir reator de fusão',
     category: 'manufacturing',
     inputs: { reactor_core: 1, titanium_ingot: 3, circuit_board: 2 },
     output: { itemId: 'part_reactor', count: 1 },
-    description: 'Assemble a fusion reactor module.',
+    description: 'Monta um módulo de reator de fusão.',
   },
   {
     id: 'build_shield',
-    name: 'Build Shield Generator',
+    name: 'Construir gerador de escudo',
     category: 'manufacturing',
     inputs: { sensor_crystal: 2, circuit_board: 2, titanium_ingot: 2 },
     output: { itemId: 'part_shield', count: 1 },
-    description: 'Assemble an energy shield projector.',
+    description: 'Monta um projetor de escudo de energia.',
   },
   {
     id: 'build_scanner',
-    name: 'Build Sensor Array',
+    name: 'Construir conjunto de sensores',
     category: 'manufacturing',
     inputs: { sensor_crystal: 1, circuit_board: 2, wiring_loom: 1 },
     output: { itemId: 'part_scanner', count: 1 },
-    description: 'Assemble a long-range sensor array.',
+    description: 'Monta sensores de longo alcance.',
   },
   {
     id: 'build_radiator',
-    name: 'Build Heat Radiator',
+    name: 'Construir radiador térmico',
     category: 'manufacturing',
     inputs: { titanium_ingot: 2, alloy_composite: 1 },
     output: { itemId: 'part_radiator', count: 1 },
-    description: 'Assemble a thermal radiator system.',
+    description: 'Monta um sistema de dissipação térmica.',
   },
   {
     id: 'build_adv_engine',
-    name: 'Build Advanced Thruster',
+    name: 'Construir propulsor avançado',
     category: 'manufacturing',
     inputs: { titanium_ingot: 4, reactor_core: 1, circuit_board: 1 },
     output: { itemId: 'part_adv_engine', count: 1 },
-    description: 'Assemble a high-efficiency main thruster.',
+    description: 'Monta um propulsor principal de alta eficiência.',
   },
   {
     id: 'build_maneuver',
-    name: 'Build Maneuvering Thrusters',
+    name: 'Construir propulsores de manobra',
     category: 'manufacturing',
     inputs: { titanium_ingot: 1, circuit_board: 1, wiring_loom: 1 },
     output: { itemId: 'part_maneuver', count: 1 },
-    description: 'Assemble attitude control thrusters.',
+    description: 'Monta propulsores para controle de atitude.',
   },
   {
     id: 'build_weapon',
-    name: 'Build Weapon Hardpoint',
+    name: 'Construir suporte de armamento',
     category: 'manufacturing',
     inputs: { alloy_composite: 2, titanium_ingot: 2, circuit_board: 1 },
     output: { itemId: 'part_weapon', count: 1 },
-    description: 'Assemble a kinetic weapon mount.',
+    description: 'Monta um suporte para armamento cinético.',
   },
   {
     id: 'build_cargo_adv',
-    name: 'Build Reinforced Cargo Pod',
+    name: 'Construir compartimento de carga reforçado',
     category: 'manufacturing',
     inputs: { alloy_composite: 2, titanium_ingot: 2, wiring_loom: 1 },
     output: { itemId: 'part_cargo_adv', count: 1 },
-    description: 'Assemble a heavy-duty cargo container.',
+    description: 'Monta um contêiner de carga reforçado.',
   },
   {
     id: 'build_hull_heavy',
-    name: 'Build Heavy Armor Plating',
+    name: 'Construir blindagem pesada',
     category: 'manufacturing',
     inputs: { alloy_composite: 3, titanium_ingot: 2 },
     output: { itemId: 'part_hull_heavy', count: 1 },
-    description: 'Forge thick composite armor plates.',
+    description: 'Forja placas espessas de blindagem composta.',
   },
 
   // --- Emergency / Field ---
   {
     id: 'field_repair_alloy',
-    name: 'Field Repair: Alloy',
+    name: 'Reparo de campo: liga',
     category: 'field',
     inputs: { salvage_alloy: 1 },
     output: { itemId: 'salvage_alloy', count: 1 },
-    description: 'Reprocess damaged alloy into usable material. (No net gain — emergency only.)',
+    description: 'Recupera liga danificada para reutilização. (Sem ganho líquido — somente em emergências.)',
   },
 ];
 
@@ -153,12 +153,12 @@ export function listRecipes(category = null) {
 // Craft an item from inventory. Returns { ok, msg, recipe }.
 export function craft(inventory, recipeId) {
   const recipe = RECIPES.find((r) => r.id === recipeId);
-  if (!recipe) return { ok: false, msg: 'Unknown recipe.' };
+  if (!recipe) return { ok: false, msg: 'Projeto desconhecido.' };
 
   // Check inputs
   for (const [itemId, count] of Object.entries(recipe.inputs)) {
     if (!inventory.has(itemId, count)) {
-      return { ok: false, msg: `Need ${count}x ${itemId} for ${recipe.name}.` };
+      return { ok: false, msg: `São necessários ${count}x ${itemId} para ${recipe.name}.` };
     }
   }
 
@@ -170,7 +170,7 @@ export function craft(inventory, recipeId) {
   // Produce output
   inventory.add(recipe.output.itemId, recipe.output.count);
 
-  return { ok: true, msg: `Crafted ${recipe.output.count}x ${recipe.output.itemId}.`, recipe };
+  return { ok: true, msg: `Fabricado: ${recipe.output.count}x ${recipe.output.itemId}.`, recipe };
 }
 
 // Check what recipes are currently craftable given inventory contents.
