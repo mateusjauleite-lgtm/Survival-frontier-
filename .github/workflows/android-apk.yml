@@ -48,6 +48,11 @@ jobs:
           python3 -m pip install --disable-pip-version-check Pillow
           python3 scripts/prepare-earth-blue-marble.py
 
+      - name: Prepare NOAA ETOPO physical elevation data
+        run: |
+          python3 -m pip install --disable-pip-version-check numpy netCDF4
+          python3 scripts/prepare-etopo2022.py
+
       - name: Run regression tests
         run: npm test
 
