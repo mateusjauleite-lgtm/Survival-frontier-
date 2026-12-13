@@ -56,11 +56,12 @@ export class UI {
     const speed = piloting ? g.ship.speed() : g.player.velocity.length();
     const alt = piloting ? Math.max(0, g.ship.altitude()) : 0;
     const s = g.ship.stats;
+    const phaseLabel = piloting ? (g.traversal.phase === 'PILOTING' ? 'PILOTANDO' : g.traversal.phase) : 'A PÉ';
     const lines = [
-      `<span class="state">${piloting ? g.traversal.phase : 'A PÉ'}</span>  @ ${body ? body.name : '?'}`,
-      `alt ${fmt(alt)} m   spd ${fmt(speed)} m/s`,
-      `fuel ${piloting || true ? `${Math.round(g.ship.fuel)}/${s.fuelCap}` : ''}   thr ${(g.ship.throttle * 100) | 0}%`,
-      `ship ${s.ready ? '<span class="ok">PRONTA</span>' : '<span class="bad">INCOMPLETA</span>'}   gear ${g.ship.gearDown ? 'DOWN' : 'UP'}`,
+      `<span class="state">${phaseLabel}</span>  @ ${body ? body.name : '?'}`,
+      `altitude ${fmt(alt)} m   velocidade ${fmt(speed)} m/s`,
+      `combustível ${Math.round(g.ship.fuel)}/${s.fuelCap}   aceleração ${(g.ship.throttle * 100) | 0}%`,
+      `ship ${s.ready ? '<span class="ok">PRONTA</span>' : '<span class="bad">INCOMPLETA</span>'}   gear ${g.ship.gearDown ? 'BAIXO' : 'RECOLHIDO'}`,
     ];
     this.hud.innerHTML = lines.join('\n');
   }
