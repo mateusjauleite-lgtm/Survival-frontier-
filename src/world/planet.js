@@ -445,7 +445,7 @@ export function buildBodyVisual(body, factionById) {
   // Earth physical elevation is sourced from NOAA ETOPO, not inferred from
   // the Blue Marble image. The same displaced vertex-radius grid is queried
   // by terrainRadiusAt(), so visible terrain and collision stay in agreement.
-  if (body.id === 'earth' && typeof fetch === 'function') {
+  if (body.id === 'earth' && typeof document !== 'undefined' && typeof fetch === 'function') {
     body._earthElevationState = 'loading';
     loadEtopo2022GlobalGrid({ onStatus: status => { body._earthElevationState = status.state; } })
       .then((grid) => {
