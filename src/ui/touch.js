@@ -61,7 +61,7 @@ export function joystickShipAttitude(dx, dy, radius = JOY_R) {
   const absX = Math.abs(axes.x), absY = Math.abs(axes.y);
   const shape = (v) => Math.sign(v) * Math.pow(Math.abs(v), ATT_CURVE);
   let bank = shape(axes.x) * ATT_BANK_SCALE;
-  let pitch = shape(axes.y) * ATT_PITCH_SCALE;
+  let pitch = -shape(axes.y) * ATT_PITCH_SCALE;
   if (absX > absY * ATT_AXIS_LOCK) pitch = 0;
   else if (absY > absX * ATT_AXIS_LOCK) bank = 0;
   else {
