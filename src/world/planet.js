@@ -34,6 +34,7 @@ import * as THREE from 'three';
 import { groundDetailTexture } from '../render/textures.js';
 import { fbm, smoothstep } from '../core/math3d.js';
 import { loadEtopo2022GlobalGrid, sampleEtopoElevation } from './earth/etopoElevation.js';
+import { isEarthDemActivationAltitude, isEarthDemReleaseAltitude } from './earth/etopoProximity.js';
 
 // ---------------------------------------------------------------------------
 // LEGACY V1 ANALYTIC OUTER SURFACE — single source for the current client.
@@ -213,6 +214,109 @@ const _structDir = new THREE.Vector3();
 const _zoneEast = new THREE.Vector3();
 const _zoneNorth = new THREE.Vector3();
 const _worldY = new THREE.Vector3(0, 1, 0);
+
+function applyEarthEtopoGrid(body, bodyMesh, grid) {
+  if (!grid || !body._terrainGrid || !bodyMesh?.geometry?.attributes?.position) return false;
+  const { W, H, radii } = body._terrainGrid;
+  const scale = body.radius / 6371000;
+  const direction = new THREE.Vector3();
+  const heightAt = (dir) => {
+    const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)));
+    const longitude = THREE.MathUtils.radToDeg(Math.atan2(dir.z, -dir.x));
+    const meters = sampleEtopoElevation(grid, longitude, latitude);
+    return Number.isFinite(meters) ? meters * scale : 0;
+  };
+
+  for (let iy = 0; iy <= H; iy++) {
+    const theta = (iy / H) * Math.PI;
+    for (let ix = 0; ix <= W; ix++) {
+      const phi = (ix / W) * Math.PI * 2;
+      const st = Math.sin(theta);
+      direction.set(-Math.cos(phi) * st, Math.cos(theta), Math.sin(phi) * st).normalize();
+      let height = heightAt(direction);
+      for (const zone of body.landingZones) {
+        if (!zone.flatten) continue;
+        const angle = Math.acos(THREE.MathUtils.clamp(direction.dot(zone._dirV), -1, 1));
+        if (angle >= zone.angularRadius * 1.6) continue;
+        const flatHeight = heightAt(zone._dirV);
+        const blend = smoothstep(zone.angularRadius * 0.7, zone.angularRadius * 1.6, angle);
+        height = flatHeight + (height - flatHeight) * blend;
+      }
+      radii[iy * (W + 1) + ix] = body.radius + height;
+    }
+  }
+
+  const positions = bodyMesh.geometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    direction.fromBufferAttribute(positions, i).normalize();
+    const radius = terrainRadiusAt(body, direction);
+    positions.setXYZ(i, direction.x * radius, direction.y * radius, direction.z * radius);
+  }
+  positions.needsUpdate = true;
+  bodyMesh.geometry.computeVertexNormals();
+  bodyMesh.geometry.computeBoundingSphere();
+  body._earthElevationSource = grid.source;
+  return true;
+}
+
+function resetEarthEtopoGrid(body, bodyMesh) {
+  const grid = body._terrainGrid;
+  if (!grid || !bodyMesh?.geometry?.attributes?.position) return;
+  grid.radii.fill(body.radius);
+  const positions = bodyMesh.geometry.attributes.position;
+  const direction = new THREE.Vector3();
+  for (let i = 0; i < positions.count; i++) {
+    direction.fromBufferAttribute(positions, i).normalize();
+    positions.setXYZ(i, direction.x * body.radius, direction.y * body.radius, direction.z * body.radius);
+  }
+  positions.needsUpdate = true;
+  bodyMesh.geometry.computeVertexNormals();
+  bodyMesh.geometry.computeBoundingSphere();
+  body._earthElevationSource = null;
+}
+
+export function updateEarthElevationForPosition(body, worldPosition) {
+  if (body?.id !== 'earth' || !body._earthDemRuntime ||
+      !worldPosition?.isVector3 || !body._centerV) return;
+  const runtime = body._earthDemRuntime;
+  const altitude = worldPosition.distanceTo(body._centerV) - body.radius;
+  runtime.lastAltitude = altitude;
+
+  if (isEarthDemReleaseAltitude(altitude) && (runtime.active || runtime.loading)) {
+    runtime.generation++;
+    runtime.loading = false;
+    runtime.active = false;
+    resetEarthEtopoGrid(body, runtime.bodyMesh);
+    body._earthElevationState = 'dormant';
+    return;
+  }
+
+  if (!isEarthDemActivationAltitude(altitude) || runtime.active || runtime.loading) return;
+  const generation = ++runtime.generation;
+  runtime.loading = true;
+  body._earthElevationState = 'loading';
+  loadEtopo2022GlobalGrid({
+    onStatus: status => {
+      if (runtime.generation === generation) body._earthElevationState = status.state;
+    }
+  }).then(grid => {
+    if (runtime.generation !== generation || runtime.lastAltitude >= 12000) return;
+    runtime.loading = false;
+    if (!grid) {
+      body._earthElevationState = 'fallback';
+      return;
+    }
+    runtime.active = applyEarthEtopoGrid(body, runtime.bodyMesh, grid);
+    body._earthElevationState = runtime.active ? 'ready' : 'unavailable';
+    if (!runtime.active) return;
+    console.info('[Earth] NOAA ETOPO activated near the planet; render mesh and collision share one elevation grid.');
+  }).catch(error => {
+    if (runtime.generation !== generation) return;
+    runtime.loading = false;
+    body._earthElevationState = 'error';
+    console.warn('[Earth] ETOPO activation failed; retaining the reference sphere.', error);
+  });
+}
 
 // ---------------------------------------------------------------------------
 // STRUCTURE COLLISION — the V2 substrate ships with NO world structures, so
@@ -442,63 +546,17 @@ export function buildBodyVisual(body, factionById) {
       }
     );
   }
-  // Earth physical elevation is sourced from NOAA ETOPO, not inferred from
-  // the Blue Marble image. The same displaced vertex-radius grid is queried
-  // by terrainRadiusAt(), so visible terrain and collision stay in agreement.
-  if (body.id === 'earth' && typeof document !== 'undefined' && typeof fetch === 'function') {
-    body._earthElevationState = 'loading';
-    loadEtopo2022GlobalGrid({ onStatus: status => { body._earthElevationState = status.state; } })
-      .then((grid) => {
-        if (!grid || !body._terrainGrid || !bodyMesh.geometry?.attributes?.position) {
-          body._earthElevationState = grid ? 'unavailable' : (body._earthElevationState || 'fallback');
-          return;
-        }
-        const { W, H, radii } = body._terrainGrid;
-        const scale = body.radius / 6371000;
-        const direction = new THREE.Vector3();
-        const heightAt = (dir) => {
-          const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)));
-          const longitude = THREE.MathUtils.radToDeg(Math.atan2(dir.z, -dir.x));
-          const meters = sampleEtopoElevation(grid, longitude, latitude);
-          return Number.isFinite(meters) ? meters * scale : 0;
-        };
-        for (let iy = 0; iy <= H; iy++) {
-          const theta = (iy / H) * Math.PI;
-          for (let ix = 0; ix <= W; ix++) {
-            const phi = (ix / W) * Math.PI * 2;
-            const st = Math.sin(theta);
-            direction.set(-Math.cos(phi) * st, Math.cos(theta), Math.sin(phi) * st).normalize();
-            let height = heightAt(direction);
-            // Keep authored landing pads level, but place them at the real
-            // ETOPO elevation measured at each pad center.
-            for (const zone of body.landingZones) {
-              if (!zone.flatten) continue;
-              const angle = Math.acos(THREE.MathUtils.clamp(direction.dot(zone._dirV), -1, 1));
-              if (angle >= zone.angularRadius * 1.6) continue;
-              const flatHeight = heightAt(zone._dirV);
-              const blend = smoothstep(zone.angularRadius * 0.7, zone.angularRadius * 1.6, angle);
-              height = flatHeight + (height - flatHeight) * blend;
-            }
-            radii[iy * (W + 1) + ix] = body.radius + height;
-          }
-        }
-        const positions = bodyMesh.geometry.attributes.position;
-        for (let i = 0; i < positions.count; i++) {
-          direction.fromBufferAttribute(positions, i).normalize();
-          const radius = terrainRadiusAt(body, direction);
-          positions.setXYZ(i, direction.x * radius, direction.y * radius, direction.z * radius);
-        }
-        positions.needsUpdate = true;
-        bodyMesh.geometry.computeVertexNormals();
-        bodyMesh.geometry.computeBoundingSphere();
-        body._earthElevationSource = grid.source;
-        body._earthElevationState = 'ready';
-        console.info('[Earth] NOAA ETOPO physical elevation active; render mesh and collision share the same terrain grid.');
-      })
-      .catch((error) => {
-        body._earthElevationState = 'error';
-        console.warn('[Earth] ETOPO unavailable; retaining the existing procedural terrain.', error);
-      });
+  // ETOPO is intentionally dormant in deep space. The frame loop activates
+  // it from ship/player distance and releases the decoded grid when far away.
+  if (body.id === 'earth') {
+    body._earthElevationState = 'dormant';
+    body._earthDemRuntime = {
+      bodyMesh,
+      generation: 0,
+      active: false,
+      loading: false,
+      lastAltitude: Number.POSITIVE_INFINITY
+    };
   }
 
   bodyMesh.receiveShadow = true;
