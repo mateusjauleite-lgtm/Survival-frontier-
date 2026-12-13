@@ -44,3 +44,17 @@ The three-tile work therefore requires a globe adapter: tile selection and sourc
 - No visible horizon flattening, tile cracks, water-shell overlap or DEM seam at tile transitions.
 - Atmosphere and night lights degrade gracefully when post-processing, 3D textures or network assets are unavailable.
 - Existing boot/menu/gameplay and Android build tests pass.
+
+
+## Stage 2 — spherical patch foundation
+
+Implemented on `feat/spherical-geospatial-rendering`:
+
+- `sphericalTileAdapter.js` converts XYZ/Web-Mercator tile coordinates to longitude/latitude and the existing Three.js Earth orientation.
+- `sphericalTileGeometry.js` creates a geocentric BufferGeometry patch from an injected elevation sampler. It rejects missing samples instead of silently creating holes or inventing heights.
+- `buildBodyTerrainTile()` in `planet.js` supplies `terrainRadiusAt()` as that sampler. This is the same radial query used by altitude and contact/collision code, so a patch cannot introduce an independent DEM interpretation.
+- Headless tests cover projection, outward winding, radius preservation, and the body-to-patch integration.
+
+Still intentionally not connected to the live scene: no quadtree scheduler, camera/horizon selection, asynchronous tile cache, edge stitching, or patch replacement of the global sphere. The current global ETOPO grid remains the authority; patches refine its existing interpolation, not its underlying source resolution. The current geometry uses radial normals; cross-tile normal continuity and terrain-gradient normals remain a later task.
+
+The standard three-tile TileMap/TileGeometry path is not used to create ground meshes because its documented TileGeometry inherits PlaneGeometry. Only its tile/LOD and loader concepts should be adapted after the spherical scheduler and source contract are verified.
