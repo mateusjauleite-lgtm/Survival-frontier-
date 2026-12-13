@@ -922,6 +922,9 @@ console.log('\n== 11. Retired layers stay retired ==');
   // into the client. If someone re-imports it, this fails.
   const mainSrc = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8');
   check('main.js uses the Star Frontier startup experience and single gameplay menu', mainSrc.includes('createStartupExperience') && mainSrc.includes("'sf-main-menu'") && !/SURVIVAL FRONTIER/i.test(mainSrc));
+  check('gameplay exposes a return-to-menu control', indexHtml.includes('id="sf-return-menu"') && indexHtml.includes('aria-label="Voltar ao menu principal"'));
+  check('returning to the menu pauses simulation and closes transient UI', mainSrc.includes('let gameplayPaused = true') && mainSrc.includes('if (gameplayPaused) { input.endFrame(); return; }') && mainSrc.includes('ui.closePanels();') && mainSrc.includes('gameplayPaused = true;'));
+  check('starting exploration resumes gameplay and restores the menu button', mainSrc.includes('gameplayPaused = false;') && mainSrc.includes("returnMenuButton?.classList.remove('sf-hidden')"));
   check('main.js does not import spaceProps', !/from\s+'\.\/world\/spaceProps\.js'/.test(mainSrc));
   check('main.js never constructs SpaceProps', !/new\s+SpaceProps/.test(mainSrc));
   check('SpaceProps module is marked RETIRED',
