@@ -579,7 +579,7 @@ engine.addUpdater((dt) => {
     // Allow look-around while passenger (interior or exterior view).
     if (input.lookActive) {
       player.yaw += input.mouseDX * 0.0023 * controls.mouseSensitivity;
-      player.pitch += input.mouseDY * 0.0023 * controls.mouseSensitivity;
+      player.pitch -= input.mouseDY * 0.0023 * controls.mouseSensitivity;
       player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
     }
   } else if (traversal.mode === MODE.PILOTING) {
@@ -589,7 +589,7 @@ engine.addUpdater((dt) => {
     // Look-around while in interior view or normal cockpit.
     if (input.lookActive) {
       player.yaw += input.mouseDX * 0.0023 * controls.mouseSensitivity;
-      player.pitch += input.mouseDY * 0.0023 * controls.mouseSensitivity;
+      player.pitch -= input.mouseDY * 0.0023 * controls.mouseSensitivity;
       player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
     }
   } else {
