@@ -172,6 +172,85 @@
 <canvas id="game-canvas"></canvas>
 <div id="ui-root"><div id="boot-msg">STAR FRONTIER — INITIALIZING WORLD…</div></div>
 <a class="back-btn" href="/games/">← Games</a>
+
+        <!-- CARREGAMENTO CINEMATOGRÁFICO COM PROGRESSO REAL -->
+    <div id="loading-screen" class="loading-screen" aria-label="Inicializando Star Frontier">
+      <div class="loading-shell">
+        <header class="loading-topbar">
+          <div class="loading-brand-lockup">
+            <span class="loading-brand-mark" aria-hidden="true">SF</span>
+            <span><b>STAR FRONTIER</b><small>FLIGHT SYSTEMS / STARTUP SEQUENCE</small></span>
+          </div>
+          <div class="loading-top-status"><i></i> INICIALIZAÇÃO LOCAL</div>
+        </header>
+
+        <main class="loading-main">
+          <section class="loading-feature">
+            <div class="loading-slide-stage">
+              <article class="loading-slide is-active" data-startup-slide data-scene="earth" data-eyebrow="TERRA / 01" data-title-primary="Um mundo" data-title-accent="para explorar." data-description="A Terra é o primeiro grande destino. Observe seus continentes, oceanos e regiões de exploração." aria-hidden="false">
+                <div class="loading-scene-stars" aria-hidden="true"></div>
+                <div class="loading-scene-earth" aria-hidden="true"></div>
+                <div class="loading-scene-orbit" aria-hidden="true"></div>
+                <div class="loading-scene-moon" aria-hidden="true"></div>
+                <div class="loading-scene-label"><span>PLANETA AZUL</span><b>01</b></div>
+              </article>
+              <article class="loading-slide" data-startup-slide data-scene="aurora" data-eyebrow="AURORA-7 / 02" data-title-primary="Sua nave." data-title-accent="Sua base." data-description="Uma nave de exploração preparada para levar você entre mundos, sistemas e novas descobertas." aria-hidden="true">
+                <div class="loading-scene-stars" aria-hidden="true"></div>
+                <div class="loading-scene-nebula" aria-hidden="true"></div>
+                <div class="loading-scene-ship" aria-hidden="true"><i></i><b></b><span></span></div>
+                <div class="loading-scene-label"><span>AURORA-7 / EXPLORAÇÃO</span><b>02</b></div>
+              </article>
+              <article class="loading-slide" data-startup-slide data-scene="frontier" data-eyebrow="FRONTEIRA / 03" data-title-primary="O desconhecido" data-title-accent="chama." data-description="Cada rota abre novas possibilidades. Descubra sinais, lugares e histórias além do conhecido." aria-hidden="true">
+                <div class="loading-scene-stars" aria-hidden="true"></div>
+                <div class="loading-scene-gateway" aria-hidden="true"><i></i><b></b></div>
+                <div class="loading-scene-label"><span>ALÉM DO CONHECIDO</span><b>03</b></div>
+              </article>
+            </div>
+
+            <div class="loading-slide-copy">
+              <p id="loading-slide-eyebrow" class="loading-eyebrow">TERRA / 01 <span>·</span> TRANSMISSÃO DE BORDO</p>
+              <h1><span id="loading-slide-title-primary">Um mundo</span><br><em id="loading-slide-title-accent">para explorar.</em></h1>
+              <p id="loading-slide-description">A Terra é o primeiro grande destino. Observe seus continentes, oceanos e regiões de exploração.</p>
+            </div>
+            <div class="loading-slide-controls" aria-label="Selecionar apresentação">
+              <button type="button" data-startup-slide-select class="is-active" aria-label="Mostrar slide 1" aria-pressed="true"></button>
+              <button type="button" data-startup-slide-select aria-label="Mostrar slide 2" aria-pressed="false"></button>
+              <button type="button" data-startup-slide-select aria-label="Mostrar slide 3" aria-pressed="false"></button>
+            </div>
+          </section>
+
+          <aside class="loading-console" aria-label="Progresso da inicialização">
+            <div class="loading-console-heading"><span>SEQUÊNCIA DE BOOT</span><b id="loading-stage-counter">00 / 03</b></div>
+            <div class="loading-console-core" aria-hidden="true"><span class="loading-core-ring"></span><span class="loading-core-orbit"></span><b>SF</b></div>
+            <p class="loading-console-label">ETAPA ATUAL</p>
+            <h2 id="loading-stage-name">Aguardando inicialização</h2>
+            <p id="loading-status" class="loading-status" aria-live="polite">Preparando os sistemas de entrada...</p>
+            <div id="loading-progress" class="loading-progress" role="progressbar" aria-label="Progresso real da inicialização" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="loading-progress-fill" class="loading-progress-fill"></div>
+            </div>
+            <div class="loading-footer"><span>PROGRESSO CONCLUÍDO</span><b id="loading-progress-value">0%</b></div>
+            <div class="loading-stage-legend"><span><i></i> INTERFACE</span><span><i></i> DISPOSITIVO</span><span><i></i> CONTROLES</span></div>
+          </aside>
+        </main>
+
+        <footer class="loading-bottomline"><span>STAR FRONTIER <i>·</i> EXPLORAÇÃO SEM LIMITES</span><span>AGUARDE A PREPARAÇÃO DOS SISTEMAS</span></footer>
+      </div>
+    </div>
+
+
+    <section id="sf-main-menu" class="sf-hidden" aria-label="Menu principal STAR FRONTIER">
+      <div class="sf-menu-shell">
+        <main class="sf-menu-copy">
+          <div class="sf-menu-brand"><span class="sf-menu-mark">SF</span><span><b>STAR FRONTIER</b><small>UNIVERSO DE EXPLORAÇÃO</small></span></div>
+          <span class="sf-menu-kicker">CENTRAL DE COMANDO / 01</span>
+          <h1>O universo<br><em>espera por você.</em></h1>
+          <p>Prepare-se para explorar mundos, pilotar sua nave e descobrir o que existe além da fronteira conhecida.</p>
+          <button id="sf-start-game" type="button">INICIAR EXPLORAÇÃO <span>↗</span></button>
+          <div class="sf-menu-footer"><span>STAR FRONTIER</span><span>EXPERIÊNCIA ANDROID</span></div>
+        </main>
+        <aside class="sf-menu-visual" aria-label="Terra em órbita"><div class="sf-menu-earth"></div><div class="sf-menu-orbit"></div><span class="sf-menu-visual-label">TERRA / ÓRBITA BAIXA</span></aside>
+      </div>
+    </section>
 <script type="importmap">
   { "imports": { "three": "./lib/three.module.js" } }
 </script>
