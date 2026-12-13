@@ -25,6 +25,7 @@
 // ============================================================================
 
 import * as THREE from 'three';
+import { RuntimePerformance } from './performance.js';
 
 export class Engine {
   constructor(canvas, options = {}) {
@@ -36,8 +37,14 @@ export class Engine {
       logarithmicDepthBuffer: options.logarithmicDepthBuffer !== false,
       powerPreference: options.powerPreference || 'default',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.pixelRatioCap || 2));
+    const initialPixelRatio = Math.min(window.devicePixelRatio, options.pixelRatioCap || 2);
+    this.renderer.setPixelRatio(initialPixelRatio);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.performance = new RuntimePerformance(this.renderer, {
+      enabled: options.adaptiveResolution !== false,
+      minScale: Math.min(0.75, initialPixelRatio),
+      maxScale: initialPixelRatio
+    });
     if (options.highFidelity) {
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -101,7 +108,8 @@ export class Engine {
     this._last = performance.now();
     const loop = () => {
       if (!this.running) return;
-      const now = performance.now();
+      const frameStart = performance.now();
+      const now = frameStart;
       // Clamp dt: tab-switch pauses must not produce huge physics steps.
       const dt = Math.min((now - this._last) / 1000, 0.05);
       this._last = now;
@@ -119,6 +127,7 @@ export class Engine {
 
       if (this._renderPipeline) this._renderPipeline.render(dt, this.timeSec);
       else this.renderer.render(this.scene, this.camera);
+      this.performance.record(performance.now() - frameStart, this.renderer.info);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

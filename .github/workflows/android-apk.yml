@@ -6,6 +6,7 @@ on:
     branches:
       - integration/syl-game-import
       - feat/android-gameplay-menu
+      - feat/earth-dem-proximity
   pull_request:
     branches:
       - main
