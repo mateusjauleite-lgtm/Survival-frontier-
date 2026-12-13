@@ -95,12 +95,14 @@ export function selectSphericalTiles({
   if (!root) return { active: true, reason: 'no-visible-mercator-tiles', altitude, tiles: [] };
 
   let leaves = [root];
+  const locked = new Set();
   while (true) {
     let candidateIndex = -1;
     let candidateSpan = maxTilePixels;
     for (let i = 0; i < leaves.length; i++) {
       const tile = leaves[i];
-      if (tile.z < maxZoom && tile.pixelSpan > candidateSpan) {
+      const key = `${tile.z}/${tile.x}/${tile.y}`;
+      if (!locked.has(key) && tile.z < maxZoom && tile.pixelSpan > candidateSpan) {
         candidateIndex = i;
         candidateSpan = tile.pixelSpan;
       }
@@ -124,8 +126,8 @@ export function selectSphericalTiles({
     // Replace the parent only if the complete visible child set fits. This
     // guarantees a hard memory/geometry count ceiling without partial holes.
     if (leaves.length - 1 + children.length > maxTiles || children.length === 0) {
-      // Prevent this tile from being selected again in the next iteration.
-      leaves[candidateIndex] = { ...parent, z: maxZoom };
+      // Prevent this tile from being selected again without changing its XYZ identity.
+      locked.add(`${parent.z}/${parent.x}/${parent.y}`);
       continue;
     }
     leaves.splice(candidateIndex, 1, ...children);
