@@ -458,7 +458,7 @@ export function buildBodyVisual(body, factionById) {
         const direction = new THREE.Vector3();
         const heightAt = (dir) => {
           const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)));
-          const longitude = THREE.MathUtils.radToDeg(Math.atan2(dir.z, dir.x));
+          const longitude = THREE.MathUtils.radToDeg(Math.atan2(dir.z, -dir.x));
           const meters = sampleEtopoElevation(grid, longitude, latitude);
           return Number.isFinite(meters) ? meters * scale : 0;
         };
