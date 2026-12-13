@@ -5,12 +5,18 @@ on:
   push:
     branches:
       - integration/syl-game-import
+      - feat/android-gameplay-menu
   pull_request:
     branches:
       - main
+      - integration/syl-game-import
 
 permissions:
   contents: write
+
+concurrency:
+  group: star-frontier-android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android-apk:
@@ -18,8 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out integration branch
+      - name: Check out triggering branch and commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -34,6 +42,11 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Prepare NASA Blue Marble Earth visual asset
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 scripts/prepare-earth-blue-marble.py
 
       - name: Run regression tests
         run: npm test
@@ -55,33 +68,173 @@ jobs:
       - name: Synchronize Capacitor
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Set Android version
+        shell: bash
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          gradle = Path("android/app/build.gradle")
+          content = gradle.read_text()
+          run_number = os.environ["GITHUB_RUN_NUMBER"]
+          content, count = re.subn(r'versionCode\s+\d+', f'versionCode {run_number}', content, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionCode in generated build.gradle")
+          content, count = re.subn(r'versionName\s+"[^"]+"', f'versionName "0.1.{run_number}"', content, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionName in generated build.gradle")
+          gradle.write_text(content)
+          PY
+
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android sdkmanager was not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          "$SDKMANAGER" --licenses < <(yes) >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configure release signing when secrets exist
+        id: signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.STAR_FRONTIER_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.STAR_FRONTIER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.STAR_FRONTIER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.STAR_FRONTIER_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/star-frontier-release.jks"
+            {
+              echo "storeFile=$RUNNER_TEMP/star-frontier-release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/keystore.properties
+            cat >> android/app/build.gradle <<'GRADLE'
+
+          def keystoreProperties = new Properties()
+          def keystoreFile = rootProject.file("keystore.properties")
+          if (keystoreFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystoreFile))
+              android {
+                  signingConfigs {
+                      release {
+                          storeFile file(keystoreProperties['storeFile'])
+                          storePassword keystoreProperties['storePassword']
+                          keyAlias keystoreProperties['keyAlias']
+                          keyPassword keystoreProperties['keyPassword']
+                      }
+                  }
+                  buildTypes {
+                      release {
+                          signingConfig signingConfigs.release
+                      }
+                  }
+              }
+          }
+          GRADLE
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "Release secrets not configured; producing debug APK."
+          fi
+
+      - name: Force Android landscape orientation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          pattern = r'(<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)'
+          match = re.search(pattern, content)
+          if not match:
+              raise SystemExit("MainActivity declaration not found in AndroidManifest.xml")
+          tag = match.group(1)
+          if re.search(r'android:screenOrientation="[^"]+"', tag):
+              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="landscape"', tag)
+          else:
+              tag += ' android:screenOrientation="landscape"'
+          content = content[:match.start(1)] + tag + match.group(2) + content[match.end(2):]
+          manifest.write_text(content)
+          if 'android:screenOrientation="landscape"' not in manifest.read_text():
+              raise SystemExit("Landscape orientation was not applied")
+          PY
+
+      - name: Enable immersive Android fullscreen
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected one generated MainActivity.java, found {len(candidates)}")
+          activity = candidates[0]
+          content = activity.read_text()
+          class_decl = "public class MainActivity extends BridgeActivity {"
+          if class_decl not in content:
+              raise SystemExit("Generated Capacitor MainActivity class declaration was not found")
+          if "SYSTEM_UI_FLAG_IMMERSIVE_STICKY" not in content:
+              immersive_method = """
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      getWindow().getDecorView().setSystemUiVisibility(
+                          android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                          | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                          | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                          | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                          | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                          | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                      );
+                  }
+              }
+          """
+              content = content.replace(class_decl, class_decl + immersive_method, 1)
+              activity.write_text(content)
+          if "SYSTEM_UI_FLAG_IMMERSIVE_STICKY" not in activity.read_text():
+              raise SystemExit("Immersive fullscreen flags were not applied")
+          print(f"Immersive fullscreen enabled in {activity}")
+          PY
+
+      - name: Build APK
+        id: build
+        working-directory: android
+        env:
+          RELEASE_BUILD: ${{ steps.signing.outputs.release }}
+        run: |
+          chmod +x ./gradlew
+          if [[ "$RELEASE_BUILD" == "true" ]]; then
+            ./gradlew assembleRelease --no-daemon
+            echo "apk_path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          else
+            ./gradlew assembleDebug --no-daemon
+            echo "apk_path=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verify APK output
         id: apk
-        run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          sha256sum "$APK" | tee "$APK.sha256"
-          ls -lh "$APK"
-
-      # GitHub Actions artifact storage is currently over quota. Publish the
-      # APK as a private-repository prerelease asset instead of using
-      # actions/upload-artifact, which fails before the retention window helps.
-      - name: Publish APK as a GitHub prerelease asset
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/integration/syl-game-import'
         env:
-          GH_TOKEN: ${{ github.token }}
-          APK_PATH: android/app/build/outputs/apk/debug/app-debug.apk
-          APK_SHA_PATH: android/app/build/outputs/apk/debug/app-debug.apk.sha256
-          RELEASE_TAG: star-frontier-android-${{ github.run_number }}-${{ github.run_attempt }}
+          APK_PATH: ${{ steps.build.outputs.apk_path }}
         run: |
-          gh release create "$RELEASE_TAG" "$APK_PATH" "$APK_SHA_PATH" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Star Frontier Android build #${{ github.run_number }}" \
-            --notes "Automated debug APK built from commit $GITHUB_SHA on integration/syl-game-import. SHA-256 is included as a separate asset." \
-            --prerelease
+          test -s "$APK_PATH"
+          sha256sum "$APK_PATH" | tee "$APK_PATH.sha256"
+          ls -lh "$APK_PATH"
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+
+      # Keep APKs as short-lived Actions artifacts; no GitHub Releases are created.
+      - name: Upload APK as Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-frontier-android-apk
+          path: |
+            ${{ steps.apk.outputs.apk_path }}
+            ${{ steps.apk.outputs.apk_path }}.sha256
+          if-no-files-found: error
+          retention-days: 3

@@ -29,16 +29,16 @@ export class UI {
 
     this.help = el('div', 'syl-help');
     this.help.innerHTML =
-      'ON FOOT: WASD move · Shift run · Space jump · E enter ship · F gather<br>' +
-      'SHIP: W/S forward/reverse · A/D strafe · Q/R turn-bank · ↑/↓ nose pitch · Z descend · locked chase · Space vertical thrust · X brake · E exit (landed) · V interior view · T toggle door<br>' +
-      'TOUCH SHIP: left stick lift/drive · right stick bank/pitch · DESCEND lands<br>' +
-      'B ship builder · I inventory/crafting · M bodies · O settings · F8 tuner · F7 colliders · F5 save · F9 load · H hide help · click for mouse look';
+      'A PÉ: WASD mover · Shift correr · Espaço pular · E entrar na nave · F coletar<br>' +
+      'NAVE: W/S avançar/recuar · A/D deslocar · Q/R inclinar · ↑/↓ inclinar nariz · Z descer · Espaço impulso vertical · X frear · E sair (pousada) · V visão interna · T abrir/fechar porta<br>' +
+      'NAVE NO TOUCH: analógico esquerdo subir/avançar · direito inclinar · DESCER para pousar<br>' +
+      'B montar nave · I inventário/fabricação · M corpos celestes · O configurações · F8 ajuste · F7 colisões · F5 salvar · F9 carregar · H ocultar ajuda · toque/arraste para olhar';
     root.appendChild(this.help);
 
-    this.invPanel = makePanel(root, 'INVENTORY', 'inv-panel');
-    this.shipPanel = makePanel(root, 'SHIP BUILDER — FORTIS PATTERN', 'ship-panel');
-    this.mapPanel = makePanel(root, 'KNOWN BODIES', 'map-panel');
-    this.settingsPanel = makePanel(root, 'SETTINGS', 'settings-panel');
+    this.invPanel = makePanel(root, 'INVENTÁRIO', 'inv-panel');
+    this.shipPanel = makePanel(root, 'MONTAGEM DA NAVE — MODELO FORTIS', 'ship-panel');
+    this.mapPanel = makePanel(root, 'CORPOS CELESTES CONHECIDOS', 'map-panel');
+    this.settingsPanel = makePanel(root, 'CONFIGURAÇÕES', 'settings-panel');
     [this.invPanel, this.shipPanel, this.mapPanel, this.settingsPanel].forEach((panel) => {
       panel.querySelector('.panel-close').addEventListener('click', () => this.closePanels());
     });
@@ -56,11 +56,12 @@ export class UI {
     const speed = piloting ? g.ship.speed() : g.player.velocity.length();
     const alt = piloting ? Math.max(0, g.ship.altitude()) : 0;
     const s = g.ship.stats;
+    const phaseLabel = piloting ? (g.traversal.phase === 'PILOTING' ? 'PILOTANDO' : g.traversal.phase) : 'A PÉ';
     const lines = [
-      `<span class="state">${piloting ? g.traversal.phase : 'ON FOOT'}</span>  @ ${body ? body.name : '?'}`,
-      `alt ${fmt(alt)} m   spd ${fmt(speed)} m/s`,
-      `fuel ${piloting || true ? `${Math.round(g.ship.fuel)}/${s.fuelCap}` : ''}   thr ${(g.ship.throttle * 100) | 0}%`,
-      `ship ${s.ready ? '<span class="ok">READY</span>' : '<span class="bad">NOT READY</span>'}   gear ${g.ship.gearDown ? 'DOWN' : 'UP'}`,
+      `<span class="state">${phaseLabel}</span>  @ ${body ? body.name : '?'}`,
+      `altitude ${fmt(alt)} m   velocidade ${fmt(speed)} m/s`,
+      `combustível ${Math.round(g.ship.fuel)}/${s.fuelCap}   aceleração ${(g.ship.throttle * 100) | 0}%`,
+      `ship ${s.ready ? '<span class="ok">PRONTA</span>' : '<span class="bad">INCOMPLETA</span>'}   gear ${g.ship.gearDown ? 'BAIXO' : 'RECOLHIDO'}`,
     ];
     this.hud.innerHTML = lines.join('\n');
   }
@@ -119,14 +120,14 @@ export class UI {
       const output = getItem(recipe.output.itemId);
       return `<tr><td>${recipe.name}</td><td class="dim">${inputText}</td>
         <td>${recipe.output.count}x ${output.name}</td>
-        <td><button data-craft="${recipe.id}" ${canCraft ? '' : 'disabled'}>Craft</button></td></tr>`;
+        <td><button data-craft="${recipe.id}" ${canCraft ? '' : 'disabled'}>Fabricar</button></td></tr>`;
     }).join('');
     this.invPanel.querySelector('.body').innerHTML =
-      `<table><tr><th>Item</th><th>Qty</th><th></th></tr>${rows ||
-      '<tr><td class="dim" colspan="3">Empty. Gather salvage crates with F.</td></tr>'}</table>
-       <p class="dim">carried mass: ${inv.totalMass()} kg</p>
-       <h3>CRAFTING</h3>
-       <table><tr><th>Recipe</th><th>Needs</th><th>Makes</th><th></th></tr>${recipeRows}</table>`;
+      `<table><tr><th>Item</th><th>Qtd.</th><th></th></tr>${rows ||
+      '<tr><td class="dim" colspan="3">Vazio. Colete caixas de sucata usando F.</td></tr>'}</table>
+       <p class="dim">massa transportada: ${inv.totalMass()} kg</p>
+       <h3>FABRICAÇÃO</h3>
+       <table><tr><th>Projeto</th><th>Materiais</th><th>Resultado</th><th></th></tr>${recipeRows}</table>`;
     this.invPanel.querySelectorAll('button[data-craft]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const res = craft(inv, btn.dataset.craft);
@@ -166,23 +167,23 @@ export class UI {
         ? `${t.name} <span class="${hpCls}">${Math.round(hpFrac * 100)}%</span>`
         : `<span class="dim">— empty (${slot.accepts}) —</span>`;
       const btns = [];
-      if (mod && hpFrac < 1) btns.push(`<button data-act="repair" data-slot="${slot.slotId}">Repair</button>`);
-      if (mod) btns.push(`<button data-act="remove" data-slot="${slot.slotId}">Remove</button>`);
+      if (mod && hpFrac < 1) btns.push(`<button data-act="repair" data-slot="${slot.slotId}">Reparar</button>`);
+      if (mod) btns.push(`<button data-act="remove" data-slot="${slot.slotId}">Remover</button>`);
       if (!mod) {
         const itemId = partItemId(slot.accepts);
         const have = itemId && inv.count(itemId) > 0;
-        btns.push(`<button data-act="install" data-slot="${slot.slotId}" data-item="${itemId || ''}" ${have ? '' : 'disabled'}>Install${have ? '' : ' (none)'}</button>`);
+        btns.push(`<button data-act="install" data-slot="${slot.slotId}" data-item="${itemId || ''}" ${have ? '' : 'disabled'}>Instalar${have ? '' : ' (indisponível)'}</button>`);
       }
       return `<tr><td class="dim">${slot.slotId}</td><td>${status}</td><td>${btns.join(' ')}</td></tr>`;
     }).join('');
 
     const fuelBtn = `<button data-act="fuel" ${inv.count('fuel_hydrazine') > 0 ? '' : 'disabled'}>
-      Load Hydrazine (${inv.count('fuel_hydrazine')} carried)</button>
+      Carregar hidrazina (${inv.count('fuel_hydrazine')} carried)</button>
       fuel ${Math.round(ship.fuel)}/${ship.stats.fuelCap}`;
 
     const bodyEl = this.shipPanel.querySelector('.body');
     bodyEl.innerHTML = `${header}<table>${rows}</table><p>${fuelBtn}</p>
-      <p class="dim">repairs: structural parts use Salvaged Alloy, electronics use Wiring Loom (1 unit = +40 hp)</p>`;
+      <p class="dim">reparos: peças estruturais usam liga recuperada e eletrônicos usam chicote de fios (1 unidade = +40 PV)</p>`;
 
     bodyEl.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -208,9 +209,9 @@ export class UI {
       const zones = b.landingZones.map((z) =>
         `${g.worldState.discoveredZones.has(z.id) ? '●' : '○'} ${known ? z.name : '???'}`).join('<br>');
       const detail = b._detailStats && known
-        ? `<br><span class="dim">surface: ${b._detailStats.settlementBuildings} buildings, ${b._detailStats.naturalProps} wild details</span>`
+        ? `<br><span class="dim">superfície: ${b._detailStats.settlementBuildings} estruturas, ${b._detailStats.naturalProps} elementos naturais</span>`
         : '';
-      return `<tr><td>${known ? b.name : '??? (undiscovered)'}</td>
+      return `<tr><td>${known ? b.name : '??? (não descoberto)'}</td>
         <td>${known ? `${dist} km` : '—'}</td>
         <td>${owner ? `<span style="color:#${owner.color.toString(16).padStart(6, '0')}">${owner.name}</span>` : '<span class="dim">unclaimed</span>'}</td>
         <td class="dim">${zones}${detail}</td></tr>`;
@@ -220,43 +221,49 @@ export class UI {
       `<tr><td>${stop.active ? '▶' : stop.next ? '→' : ''}</td><td>${stop.label}</td><td class="dim">${stop.bodyId}</td></tr>`
     ).join('');
     this.mapPanel.querySelector('.body').innerHTML =
-      `<table><tr><th>Body</th><th>Dist</th><th>Held by</th><th>Zones</th></tr>${rows}</table>
-       <p class="dim">● discovered zone · ○ known but unvisited. Fly toward a body and descend to land.</p>
-       ${routeRows ? `<h3>CIVIL TRANSPORT LINE</h3>
-       <table><tr><th></th><th>Stop</th><th>Body</th></tr>${routeRows}</table>
-       <p class="dim">Board the public transport at a civil terminal if you want to visit planets without piloting.</p>` : ''}`;
+      `<table><tr><th>Corpo celeste</th><th>Distância</th><th>Controlado por</th><th>Zonas</th></tr>${rows}</table>
+       <p class="dim">● zona descoberta · ○ conhecida, ainda não visitada. Aproxime-se de um corpo celeste e desça para pousar.</p>
+       ${routeRows ? `<h3>LINHA DE TRANSPORTE CIVIL</h3>
+       <table><tr><th></th><th>Parada</th><th>Corpo celeste</th></tr>${routeRows}</table>
+       <p class="dim">Embarque no transporte público em um terminal civil para visitar planetas sem pilotar.</p>` : ''}`;
   }
 
   renderSettings() {
     const s = this.game.settings;
     const mouse = s.get('mouseSens');
     const touch = s.get('touchSens');
+    const ship = s.get('shipSens');
     const graphics = s.get('graphics');
     const sound = s.get('sound');
 
     this.settingsPanel.querySelector('.body').innerHTML = `
       <div class="settings-row">
-        <label>Mouse sensitivity</label>
+        <label>Sensibilidade do mouse</label>
         <input type="range" class="syl-slider" data-setting="mouseSens" min="0.1" max="3.0" step="0.1" value="${mouse}">
         <span class="slider-value">${mouse.toFixed(1)}</span>
       </div>
       <div class="settings-row">
-        <label>Touch sensitivity</label>
+        <label>Sensibilidade da câmera ao toque</label>
         <input type="range" class="syl-slider" data-setting="touchSens" min="0.1" max="3.0" step="0.1" value="${touch}">
         <span class="slider-value">${touch.toFixed(1)}</span>
       </div>
       <div class="settings-row">
-        <label>Graphics quality</label>
-        <button class="settings-toggle" data-setting="graphics" data-values="low,high">${graphics.toUpperCase()}</button>
+        <label>Sensibilidade dos controles da nave</label>
+        <input type="range" class="syl-slider" data-setting="shipSens" min="0.1" max="3.0" step="0.1" value="${ship}">
+        <span class="slider-value">${ship.toFixed(1)}</span>
       </div>
       <div class="settings-row">
-        <label>Sound</label>
-        <button class="settings-toggle" data-setting="sound" data-values="off,on">${sound.toUpperCase()}</button>
+        <label>Qualidade gráfica</label>
+        <button class="settings-toggle" data-setting="graphics" data-values="low,high">${graphics === 'high' ? 'ALTA' : 'BAIXA'}</button>
       </div>
       <div class="settings-row">
-        <button id="settings-reset">Reset to defaults</button>
+        <label>Som</label>
+        <button class="settings-toggle" data-setting="sound" data-values="off,on">${sound === 'on' ? 'LIGADO' : 'DESLIGADO'}</button>
       </div>
-      <p class="dim">Changes apply immediately. Close with O or Esc.</p>`;
+      <div class="settings-row">
+        <button id="settings-reset">Restaurar padrões</button>
+      </div>
+      <p class="dim">As alterações são aplicadas imediatamente. Feche com O ou Esc.</p>`;
 
     this.settingsPanel.querySelectorAll('.syl-slider').forEach((slider) => {
       slider.addEventListener('input', (e) => {
@@ -271,7 +278,7 @@ export class UI {
         const current = s.get(btn.dataset.setting);
         const next = values[(values.indexOf(current) + 1) % values.length];
         s.set(btn.dataset.setting, next);
-        btn.textContent = next.toUpperCase();
+        btn.textContent = btn.dataset.setting === 'graphics' ? (next === 'high' ? 'ALTA' : 'BAIXA') : (next === 'on' ? 'LIGADO' : 'DESLIGADO');
       });
     });
 
@@ -291,9 +298,9 @@ function el(tag, cls) { const e = document.createElement(tag); e.className = cls
 
 function makePanel(root, title, cls = '') {
   const p = el('div', `syl-panel ${cls}`.trim());
-  p.innerHTML = `<button class="panel-close" type="button" aria-label="Close panel">Close</button>
+  p.innerHTML = `<button class="panel-close" type="button" aria-label="Fechar painel">Fechar</button>
     <h2>${title}</h2><div class="body"></div>
-    <p class="dim" style="margin-bottom:0">Close / Esc / same key closes</p>`;
+    <p class="dim" style="margin-bottom:0">Fechar / Esc / mesma tecla fecha</p>`;
   root.appendChild(p);
   return p;
 }

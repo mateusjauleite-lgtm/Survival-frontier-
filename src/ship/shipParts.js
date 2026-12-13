@@ -29,21 +29,21 @@
 import { PART_TYPES_EXPANDED, SLOTS_EXPANDED } from './shipParts_expanded.js';
 
 export const PART_TYPES = {
-  frame:    { id: 'frame',    name: 'Frame Core',    mass: 60, required: true,  maxHp: 100,
+  frame:    { id: 'frame',    name: 'Estrutura central',    mass: 60, required: true,  maxHp: 100,
               visual: { kind: 'box', size: [2.2, 1.4, 6.0], color: 0x546e7a } },
-  cockpit:  { id: 'cockpit',  name: 'Cockpit',       mass: 35, required: true,  maxHp: 80, powerDraw: 2,
+  cockpit:  { id: 'cockpit',  name: 'Cabine',       mass: 35, required: true,  maxHp: 80, powerDraw: 2,
               visual: { kind: 'box', size: [1.8, 1.2, 1.8], color: 0x90a4ae } },
-  engine:   { id: 'engine',   name: 'Main Thruster', mass: 40, required: true,  maxHp: 90, thrust: 5200, powerDraw: 3,
+  engine:   { id: 'engine',   name: 'Propulsor principal', mass: 40, required: true,  maxHp: 90, thrust: 5200, powerDraw: 3,
               visual: { kind: 'cyl', size: [0.75, 1.9], color: 0x37474f } },
-  fueltank: { id: 'fueltank', name: 'Fuel Tank',     mass: 25, required: true,  maxHp: 70, fuelCap: 100,
+  fueltank: { id: 'fueltank', name: 'Tanque de combustível',     mass: 25, required: true,  maxHp: 70, fuelCap: 100,
               visual: { kind: 'cyl', size: [0.65, 2.2], color: 0x607d8b } },
-  power:    { id: 'power',    name: 'Power Cell',    mass: 18, required: true,  maxHp: 60, powerSupply: 6,
+  power:    { id: 'power',    name: 'Célula de energia',    mass: 18, required: true,  maxHp: 60, powerSupply: 6,
               visual: { kind: 'box', size: [0.9, 0.9, 1.4], color: 0xffb300 } },
-  cargo:    { id: 'cargo',    name: 'Cargo Pod',     mass: 20, required: false, maxHp: 60, cargoCap: 200,
+  cargo:    { id: 'cargo',    name: 'Compartimento de carga',     mass: 20, required: false, maxHp: 60, cargoCap: 200,
               visual: { kind: 'box', size: [1.3, 1.1, 2.0], color: 0x455a64 } },
-  hull:     { id: 'hull',     name: 'Hull Plating',  mass: 22, required: false, maxHp: 120, armor: 25,
+  hull:     { id: 'hull',     name: 'Blindagem do casco',  mass: 22, required: false, maxHp: 120, armor: 25,
               visual: { kind: 'box', size: [2.4, 0.25, 5.6], color: 0x39464e } },
-  gear:     { id: 'gear',     name: 'Landing Gear',  mass: 12, required: true,  maxHp: 50,
+  gear:     { id: 'gear',     name: 'Trem de pouso',  mass: 12, required: true,  maxHp: 50,
               visual: { kind: 'cyl', size: [0.28, 1.5], color: 0x263238 } },
 };
 

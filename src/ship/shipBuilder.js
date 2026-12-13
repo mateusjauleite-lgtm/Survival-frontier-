@@ -31,68 +31,68 @@ function slotById(slotId) {
 export function installPart(ship, inventory, slotId, itemId) {
   const slot = slotById(slotId);
   const item = getItem(itemId);
-  if (item.kind !== 'part') return { ok: false, msg: `${item.name} is not an installable part.` };
-  if (item.partId !== slot.accepts) return { ok: false, msg: `${slot.slotId} accepts ${slot.accepts}, not ${item.partId}.` };
-  if (ship.modules[slotId]) return { ok: false, msg: `${slotId} is occupied — remove the module first.` };
-  if (!inventory.remove(itemId, 1)) return { ok: false, msg: `No ${item.name} in inventory.` };
+  if (item.kind !== 'part') return { ok: false, msg: `${item.name} não é uma peça instalável.` };
+  if (item.partId !== slot.accepts) return { ok: false, msg: `${slot.slotId} aceita ${slot.accepts}, não ${item.partId}.` };
+  if (ship.modules[slotId]) return { ok: false, msg: `${slotId} está ocupado — remova o módulo primeiro.` };
+  if (!inventory.remove(itemId, 1)) return { ok: false, msg: `${item.name} não está no inventário.` };
   const t = getPartType(item.partId);
   ship.modules[slotId] = { typeId: item.partId, hp: t.maxHp };
   ship.refreshStats();
   ship.rebuildVisual();
-  return { ok: true, msg: `Installed ${t.name} in ${slotId}.` };
+  return { ok: true, msg: `${t.name} instalado em ${slotId}.` };
 }
 
 // Remove a module back into inventory (as its part item, if one exists).
 export function removePart(ship, inventory, slotId) {
   const mod = ship.modules[slotId];
-  if (!mod) return { ok: false, msg: `${slotId} is empty.` };
-  if (ship.landed === false) return { ok: false, msg: 'Cannot remove modules in flight.' };
+  if (!mod) return { ok: false, msg: `${slotId} está vazio.` };
+  if (ship.landed === false) return { ok: false, msg: 'Não é possível remover módulos durante o voo.' };
   const itemId = `part_${mod.typeId === 'fueltank' ? 'fuel' : mod.typeId}`;
   try { getItem(itemId); inventory.add(itemId, 1); } catch { /* frame has no item; scrap it */ }
   ship.modules[slotId] = null;
   ship.refreshStats();
   ship.rebuildVisual();
-  return { ok: true, msg: `Removed ${mod.typeId} from ${slotId}.` };
+  return { ok: true, msg: `Módulo ${mod.typeId} removido de ${slotId}.` };
 }
 
 // Repair a damaged module using resources.
 export function repairPart(ship, inventory, slotId) {
   const mod = ship.modules[slotId];
-  if (!mod) return { ok: false, msg: `${slotId} is empty.` };
+  if (!mod) return { ok: false, msg: `${slotId} está vazio.` };
   const t = getPartType(mod.typeId);
-  if (mod.hp >= t.maxHp) return { ok: false, msg: `${t.name} is at full integrity.` };
+  if (mod.hp >= t.maxHp) return { ok: false, msg: `${t.name} está com integridade total.` };
   const resId = ELECTRONIC.has(mod.typeId) ? 'wiring_loom' : 'salvage_alloy';
   if (!inventory.remove(resId, 1)) {
-    return { ok: false, msg: `Repair needs 1x ${getItem(resId).name}.` };
+    return { ok: false, msg: `O reparo exige 1x ${getItem(resId).name}.` };
   }
   mod.hp = Math.min(t.maxHp, mod.hp + REPAIR_PER_UNIT);
   ship.refreshStats();
   ship.rebuildVisual();
-  return { ok: true, msg: `Repaired ${t.name} to ${Math.round((mod.hp / t.maxHp) * 100)}%.` };
+  return { ok: true, msg: `${t.name} reparado: ${Math.round((mod.hp / t.maxHp) * 100)}% de integridade.` };
 }
 
 // Load a fuel item into the ship's tanks.
 export function loadFuel(ship, inventory, itemId = 'fuel_hydrazine') {
   const item = getItem(itemId);
-  if (item.kind !== 'fuel') return { ok: false, msg: `${item.name} is not fuel.` };
-  if (ship.stats.fuelCap <= 0) return { ok: false, msg: 'No working fuel tank installed.' };
-  if (ship.fuel >= ship.stats.fuelCap - 0.5) return { ok: false, msg: 'Tanks are full.' };
-  if (!inventory.remove(itemId, 1)) return { ok: false, msg: `No ${item.name} in inventory.` };
+  if (item.kind !== 'fuel') return { ok: false, msg: `${item.name} não é combustível.` };
+  if (ship.stats.fuelCap <= 0) return { ok: false, msg: 'Nenhum tanque de combustível funcional instalado.' };
+  if (ship.fuel >= ship.stats.fuelCap - 0.5) return { ok: false, msg: 'Os tanques estão cheios.' };
+  if (!inventory.remove(itemId, 1)) return { ok: false, msg: `${item.name} não está no inventário.` };
   ship.fuel = Math.min(ship.stats.fuelCap, ship.fuel + item.fuelUnits);
-  return { ok: true, msg: `Loaded ${item.fuelUnits} fuel. Tanks: ${Math.round(ship.fuel)}/${ship.stats.fuelCap}.` };
+  return { ok: true, msg: `Carregados ${item.fuelUnits} unidades de combustível. Tanques: ${Math.round(ship.fuel)}/${ship.stats.fuelCap}.` };
 }
 
 // Human-readable readiness report for the UI.
 export function readinessReport(ship) {
   const s = ship.refreshStats();
   const lines = [];
-  if (s.ready) lines.push('FLIGHT READY');
+  if (s.ready) lines.push('PRONTA PARA VOAR');
   else {
-    if (s.missing.length) lines.push(`MISSING: ${s.missing.join(', ')}`);
-    if (s.degraded.length) lines.push(`DEGRADED: ${s.degraded.map((d) => `${d.typeId}@${d.slotId}`).join(', ')}`);
+    if (s.missing.length) lines.push(`FALTANDO: ${s.missing.join(', ')}`);
+    if (s.degraded.length) lines.push(`DANIFICADOS: ${s.degraded.map((d) => `${d.typeId}@${d.slotId}`).join(', ')}`);
   }
-  lines.push(`mass ${Math.round(s.mass)}kg · thrust ${s.thrust}N · TWR@earth ${(s.thrust / (s.mass * 9.81)).toFixed(2)}`);
-  lines.push(`fuel ${Math.round(ship.fuel)}/${s.fuelCap} · power ${s.powerSupply}/${s.powerDraw} · cargo ${s.cargoCap} · armor ${s.armor}`);
+  lines.push(`massa ${Math.round(s.mass)} kg · empuxo ${s.thrust} N · relação empuxo/peso ${(s.thrust / (s.mass * 9.81)).toFixed(2)}`);
+  lines.push(`combustível ${Math.round(ship.fuel)}/${s.fuelCap} · energia ${s.powerSupply}/${s.powerDraw} · carga ${s.cargoCap} · blindagem ${s.armor}`);
   return { ready: s.ready, lines };
 }
 

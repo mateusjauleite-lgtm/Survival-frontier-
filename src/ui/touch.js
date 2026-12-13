@@ -85,18 +85,18 @@ export function initTouch(input, root) {
   const wrap = document.createElement('div');
   wrap.id = 'touch-root';
   wrap.innerHTML = `
-    <div id="joy-base"><div id="joy-label">MOVE</div><div id="joy-knob"></div></div>
-    <div id="att-base"><div id="att-label">ATTITUDE</div><div id="att-knob"></div></div>
+    <div id="joy-base"><div id="joy-label">MOVER</div><div id="joy-knob"></div></div>
+    <div id="att-base"><div id="att-label">ATITUDE</div><div id="att-knob"></div></div>
     <div id="touch-btns">
       <button data-code="KeyE"  class="tbtn">E</button>
       <button data-code="KeyF"  class="tbtn">F</button>
       <button data-code="KeyB"  class="tbtn">B</button>
       <button data-code="KeyM"  class="tbtn">M</button>
-      <button data-code="Space" class="tbtn wide foot-only">JUMP / THRUST</button>
+      <button data-code="Space" class="tbtn wide foot-only">PULAR / IMPULSO</button>
     </div>
     <div id="ship-btns">
-      <button data-code="KeyZ" class="tbtn hold">DESCEND</button>
-      <button data-code="KeyG" class="tbtn">GEAR</button>
+      <button data-code="KeyZ" class="tbtn hold">DESCER</button>
+      <button data-code="KeyG" class="tbtn">TREM</button>
     </div>`;
   const style = document.createElement('style');
   style.textContent = `
@@ -161,7 +161,7 @@ export function initTouch(input, root) {
       input.touchAttitudeActive = false;
     }
     const label = wrap.querySelector('#joy-label');
-    if (label) label.textContent = piloting ? 'FLY' : 'MOVE';
+    if (label) label.textContent = piloting ? 'VOAR' : 'MOVER';
   }, 250);
 
   // --- Buttons → virtual keys (hold-to-press; taps still register once). ---

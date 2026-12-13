@@ -1,6 +1,6 @@
 {
-  "appId": "com.mateus.starfrontier",
-  "appName": "Star Frontier",
+  "appId": "com.mateusleite.starfrontier",
+  "appName": "STAR FRONTIER",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {

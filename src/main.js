@@ -37,10 +37,19 @@ import { ColliderDebug } from './dev/colliderDebug.js';
 import { CivilTransport } from './world/civilTransport.js';
 import { initLighting, updateLighting } from './render/lighting.js';
 import { enableShadows } from './render/props.js';
+import { createStartupExperience } from './ui/startupExperience.js';
+import './ui/startup.css';
+
+async function bootStarFrontier() {
 
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
+const startupExperience = createStartupExperience({ documentRef: document });
+startupExperience.start();
+startupExperience.updateProgress({ status: 'running', currentStage: 'interface-visible', progress: 5 });
+await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
 const canvas = document.getElementById('game-canvas');
 const engine = new Engine(canvas);
 const input = new Input(canvas);
@@ -59,6 +68,7 @@ for (const body of BODIES) {
   engine.scene.add(group);
   engine.trackWorldObject({ worldPos: body._centerV, object3d: group });
 }
+startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
 stars.material.fog = false; // stars live above any atmosphere
 engine.scene.add(stars); // camera-anchored (position 0), rotates with nothing
@@ -92,6 +102,7 @@ player.shipRef = ship; // solid hull: the player collides with (and can stand on
   ship.placeAt(shipPos, upAt(homeBody, shipPos));
   applyStarterDamage(ship);
 }
+startupExperience.updateProgress({ status: 'running', currentStage: 'input-modes', progress: 68 });
 
 // ---------------------------------------------------------------------------
 // Pickups — salvage crates the player gathers (F).
@@ -200,27 +211,28 @@ window.game = game;
 // through the same Input as the keyboard. See src/ui/touch.js.
 const touchActive = initTouch(input, document.getElementById('ui-root'));
 if (touchActive) ui.hideHelp();
+startupExperience.updateProgress({ status: 'running', currentStage: 'input-modes', progress: 88 });
 
 // ---------------------------------------------------------------------------
 // World events → player-facing feedback + faction hooks.
 // ---------------------------------------------------------------------------
 worldState.on((name, payload) => {
   if (name === 'bodyDiscovered') {
-    ui.showToast(`NEW BODY DISCOVERED: <b>${getBody(payload).name}</b>`, 4500);
+    ui.showToast(`NOVO CORPO CELESTE DESCOBERTO: <b>${getBody(payload).name}</b>`, 4500);
   }
   if (name === 'zoneDiscovered') {
     for (const body of BODIES) {
       const zone = body.landingZones.find((z) => z.id === payload);
       if (!zone) continue;
-      let msg = `ZONE DISCOVERED: <b>${zone.name}</b>`;
+      let msg = `NOVA ZONA DESCOBERTA: <b>${zone.name}</b>`;
       const metFaction = factionState.meet(zone.factionId);
       if (metFaction) {
         factionState.adjustStanding(metFaction.id, 5);
-        msg += `<br>Faction contact: <b>${metFaction.name}</b> — ${metFaction.archetype}`;
+        msg += `<br><br>Contato com facção: <b>${metFaction.name}</b> — ${metFaction.archetype}`;
       }
       if (zone.discovery) {
         inventory.add(zone.discovery.resourceItemId, 3);
-        msg += `<br>Recovered 3x ${getItem(zone.discovery.resourceItemId).name}. <i>${zone.discovery.note}</i>`;
+        msg += `<br>Recuperado: 3x ${getItem(zone.discovery.resourceItemId).name}. <i>${zone.discovery.note}</i>`;
       }
       ui.showCenter(msg, 6500);
       SaveSystem.save(game); // discovery is a checkpoint
@@ -236,8 +248,8 @@ traversal.on((name, payload) => {
     }
   }
   if (name === 'enteredShip') ui.showToast(input.touchMode
-    ? 'Piloting. Left stick flies · right stick banks/pitches.'
-    : 'Piloting. W/S drives · A/D strafes · Q/R bank · ↑/↓ pitch · chase follows nose.', 4500);
+    ? 'Pilotagem. Analógico esquerdo controla o voo · direito inclina a nave.'
+    : 'Pilotagem. W/S avançar/recuar · A/D deslocar · Q/R inclinar · ↑/↓ inclinar nariz.', 4500);
 });
 
 ship._onCrash = (impact) => {
@@ -255,9 +267,9 @@ input.onPress('KeyE', () => {
       const stop = carrying.currentStop();
       worldState.discoverBody(stop.bodyId);
       worldState.discoverZone(stop.zoneId);
-      ui.showToast(`Disembarked at ${stop.label}.`, 2600);
+      ui.showToast(`Desembarcou em ${stop.label}.`, 2600);
     } else {
-      ui.showToast(`In transit to ${carrying.destinationLabel()}. Wait for docking.`, 2400);
+      ui.showToast(`Em trânsito para ${carrying.destinationLabel()}. Aguarde a atracação.`, 2400);
     }
     return;
   }
@@ -272,7 +284,7 @@ input.onPress('KeyE', () => {
   } else if (traversal.canExitShip(ship)) {
     traversal.exitShip(player, ship);
   } else {
-    ui.showToast('Land before leaving the cockpit.', 2000);
+    ui.showToast('Pouse antes de sair da cabine.', 2000);
   }
 });
 
@@ -282,7 +294,7 @@ input.onPress('KeyF', () => {
     if (player.worldPos.distanceTo(e.worldPos) < 4.5) {
       inventory.add(e.itemId, 1);
       game.pickupsCollected.add(id);
-      ui.showToast(`Gathered: <b>${getItem(e.itemId).name}</b>`, 2200);
+      ui.showToast(`Coletado: <b>${getItem(e.itemId).name}</b>`, 2200);
       removePickup(id);
       break;
     }
@@ -300,7 +312,7 @@ input.onPress('KeyB', () => {
   if (traversal.mode === MODE.PILOTING || player.worldPos.distanceTo(ship.worldPos) < 12) {
     ui.togglePanel('ship');
   } else {
-    ui.showToast('Walk to the ship to use the builder.', 2000);
+    ui.showToast('Aproxime-se da nave para abrir a montagem.', 2000);
   }
 });
 input.onPress('KeyI', () => ui.togglePanel('inv'));
@@ -316,10 +328,10 @@ let transportInteriorView = false;
 input.onPress('KeyV', () => {
   if (traversal.mode === MODE.PILOTING) {
     shipInteriorView = !shipInteriorView;
-    ui.showToast(shipInteriorView ? 'Interior view' : 'Cockpit view', 1500);
+    ui.showToast(shipInteriorView ? 'Visão interna' : 'Visão da cabine', 1500);
   } else if (getCarryingTransport()) {
     transportInteriorView = !transportInteriorView;
-    ui.showToast(transportInteriorView ? 'Transport interior view' : 'Passenger camera view', 1500);
+    ui.showToast(transportInteriorView ? 'Visão interna do transporte' : 'Câmera do passageiro', 1500);
   }
 });
 
@@ -341,7 +353,7 @@ function getCarryingTransport() {
 
 input.onPress('F5', () => {
   if (getCarryingTransport()) {
-    ui.showToast('Wait until the civil transport docks before saving.', 2500);
+    ui.showToast('Aguarde o transporte civil atracar antes de salvar.', 2500);
     return;
   }
   ui.showToast(SaveSystem.save(game).msg, 2000);
@@ -429,7 +441,7 @@ const _flipY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0
 // ---------------------------------------------------------------------------
 // Ship pilot controls (read per frame).
 // ---------------------------------------------------------------------------
-const controls = { pitch: 0, yaw: 0, roll: 0, thrustUp: false, brake: false, mouseSensitivity: settings.get('mouseSens'), touchSensitivity: settings.get('touchSens') };
+const controls = { pitch: 0, yaw: 0, roll: 0, thrustUp: false, brake: false, mouseSensitivity: settings.get('mouseSens'), touchCameraSensitivity: settings.get('touchSens'), shipSensitivity: settings.get('shipSens') };
 
 function readShipControls(dt) {
   // Assisted ship piloting:
@@ -452,10 +464,10 @@ function readShipControls(dt) {
   // Tune these two numbers for touch feel; keyboard/mouse uses the same client.
   const MOBILE_BANK_AUTHORITY = 0.35;  // bank/turn swing on phone (lowered from 0.5 — still felt too hard)
   const MOBILE_PITCH_AUTHORITY = 0.55; // nose up/down on phone (was effectively 1.0)
-  const shipBank = input.touchMode ? (input.touchShipBank || 0) * MOBILE_BANK_AUTHORITY * controls.touchSensitivity : keyRoll;
-  const shipPitch = input.touchMode ? (input.touchShipPitch || 0) * MOBILE_PITCH_AUTHORITY * controls.touchSensitivity : keyPitch;
+  const shipBank = input.touchMode ? (input.touchShipBank || 0) * MOBILE_BANK_AUTHORITY * controls.shipSensitivity : keyRoll;
+  const shipPitch = input.touchMode ? (input.touchShipPitch || 0) * MOBILE_PITCH_AUTHORITY * controls.shipSensitivity : keyPitch;
   const keySide = (input.down('KeyD') ? 1 : 0) - (input.down('KeyA') ? 1 : 0);
-  const assistStrafe = input.touchMode ? (input.touchShipYaw || 0) : keySide;
+  const assistStrafe = input.touchMode ? (input.touchShipYaw || 0) * controls.shipSensitivity : keySide;
   const descend = input.down('KeyZ');
   const touchAutoLift = input.touchMode && input.touchJoystickActive && !descend;
 
@@ -520,31 +532,31 @@ function updatePrompt() {
   const carrying = getCarryingTransport();
   if (carrying) {
     ui.showPrompt(carrying.isDocked()
-      ? `E — disembark at ${carrying.currentStop().label}   ·   V — toggle view   ·   T — toggle door`
-      : `Riding civil transport → ${carrying.destinationLabel()}   ·   V — toggle view`);
+      ? `E — desembarcar em ${carrying.currentStop().label}   ·   V — mudar visão   ·   T — abrir/fechar porta`
+      : `A bordo do transporte civil → ${carrying.destinationLabel()}   ·   V — mudar visão`);
     return;
   }
   if (traversal.mode === MODE.ON_FOOT) {
     const boardable = civilTransportFleet.find((t) => t.canBoard(player));
     if (boardable) {
-      ui.showPrompt(`E — board civil transport → ${boardable.destinationLabel()}`);
+      ui.showPrompt(`E — embarcar no transporte civil → ${boardable.destinationLabel()}`);
       return;
     }
     for (const [, e] of pickupEntities) {
       if (player.worldPos.distanceTo(e.worldPos) < 4.5) {
-        ui.showPrompt(`F — gather ${getItem(e.itemId).name}`);
+        ui.showPrompt(`F — coletar ${getItem(e.itemId).name}`);
         return;
       }
     }
-    if (traversal.canEnterShip(player, ship)) { ui.showPrompt('E — board ship   ·   B — ship builder'); return; }
-    if (player.worldPos.distanceTo(ship.worldPos) < 12) { ui.showPrompt('B — ship builder'); return; }
+    if (traversal.canEnterShip(player, ship)) { ui.showPrompt('E — entrar na nave   ·   B — montar nave'); return; }
+    if (player.worldPos.distanceTo(ship.worldPos) < 12) { ui.showPrompt('B — montar nave'); return; }
   } else if (ship.landed) {
     ui.showPrompt(touchActive
-      ? 'E — exit ship   ·   hold stick — take off'
-      : 'E — exit ship   ·   Space — take off (if ready)   ·   V — interior view   ·   T — toggle door');
+      ? 'E — sair da nave   ·   segure o analógico para decolar'
+      : 'E — sair da nave   ·   Espaço — decolar (se pronta)   ·   V — visão interna   ·   T — abrir/fechar porta');
     return;
   } else if (traversal.mode === MODE.PILOTING) {
-    ui.showPrompt('V — interior view   ·   T — toggle door');
+    ui.showPrompt('V — visão interna   ·   T — abrir/fechar porta');
     return;
   }
   ui.hidePrompt();
@@ -565,11 +577,14 @@ function discoverCivilStopIfDocked() {
 // Main update registration (order matters — see header).
 // ---------------------------------------------------------------------------
 let saveTimer = 0;
+let gameplayPaused = true;
 engine.addUpdater((dt) => {
+  if (gameplayPaused) { input.endFrame(); return; }
   updateLighting(lighting, engine, BODIES);
   const panelsOpen = ui.anyPanelOpen() || devTools.anyPanelOpen() || tuner.anyPanelOpen();
   controls.mouseSensitivity = settings.get('mouseSens');
-  controls.touchSensitivity = settings.get('touchSens');
+  controls.touchCameraSensitivity = settings.get('touchSens');
+  controls.shipSensitivity = settings.get('shipSens');
 
   const carrying = getCarryingTransport();
   for (const t of civilTransportFleet) t.tick(dt, player);
@@ -578,8 +593,8 @@ engine.addUpdater((dt) => {
     ship.tick(dt, false, null);
     // Allow look-around while passenger (interior or exterior view).
     if (input.lookActive) {
-      player.yaw += input.mouseDX * 0.0023 * controls.mouseSensitivity;
-      player.pitch += input.mouseDY * 0.0023 * controls.mouseSensitivity;
+      player.yaw += input.mouseDX * 0.0023 * (input.touchMode ? controls.touchCameraSensitivity : controls.mouseSensitivity);
+      player.pitch += input.mouseDY * 0.0023 * (input.touchMode ? controls.touchCameraSensitivity : controls.mouseSensitivity);
       player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
     }
   } else if (traversal.mode === MODE.PILOTING) {
@@ -595,7 +610,7 @@ engine.addUpdater((dt) => {
   } else {
     const devFlying = devTools.tick(dt, !panelsOpen && input.lookActive);
     if (!devFlying) {
-      player.mouseSensitivity = input.touchMode ? controls.touchSensitivity : controls.mouseSensitivity;
+      player.mouseSensitivity = input.touchMode ? controls.touchCameraSensitivity : controls.mouseSensitivity;
       player.tick(dt, !panelsOpen && input.lookActive);
     }
     ship.tick(dt, false, null);
@@ -623,13 +638,41 @@ engine.addUpdater((dt) => {
 // Start.
 // ---------------------------------------------------------------------------
 document.getElementById('boot-msg')?.remove();
+await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+startupExperience.updateProgress({ status: 'ready', progress: 100 });
+startupExperience.stop();
+document.getElementById('loading-screen')?.classList.add('sf-hidden');
+const mainMenu = document.getElementById('sf-main-menu');
+const startGameButton = document.getElementById('sf-start-game');
+const returnMenuButton = document.getElementById('sf-return-menu');
+startGameButton?.addEventListener('click', () => {
+  mainMenu?.classList.add('sf-hidden');
+  returnMenuButton?.classList.remove('sf-hidden');
+  gameplayPaused = false;
+  ui.hideHelp();
+});
+returnMenuButton?.addEventListener('click', () => {
+  ui.closePanels();
+  ui.hidePrompt();
+  ui.hideHelp();
+  gameplayPaused = true;
+  returnMenuButton.classList.add('sf-hidden');
+  mainMenu?.classList.remove('sf-hidden');
+});
+mainMenu?.classList.remove('sf-hidden');
 if (SaveSystem.hasSave()) {
-  ui.showToast('Save found — press F9 to continue, or play fresh.', 6000);
+  ui.showToast('Salvamento encontrado — pressione F9 para continuar ou comece uma nova exploração.', 6000);
 }
-ui.showCenter(
-  'STAR FRONTIER<br>' +
-  '<span class="dim">Your ship is damaged. Gather crates (F), repair and fuel it (B), then fly to another world.<br>' +
-  (touchActive
-    ? 'Left stick flies · right stick banks/pitches · DESCEND lands. Or board the civil transport at a terminal.</span>'
-    : 'Click to take mouse control. H toggles help. Or board the civil transport at a terminal.</span>'), 9000);
 engine.start();
+
+}
+
+bootStarFrontier().catch(error => {
+  console.error('Falha ao iniciar STAR FRONTIER:', error);
+  const status = document.getElementById('loading-status');
+  const stage = document.getElementById('loading-stage-name');
+  if (status) status.textContent = 'Não foi possível concluir a inicialização. Verifique o registro do sistema.';
+  if (stage) stage.textContent = 'Inicialização interrompida';
+  const screen = document.getElementById('loading-screen');
+  if (screen) screen.dataset.bootState = 'failed';
+});
