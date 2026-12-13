@@ -231,6 +231,7 @@ export class UI {
     const s = this.game.settings;
     const mouse = s.get('mouseSens');
     const touch = s.get('touchSens');
+    const ship = s.get('shipSens');
     const graphics = s.get('graphics');
     const sound = s.get('sound');
 
@@ -241,9 +242,14 @@ export class UI {
         <span class="slider-value">${mouse.toFixed(1)}</span>
       </div>
       <div class="settings-row">
-        <label>Touch sensitivity</label>
+        <label>Touch camera sensitivity</label>
         <input type="range" class="syl-slider" data-setting="touchSens" min="0.1" max="3.0" step="0.1" value="${touch}">
         <span class="slider-value">${touch.toFixed(1)}</span>
+      </div>
+      <div class="settings-row">
+        <label>Ship control sensitivity</label>
+        <input type="range" class="syl-slider" data-setting="shipSens" min="0.1" max="3.0" step="0.1" value="${ship}">
+        <span class="slider-value">${ship.toFixed(1)}</span>
       </div>
       <div class="settings-row">
         <label>Graphics quality</label>
