@@ -54,7 +54,9 @@ jobs:
           python3 scripts/prepare-etopo2022.py
 
       - name: Run regression tests
-        run: npm test
+        run: |
+          npm test
+          node test/earth-elevation.test.mjs
 
       - name: Build web application
         run: npm run build
