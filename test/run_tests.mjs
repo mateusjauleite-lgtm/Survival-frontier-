@@ -22,7 +22,6 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 await import('./procedural-world.test.mjs');
 await import('./performance.test.mjs');
 await import('./spherical-tile-adapter.test.mjs');
-await import('./spherical-tile-geometry.test.mjs');
 
 // --- three shim so `import 'three'` resolves in Node -----------------------
 const shimDir = join(ROOT, 'node_modules', 'three');
@@ -32,6 +31,8 @@ if (!existsSync(join(shimDir, 'package.json'))) {
     JSON.stringify({ name: 'three', version: '0.160.0-vendored', type: 'module', main: './index.js' }));
   writeFileSync(join(shimDir, 'index.js'), `export * from '../../lib/three.module.js';\n`);
 }
+
+await import('./spherical-tile-geometry.test.mjs');
 
 const THREE = await import('three');
 
