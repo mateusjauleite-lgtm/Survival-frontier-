@@ -396,20 +396,37 @@ export function buildBodyVisual(body, factionById) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  // Ground detail texture multiplied over vertex colors (WCC technique):
-  // a 256px painted mottle repeated across the sphere. Null in headless Node.
+  // Earth alone uses NASA Blue Marble as a visual albedo map. The generated
+  // geometry, _terrainGrid, terrainRadiusAt(), and every physical query above
+  // remain untouched; all other bodies keep their original vertex-color map.
+  const isEarth = body.id === 'earth';
   let terrainMap = null;
-  const baseDetailTex = groundDetailTexture();
-  if (baseDetailTex) {
-    terrainMap = baseDetailTex.clone();
-    const rep = Math.max(48, Math.min(260, Math.round(body.radius / 14)));
-    terrainMap.repeat.set(rep, rep / 2);
-    terrainMap.needsUpdate = true;
+  if (!isEarth) {
+    const baseDetailTex = groundDetailTexture();
+    if (baseDetailTex) {
+      terrainMap = baseDetailTex.clone();
+      const rep = Math.max(48, Math.min(260, Math.round(body.radius / 14)));
+      terrainMap.repeat.set(rep, rep / 2);
+      terrainMap.needsUpdate = true;
+    }
   }
-  const bodyMesh = new THREE.Mesh(
-    geo,
-    new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainMap })
-  );
+  let bodyMaterial;
+  if (isEarth) {
+    const blueMarble = new THREE.TextureLoader().load(
+      './assets/earth/blue-marble-topography-bathymetry.jpg'
+    );
+    blueMarble.colorSpace = THREE.SRGBColorSpace;
+    blueMarble.wrapS = THREE.RepeatWrapping;
+    blueMarble.wrapT = THREE.ClampToEdgeWrapping;
+    blueMarble.generateMipmaps = true;
+    blueMarble.minFilter = THREE.LinearMipmapLinearFilter;
+    blueMarble.magFilter = THREE.LinearFilter;
+    blueMarble.anisotropy = 4;
+    bodyMaterial = new THREE.MeshLambertMaterial({ map: blueMarble });
+  } else {
+    bodyMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainMap });
+  }
+  const bodyMesh = new THREE.Mesh(geo, bodyMaterial);
   bodyMesh.receiveShadow = true;
   bodyMesh.name = `terrain:${body.id}`;
   group.add(bodyMesh);
