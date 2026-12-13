@@ -35,6 +35,7 @@ import { groundDetailTexture } from '../render/textures.js';
 import { fbm, smoothstep } from '../core/math3d.js';
 import { loadEtopo2022GlobalGrid, sampleEtopoElevation } from './earth/etopoElevation.js';
 import { isEarthDemActivationAltitude, isEarthDemReleaseAltitude } from './earth/etopoProximity.js';
+import { buildSphericalTileGeometry } from './earth/sphericalTileGeometry.js';
 
 // ---------------------------------------------------------------------------
 // LEGACY V1 ANALYTIC OUTER SURFACE — single source for the current client.
@@ -143,6 +144,29 @@ export function terrainRadiusAt(body, dir) {
     r = (rb + (ra - rb) * sN) * (1 - tN) + (rc + (rd - rc) * sN) * tN;
   }
   return r;
+}
+
+
+// Build a local spherical tile from the exact same radius query used by
+// collision. This is a safe integration seam for a future tile scheduler:
+// patches are derived from the body's current authoritative terrain revision.
+export function buildBodyTerrainTile(body, tile, segments = 32) {
+  if (!body?._centerV || !body?._terrainGrid) {
+    throw new Error('Body terrain must be initialized before building a tile.');
+  }
+  const direction = new THREE.Vector3();
+  return buildSphericalTileGeometry({
+    tile,
+    baseRadius: body.radius,
+    segments,
+    elevationAt: (longitude, latitude) => {
+      const lon = THREE.MathUtils.degToRad(longitude);
+      const lat = THREE.MathUtils.degToRad(latitude);
+      const cosLat = Math.cos(lat);
+      direction.set(-Math.cos(lon) * cosLat, Math.sin(lat), Math.sin(lon) * cosLat);
+      return terrainRadiusAt(body, direction) - body.radius;
+    }
+  });
 }
 
 // Vertex position of grid point (ix,iy) into `out` (body-local, meters).
