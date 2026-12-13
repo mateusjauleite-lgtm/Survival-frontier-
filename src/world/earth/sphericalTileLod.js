@@ -37,10 +37,10 @@ function tileCap(tile) {
   return { center, angularRadius: Math.min(Math.PI, angularRadius * 1.05 + 1e-7) };
 }
 
-function measureTile(tile, cameraDirection, cameraDistance, bodyRadius, horizonCos, pixelsPerRadian) {
+function measureTile(tile, cameraDirection, cameraDistance, bodyRadius, horizonAngle, pixelsPerRadian) {
   const cap = tileCap(tile);
   const centerDot = dot(cap.center, cameraDirection);
-  const horizonVisible = centerDot + Math.sin(cap.angularRadius) >= horizonCos;
+  const horizonVisible = centerDot >= Math.cos(Math.min(Math.PI, horizonAngle + cap.angularRadius));
   if (!horizonVisible) return null;
 
   const centerDistance = Math.sqrt(Math.max(1,
@@ -93,11 +93,11 @@ export function selectSphericalTiles({
   }
 
   const cameraDirection = normalize(cameraRelative);
-  const horizonCos = bodyRadius / cameraDistance;
+  const horizonAngle = Math.acos(clamp(bodyRadius / cameraDistance, -1, 1));
   const pixelsPerRadian = viewportHeight / (2 * Math.tan(fovDegrees * Math.PI / 360));
   const root = measureTile(
     { x: 0, y: 0, z: 0 }, cameraDirection, cameraDistance,
-    bodyRadius, horizonCos, pixelsPerRadian
+    bodyRadius, horizonAngle, pixelsPerRadian
   );
   if (!root) return { active: true, reason: 'no-visible-mercator-tiles', altitude, tiles: [] };
 
@@ -125,7 +125,7 @@ export function selectSphericalTiles({
           x: parent.x * 2 + dx,
           y: parent.y * 2 + dy,
           z: nextZoom
-        }, cameraDirection, cameraDistance, bodyRadius, horizonCos, pixelsPerRadian);
+        }, cameraDirection, cameraDistance, bodyRadius, horizonAngle, pixelsPerRadian);
         if (child) children.push(child);
       }
     }
@@ -145,7 +145,7 @@ export function selectSphericalTiles({
     active: true,
     reason: 'selected',
     altitude,
-    horizonCos,
+    horizonAngle,
     mercatorLatitudeLimit: WEB_MERCATOR_MAX_LATITUDE,
     maxTiles,
     tiles: leaves
