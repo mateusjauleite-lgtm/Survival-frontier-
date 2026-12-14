@@ -4,7 +4,8 @@ import {
   satelliteAtlasSlotOrigin,
   SATELLITE_ATLAS_WIDTH,
   SATELLITE_ATLAS_HEIGHT,
-  SATELLITE_TILE_LIMIT
+  SATELLITE_TILE_LIMIT,
+  installSatelliteTextureShader
 } from '../src/world/earth/sphericalTextureMapping.js';
 
 const equator = equirectangularUvToMercatorTile(0.25, 0.5, 4);
@@ -29,4 +30,22 @@ assert.equal(SATELLITE_ATLAS_HEIGHT, 1032);
 assert.equal(SATELLITE_TILE_LIMIT, 24);
 assert.throws(() => satelliteAtlasSlotOrigin(24), RangeError);
 assert.throws(() => equirectangularUvToMercatorTile(0, 0, 31), RangeError);
+
+const atlas = {};
+const uniforms = new Float32Array(SATELLITE_TILE_LIMIT * 4);
+const countUniform = { value: 0 };
+const material = { defines: {}, vertexColors: true, onBeforeCompile: null, customProgramCacheKey: () => 'base' };
+installSatelliteTextureShader(material, atlas, uniforms, countUniform);
+const shader = {
+  uniforms: {},
+  fragmentShader: '#include <common>\\n#include <color_fragment>'
+};
+material.onBeforeCompile(shader, {});
+assert.equal(shader.uniforms.uSatelliteAtlas.value, atlas);
+assert.equal(shader.uniforms.uSatelliteTiles.value, uniforms);
+assert.equal(shader.uniforms.uSatelliteTileCount, countUniform);
+assert.match(shader.fragmentShader, /uSatelliteTiles\\[24\\]/);
+assert.match(shader.fragmentShader, /satLatitudeDegrees/);
+assert.equal(material.vertexColors, true, 'satellite shader preserves the material vertexColors flag');
+assert.equal(material.defines.USE_UV, '', 'spherical UVs remain available even before the global map finishes loading');
 console.log('PASS spherical texture mapping tests');
