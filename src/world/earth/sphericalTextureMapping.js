@@ -89,7 +89,7 @@ uniform float uSatelliteTileCount;`
       `#include <color_fragment>
 {
   float satLatitude = clamp((0.5 - vUv.y) * 3.141592653589793, -1.48442223, 1.48442223);
-  float satMercatorV = clamp((1.0 - asinh(tan(satLatitude)) / 3.141592653589793) * 0.5, 0.0, 0.99999994);
+  float satMercatorV = clamp((1.0 - log(tan(satLatitude) + 1.0 / cos(satLatitude)) / 3.141592653589793) * 0.5, 0.0, 0.99999994);
   float satLongitudeU = clamp(vUv.x, 0.0, 0.99999994);
   for (int satIndex = 0; satIndex < ${SATELLITE_TILE_LIMIT}; satIndex++) {
     if (float(satIndex) >= uSatelliteTileCount) break;

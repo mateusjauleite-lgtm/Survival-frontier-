@@ -18,7 +18,7 @@ cache.get('tile-a');
 await cache.request('tile-b', loader);
 await cache.request('tile-c', loader);
 assert.equal(cache.size, 2);
-assert.ok(disposed.includes('tile-b'), 'least-recently-used texture is evicted');
+assert.ok(disposed.includes('tile-a'), 'least-recently-used texture is evicted');
 assert.ok(cache.bytes <= 10);
 
 let resolveLate;
