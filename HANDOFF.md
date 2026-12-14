@@ -1,3 +1,21 @@
+## 2026-12-13 — Alexia — EOX satellite imagery integration and Android build
+
+**Timestamp:** 2026-12-13 21:40 BRT (UTC−03:00).
+
+**State:** PR #6 is still open and Draft on `feat/spherical-geospatial-rendering`, targeting `feat/earth-dem-proximity`. No merge and no changes to `main`.
+
+**Shipped:** Added progressive EOX Sentinel-2 2016 XYZ imagery to the existing spherical Earth material, with independent texture provider/cache/atlas/manager, Web Mercator mapping aligned to the sphere longitude UVs, cancellation and memory limits, polar Blue Marble fallback, and source attribution. Reused the existing spherical LOD and ETOPO elevation/collision path; no competing Earth mesh or DEM was introduced. Added regression tests and updated the Android workflow to run for this PR's base branch.
+
+**Verified:** Final source commit before this handoff update: `60fbfde8897f59ef6e4e62c183fcd74138b4e8ff`. Repository CI run [#49186054312](https://github.com/mateusjauleite-lgtm/Survival-frontier-/actions/runs/49186054312) succeeded. Android APK workflow [#49186054254](https://github.com/mateusjauleite-lgtm/Survival-frontier-/actions/runs/49186054254) also succeeded and produced artifact `star-frontier-android-apk` (8,846,255 bytes; artifact ID `16705294180`; expires 2026-12-16 21:37 BRT). PR #6 remains open, Draft, and unmerged.
+
+**Not verified:** The APK has not yet been installed and visually tested on a physical Android device. Shader rendering, tile transitions, dateline/polar appearance, memory use, and mobile performance still require device validation.
+
+**Next up:** Download the APK from the Android workflow run and test it on the target Android device. Record visual and performance findings before considering the geospatial integration complete.
+
+**Gotchas:** A successful CI and APK build prove compilation and automated checks, not correct visual output on-device. Keep the PR Draft and preserve the existing ETOPO/geometry/LOD ownership boundaries until device testing is reviewed.
+
+---
+
 ## 2026-12-12 — Star Frontier identity and dependency audit
 
 **Scope:** Complete the player-facing rebrand and final baseline audit on `integration/syl-game-import`. No changes to `main`, Star Frontier Principal, or Star Frontier Beta; no additional gameplay systems imported.
