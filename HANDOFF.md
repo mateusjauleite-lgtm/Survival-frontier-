@@ -1,3 +1,19 @@
+## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
+
+**Timestamp:** 2026-12-13 21:59 BRT (UTC−03:00).
+
+**State:** PR #6 remains open and Draft on `feat/spherical-geospatial-rendering`, targeting `feat/earth-dem-proximity`. No merge and no changes to `main`.
+
+**Shipped:** Corrected the first active camera update to snap to the computed player/ship camera pose instead of interpolating from the world origin (Earth's center), preventing the initial view from remaining inside the Earth. Added contextual touch buttons for `V` (interior camera) and `T` (ship door) in piloting mode, matching the existing keyboard actions. Updated the on-screen prompt for touch pilots and explicitly stacked the HUD above the WebGL canvas.
+
+**Verified:** Added regression assertions for first-frame camera initialization, contextual `V`/`T` touch controls, and HUD stacking. Automated test/build results are pending this session's run. No physical Android validation has been performed.
+
+**Next up:** Run `npm test` and production build, then generate a new Android APK and retest the first takeoff on device. Confirm Earth visibility, HUD visibility, and V/T touch actions.
+
+**Gotchas:** This branch has no implemented Ship Computer/terminal interaction or computer-specific slot/action; the existing `O` key opens Settings, not a ship computer. Do not relabel it as a computer without implementing that feature deliberately. The new V/T controls are touch buttons for already-existing input handlers, not new ship systems.
+
+---
+
 ## 2026-12-13 — Alexia — EOX satellite imagery integration and Android build
 
 **Timestamp:** 2026-12-13 21:40 BRT (UTC−03:00).
