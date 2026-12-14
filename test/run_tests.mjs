@@ -1088,6 +1088,25 @@ console.log('\n== 14. Preserved render behaviour (survives the cleanup) ==');
   check('starfield still builds', stars.isPoints && stars.geometry.attributes.position.count === 500);
 }
 
+console.log('\n== 15. First-frame camera and contextual touch controls ==');
+{
+  const mainSrc = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8');
+  const touchSrc = readFileSync(join(ROOT, 'src', 'ui', 'touch.js'), 'utf8');
+  const htmlSrc = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  check('first gameplay camera pose snaps instead of lerping from Earth center',
+    mainSrc.includes('let cameraPoseInitialized = false') &&
+    mainSrc.includes('if (!cameraPoseInitialized)') &&
+    mainSrc.includes('engine.cameraWorldPos.copy(camPos)') &&
+    mainSrc.includes('cameraPoseInitialized = true'));
+  check('mobile ship controls expose V interior camera and T door actions',
+    touchSrc.includes('data-code="KeyV"') && touchSrc.includes('data-code="KeyT"') &&
+    touchSrc.includes('.ship-only { display:none; }') &&
+    touchSrc.includes('.piloting .ship-only { display:block; }'));
+  check('HUD overlay is explicitly stacked above the WebGL canvas',
+    htmlSrc.includes('#ui-root { position:fixed; inset:0; z-index:20;') &&
+    htmlSrc.includes('.syl-hud { position:absolute; z-index:2;'));
+}
+
 console.log(`\n========================================`);
 console.log(`RESULT: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
