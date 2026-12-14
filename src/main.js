@@ -383,6 +383,7 @@ input.onPress('F9', () => {
 // Camera views.
 // ---------------------------------------------------------------------------
 let chaseCam = true; // piloting: chase (3rd person) vs cockpit; C toggles
+let cameraPoseInitialized = false;
 const camPos = new THREE.Vector3(), camQuat = new THREE.Quaternion();
 const _cv = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cm = new THREE.Matrix4();
 const _shipCamUp = new THREE.Vector3(), _shipCamFwd = new THREE.Vector3(), _shipCamViewUp = new THREE.Vector3(), _shipCamTarget = new THREE.Vector3();
@@ -449,8 +450,16 @@ function updateCamera(dt) {
       camQuat.multiply(_flipY);
     }
   }
-  engine.cameraWorldPos.lerp(camPos, Math.min(1, 14 * dt));
-  engine.camera.quaternion.slerp(camQuat, Math.min(1, 14 * dt));
+  // Snap the first active frame to a valid player/ship pose. The render camera
+  // starts at (0,0,0), Earth's center; lerping from there leaves it underground.
+  if (!cameraPoseInitialized) {
+    engine.cameraWorldPos.copy(camPos);
+    engine.camera.quaternion.copy(camQuat);
+    cameraPoseInitialized = true;
+  } else {
+    engine.cameraWorldPos.lerp(camPos, Math.min(1, 14 * dt));
+    engine.camera.quaternion.slerp(camQuat, Math.min(1, 14 * dt));
+  }
 }
 const _flipY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 
@@ -568,11 +577,11 @@ function updatePrompt() {
     if (player.worldPos.distanceTo(ship.worldPos) < 12) { ui.showPrompt('B — montar nave'); return; }
   } else if (ship.landed) {
     ui.showPrompt(touchActive
-      ? 'E — sair da nave   ·   segure o analógico para decolar'
-      : 'E — sair da nave   ·   Espaço — decolar (se pronta)   ·   V — visão interna   ·   T — abrir/fechar porta');
+      ? 'E — sair da nave   ·   analógico — decolar   ·   V — câmera interna   ·   T — porta'
+      : 'E — sair da nave   ·   Espaço — decolar (se pronta)   ·   V — câmera interna   ·   T — porta');
     return;
   } else if (traversal.mode === MODE.PILOTING) {
-    ui.showPrompt('V — visão interna   ·   T — abrir/fechar porta');
+    ui.showPrompt('V — câmera interna   ·   T — abrir/fechar porta');
     return;
   }
   ui.hidePrompt();
