@@ -33,4 +33,19 @@ const cancelledProvider = new SphericalTextureProvider({
 });
 await assert.rejects(cancelledProvider.loadTile({ x: 0, y: 0, z: 0 }, { signal: abort.signal }),
   error => error.name === 'AbortError');
+const fallbackImage = {
+  width: 256, height: 256, onload: null, onerror: null, _src: '',
+  set src(value) { this._src = value; if (value) queueMicrotask(() => this.onload?.()); },
+  get src() { return this._src; }
+};
+const revoked = [];
+const fallbackProvider = new SphericalTextureProvider({
+  fetchImpl: async () => ({ ok: true, blob: async () => ({ type: 'image/jpeg' }) }),
+  createBitmap: null,
+  imageFactory: () => fallbackImage,
+  urlApi: { createObjectURL: () => 'blob:tile-test', revokeObjectURL: value => revoked.push(value) }
+});
+const fallback = await fallbackProvider.loadTile({ x: 0, y: 0, z: 0 });
+assert.equal(fallback.image, fallbackImage, 'Image element decoding is available when createImageBitmap is absent');
+assert.deepEqual(revoked, ['blob:tile-test']);
 console.log('PASS spherical texture provider tests');

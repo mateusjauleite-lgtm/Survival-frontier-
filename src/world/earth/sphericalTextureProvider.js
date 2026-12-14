@@ -26,16 +26,22 @@ export class SphericalTextureProvider {
   constructor({
     source = EOX_SENTINEL_2016,
     fetchImpl = globalThis.fetch,
-    createBitmap = globalThis.createImageBitmap
+    createBitmap = globalThis.createImageBitmap,
+    imageFactory = () => new Image(),
+    urlApi = globalThis.URL
   } = {}) {
     if (!source?.urlTemplate || !Number.isInteger(source.maxZoom)) {
       throw new TypeError('A tile source with urlTemplate and maxZoom is required.');
     }
     if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function.');
-    if (typeof createBitmap !== 'function') throw new TypeError('createBitmap must be available in this runtime.');
+    if (typeof createBitmap !== 'function' && typeof imageFactory !== 'function') {
+      throw new TypeError('Either createBitmap or imageFactory must be available.');
+    }
     this.source = source;
     this.fetchImpl = fetchImpl;
     this.createBitmap = createBitmap;
+    this.imageFactory = imageFactory;
+    this.urlApi = urlApi;
   }
 
   getTileUrl(tile) {
@@ -44,6 +50,29 @@ export class SphericalTextureProvider {
       .replace('{z}', String(tile.z))
       .replace('{x}', String(tile.x))
       .replace('{y}', String(tile.y));
+  }
+
+  #decodeImageElement(blob, signal) {
+    return new Promise((resolve, reject) => {
+      const image = this.imageFactory();
+      const objectUrl = this.urlApi.createObjectURL(blob);
+      const cleanup = () => {
+        signal?.removeEventListener('abort', onAbort);
+        image.onload = null;
+        image.onerror = null;
+        this.urlApi.revokeObjectURL(objectUrl);
+      };
+      const onAbort = () => {
+        cleanup();
+        image.src = '';
+        reject(Object.assign(new Error('Satellite tile decode was cancelled.'), { name: 'AbortError' }));
+      };
+      image.onload = () => { cleanup(); resolve(image); };
+      image.onerror = () => { cleanup(); reject(new Error('Satellite tile image decode failed.')); };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      if (signal?.aborted) { onAbort(); return; }
+      image.src = objectUrl;
+    });
   }
 
   async loadTile(tile, { signal } = {}) {
@@ -61,7 +90,9 @@ export class SphericalTextureProvider {
     if (signal?.aborted) {
       throw Object.assign(new Error('Satellite tile request was cancelled.'), { name: 'AbortError' });
     }
-    const image = await this.createBitmap(blob);
+    const image = this.createBitmap
+      ? await this.createBitmap(blob)
+      : await this.#decodeImageElement(blob, signal);
     if (signal?.aborted) {
       image?.close?.();
       throw Object.assign(new Error('Satellite tile decode was cancelled.'), { name: 'AbortError' });

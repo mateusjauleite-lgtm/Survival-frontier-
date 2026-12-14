@@ -73,11 +73,16 @@ for (const body of BODIES) {
 // Progressive EOxCloudless imagery is a shader overlay on the existing Earth
 // material. It does not add geometry or alter the ETOPO/collision radius grid.
 const earthBody = BODIES.find(body => body.id === 'earth');
-const earthTextureManager = new SphericalTextureManager({
-  body: earthBody,
-  material: earthBody._earthDemRuntime.bodyMesh.material,
-  renderer: engine.renderer
-});
+let earthTextureManager = null;
+try {
+  earthTextureManager = new SphericalTextureManager({
+    body: earthBody,
+    material: earthBody._earthDemRuntime.bodyMesh.material,
+    renderer: engine.renderer
+  });
+} catch (error) {
+  console.warn('[Earth] Satellite imagery is unavailable; retaining the global texture.', error);
+}
 const earthCameraRelative = new THREE.Vector3();
 startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
@@ -632,7 +637,7 @@ engine.addUpdater((dt) => {
 
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
-  earthTextureManager.update({
+  earthTextureManager?.update({
     cameraRelative: earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV),
     fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
     viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
