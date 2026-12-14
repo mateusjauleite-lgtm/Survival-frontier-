@@ -44,7 +44,6 @@ material.onBeforeCompile(shader, {});
 assert.equal(shader.uniforms.uSatelliteAtlas.value, atlas);
 assert.ok(shader.fragmentShader.includes('uniform vec4 uSatelliteTiles[24];'));
 assert.equal(shader.uniforms.uSatelliteTileCount, countUniform);
-assert.match(shader.fragmentShader, /uSatelliteTiles\\[24\\]/);
 assert.match(shader.fragmentShader, /satLatitudeDegrees/);
 assert.equal(material.vertexColors, true, 'satellite shader preserves the material vertexColors flag');
 assert.equal(material.defines.USE_UV, '', 'spherical UVs remain available even before the global map finishes loading');
