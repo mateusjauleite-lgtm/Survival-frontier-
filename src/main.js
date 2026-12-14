@@ -78,6 +78,7 @@ const earthTextureManager = new SphericalTextureManager({
   material: earthBody._earthDemRuntime.bodyMesh.material,
   renderer: engine.renderer
 });
+const earthCameraRelative = new THREE.Vector3();
 startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
 stars.material.fog = false; // stars live above any atmosphere
@@ -632,7 +633,7 @@ engine.addUpdater((dt) => {
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
   earthTextureManager.update({
-    cameraRelative: engine.cameraWorldPos.clone().sub(earthBody._centerV),
+    cameraRelative: earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV),
     fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
     viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
   });

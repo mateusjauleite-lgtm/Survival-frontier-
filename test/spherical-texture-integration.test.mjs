@@ -19,5 +19,6 @@ assert.match(manager, /cache\.cancel/);
 assert.match(manager, /activationAltitude/);
 assert.match(mapping, /diffuseColor\.rgb = mix\(diffuseColor\.rgb, satColor\.rgb, satColor\.a\)/);
 assert.match(mapping, /vertexColors|color_fragment/);
+assert.match(mapping, /abs\\(satLatitudeDegrees\\) <= 85\\.05112878/);
 assert.doesNotMatch(manager + mapping, /WebGPURenderer|three\/webgpu|three\/tsl/);
 console.log('PASS spherical texture integration contract tests');
