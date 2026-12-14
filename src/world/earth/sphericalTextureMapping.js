@@ -15,13 +15,14 @@ export function equirectangularUvToMercatorTile(u, v, zoom) {
     throw new RangeError('UV and zoom must be finite; zoom must be in [0, 30].');
   }
   const n = 2 ** zoom;
-  const safeU = Math.min(0.999999999, Math.max(0, u));
+  const wrappedU = ((u % 1) + 1) % 1;
+  const xyzU = (wrappedU + 0.5) % 1;
   const latitude = Math.max(-MERCATOR_MAX_LATITUDE, Math.min(
     MERCATOR_MAX_LATITUDE, (0.5 - v) * 180
   ));
   const radians = latitude * Math.PI / 180;
   const mercatorV = (1 - Math.asinh(Math.tan(radians)) / Math.PI) * 0.5;
-  const tx = safeU * n;
+  const tx = xyzU * n;
   const ty = Math.min(0.999999999, Math.max(0, mercatorV)) * n;
   return {
     x: Math.floor(tx),
@@ -91,7 +92,7 @@ uniform float uSatelliteTileCount;`
   float satLatitude = clamp((0.5 - vUv.y) * 3.141592653589793, -1.48442223, 1.48442223);
   float satLatitudeDegrees = (0.5 - vUv.y) * 180.0;
   float satMercatorV = clamp((1.0 - log(tan(satLatitude) + 1.0 / cos(satLatitude)) / 3.141592653589793) * 0.5, 0.0, 0.99999994);
-  float satLongitudeU = clamp(vUv.x, 0.0, 0.99999994);
+  float satLongitudeU = fract(vUv.x + 0.5);
   if (abs(satLatitudeDegrees) <= 85.05112878) {
   for (int satIndex = 0; satIndex < ${SATELLITE_TILE_LIMIT}; satIndex++) {
     if (float(satIndex) >= uSatelliteTileCount) break;

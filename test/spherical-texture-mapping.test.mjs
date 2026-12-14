@@ -9,18 +9,22 @@ import {
 } from '../src/world/earth/sphericalTextureMapping.js';
 
 const equator = equirectangularUvToMercatorTile(0.25, 0.5, 4);
-assert.equal(equator.x, 4);
+assert.equal(equator.x, 12, 'sphere longitude zero is half a Web-Mercator world east of XYZ x=0');
 assert.equal(equator.y, 8);
 assert.ok(Math.abs(equator.u) < 1e-9);
 assert.ok(Math.abs(equator.v) < 1e-9);
 
 const north = equirectangularUvToMercatorTile(0.5, 0, 4);
+assert.equal(north.x, 0);
 assert.equal(north.y, 0);
 const south = equirectangularUvToMercatorTile(0.5, 1, 4);
+assert.equal(south.x, 0);
 assert.equal(south.y, 15);
-const dateline = equirectangularUvToMercatorTile(1, 0.5, 4);
-assert.equal(dateline.x, 15, 'the duplicate sphere seam maps to the final XYZ column');
-assert.ok(dateline.u > 0.999999);
+const sphereSeam = equirectangularUvToMercatorTile(1, 0.5, 4);
+assert.equal(sphereSeam.x, 8, 'the duplicate sphere seam at longitude zero maps to the prime-meridian XYZ column');
+assert.ok(Math.abs(sphereSeam.u) < 1e-8);
+const dateline = equirectangularUvToMercatorTile(0.5, 0.5, 4);
+assert.equal(dateline.x, 0, 'the 180-degree meridian maps to the first XYZ column');
 
 assert.deepEqual(satelliteAtlasSlotOrigin(0), { x: 0, y: 0 });
 assert.deepEqual(satelliteAtlasSlotOrigin(6), { x: 0, y: 258 });
