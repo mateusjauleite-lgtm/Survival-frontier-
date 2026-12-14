@@ -24,6 +24,10 @@ await import('./performance.test.mjs');
 await import('./spherical-tile-adapter.test.mjs');
 await import('./spherical-tile-lod.test.mjs');
 await import('./spherical-tile-cache.test.mjs');
+await import('./spherical-texture-provider.test.mjs');
+await import('./spherical-texture-cache.test.mjs');
+await import('./spherical-texture-mapping.test.mjs');
+await import('./spherical-texture-integration.test.mjs');
 
 // --- three shim so `import 'three'` resolves in Node -----------------------
 const shimDir = join(ROOT, 'node_modules', 'three');

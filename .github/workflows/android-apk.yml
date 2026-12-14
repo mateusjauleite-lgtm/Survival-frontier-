@@ -11,6 +11,7 @@ on:
     branches:
       - main
       - integration/syl-game-import
+      - feat/earth-dem-proximity
 
 permissions:
   contents: write

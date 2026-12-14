@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { Engine, Input } from './core/engine.js';
 import { BODIES, getBody } from './world/bodies.js';
 import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody, updateEarthElevationForPosition } from './world/planet.js';
+import { SphericalTextureManager } from './world/earth/sphericalTextureManager.js';
 import { WorldState } from './world/worldState.js';
 import { Traversal, MODE, PHASE } from './world/traversal.js';
 import { Player } from './player/player.js';
@@ -68,6 +69,15 @@ for (const body of BODIES) {
   engine.scene.add(group);
   engine.trackWorldObject({ worldPos: body._centerV, object3d: group });
 }
+
+// Progressive EOxCloudless imagery is a shader overlay on the existing Earth
+// material. It does not add geometry or alter the ETOPO/collision radius grid.
+const earthBody = BODIES.find(body => body.id === 'earth');
+const earthTextureManager = new SphericalTextureManager({
+  body: earthBody,
+  material: earthBody._earthDemRuntime.bodyMesh.material,
+  renderer: engine.renderer
+});
 startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
 stars.material.fog = false; // stars live above any atmosphere
@@ -621,6 +631,11 @@ engine.addUpdater((dt) => {
 
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
+  earthTextureManager.update({
+    cameraRelative: engine.cameraWorldPos.clone().sub(earthBody._centerV),
+    fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
+    viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
+  });
   checkZoneDiscovery();
   discoverCivilStopIfDocked();
   updatePrompt();
