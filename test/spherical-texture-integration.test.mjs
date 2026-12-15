@@ -8,7 +8,9 @@ const manager = readFileSync(new URL('src/world/earth/sphericalTextureManager.js
 const mapping = readFileSync(new URL('src/world/earth/sphericalTextureMapping.js', root), 'utf8');
 
 assert.match(main, /new SphericalTextureManager/);
-assert.match(main, /earthTextureManager\?\.update/);
+assert.match(main, /earthTextureManager\.update/);
+assert.match(main, /Satellite imagery update failed; disabling this optional layer/);
+assert.match(main, /failedManager\.dispose\(\)/);
 assert.match(planet, /new THREE\.MeshLambertMaterial\(\{ vertexColors: true, map: terrainMap \}\)/);
 assert.match(planet, /Blue Marble visual asset pipeline/);
 assert.match(planet, /applyEarthEtopoGrid/);
