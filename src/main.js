@@ -70,18 +70,22 @@ for (const body of BODIES) {
   engine.trackWorldObject({ worldPos: body._centerV, object3d: group });
 }
 
-// Progressive EOxCloudless imagery is a shader overlay on the existing Earth
-// material. It does not add geometry or alter the ETOPO/collision radius grid.
+// Progressive EOxCloudless imagery is isolated while the base Earth renderer
+// is being verified on Android. Keep the implementation available, but do not
+// patch the primary terrain material until shader compilation is validated.
+const ENABLE_EOX_SATELLITE_OVERLAY = false;
 const earthBody = BODIES.find(body => body.id === 'earth');
 let earthTextureManager = null;
-try {
-  earthTextureManager = new SphericalTextureManager({
-    body: earthBody,
-    material: earthBody._earthDemRuntime.bodyMesh.material,
-    renderer: engine.renderer
-  });
-} catch (error) {
-  console.warn('[Earth] Satellite imagery is unavailable; retaining the global texture.', error);
+if (ENABLE_EOX_SATELLITE_OVERLAY) {
+  try {
+    earthTextureManager = new SphericalTextureManager({
+      body: earthBody,
+      material: earthBody._earthDemRuntime.bodyMesh.material,
+      renderer: engine.renderer
+    });
+  } catch (error) {
+    console.warn('[Earth] Satellite imagery is unavailable; retaining the global texture.', error);
+  }
 }
 const earthCameraRelative = new THREE.Vector3();
 startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
@@ -650,7 +654,7 @@ engine.addUpdater((dt) => {
   // never abort the gameplay updater (Engine.start schedules the next frame
   // only after the updater returns). Keep the base Earth material and gameplay
   // running if this enhancement encounters a runtime error.
-  if (earthTextureManager) {
+  if (ENABLE_EOX_SATELLITE_OVERLAY && earthTextureManager) {
     try {
       earthTextureManager.update({
         cameraRelative: earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV),
