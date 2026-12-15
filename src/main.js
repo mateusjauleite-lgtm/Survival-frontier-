@@ -646,11 +646,28 @@ engine.addUpdater((dt) => {
 
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
-  earthTextureManager?.update({
-    cameraRelative: earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV),
-    fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
-    viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
-  });
+  // Satellite imagery is an optional visual layer. A tile/LOD failure must
+  // never abort the gameplay updater (Engine.start schedules the next frame
+  // only after the updater returns). Keep the base Earth material and gameplay
+  // running if this enhancement encounters a runtime error.
+  if (earthTextureManager) {
+    try {
+      earthTextureManager.update({
+        cameraRelative: earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV),
+        fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
+        viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
+      });
+    } catch (error) {
+      console.error('[Earth] Satellite imagery update failed; disabling this optional layer.', error);
+      const failedManager = earthTextureManager;
+      earthTextureManager = null;
+      try {
+        failedManager.dispose();
+      } catch (disposeError) {
+        console.warn('[Earth] Satellite imagery cleanup failed; base gameplay remains active.', disposeError);
+      }
+    }
+  }
   checkZoneDiscovery();
   discoverCivilStopIfDocked();
   updatePrompt();
