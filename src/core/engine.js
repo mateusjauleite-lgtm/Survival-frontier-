@@ -59,7 +59,7 @@ export class Engine {
 
     // Render camera is PINNED at the origin. It only rotates.
     // cameraWorldPos is the local client-simulation f64 viewpoint position.
-    this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 500000);
+    this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 20000000);
     this.cameraWorldPos = new THREE.Vector3(0, 0, 0);
 
     // Entities that need world->camera-relative sync each frame.
