@@ -192,7 +192,7 @@ function addGeoreferencedGltf(gltf, body, parent, grid) {
   gltf.scene.updateMatrixWorld(true);
   let terrainSource = null;
   gltf.scene.traverse(node => {
-    if (node.isMesh && node.name.toLowerCase() === 'terrain') terrainSource = node;
+    if (node.isMesh && String(node.name ?? '').toLowerCase() === 'terrain') terrainSource = node;
   });
   if (!terrainSource) throw new Error('Jaú GLB does not contain the expected Terrain mesh');
   const terrainGeometry = terrainSource.geometry.clone();
@@ -201,8 +201,8 @@ function addGeoreferencedGltf(gltf, body, parent, grid) {
   let renderedMeshes = 0;
 
   gltf.scene.traverse(source => {
-    if (!source.isMesh || HELPER_MESH_NAMES.has(source.name.toLowerCase()) ||
-        source.name.toLowerCase() === 'terrain') return;
+    const sourceName = String(source.name ?? 'unnamed').toLowerCase();
+    if (!source.isMesh || HELPER_MESH_NAMES.has(sourceName) || sourceName === 'terrain') return;
     const geometry = source.geometry.clone();
     geometry.applyMatrix4(source.matrixWorld);
     const positions = geometry.getAttribute('position');
