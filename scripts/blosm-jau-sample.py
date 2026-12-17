@@ -217,6 +217,24 @@ def patch_legacy_object_deselect_api(root):
         raise RuntimeError("Legacy envelope.select = False call not found; deselection compatibility patch was not applied")
     return patched
 
+def patch_legacy_object_hide_api(root):
+    """Adapt Blender 2.7 Object.hide assignment to Blender 2.8+ hide_set()."""
+    old = "envelope.hide = True"
+    new = "envelope.hide_set(True)"
+    patched = []
+    for path in root.rglob("*.py"):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        updated = source.replace(old, new)
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+            patched.append(str(path.relative_to(root)))
+    if not patched:
+        raise RuntimeError("Legacy envelope.hide = True call not found; hide compatibility patch was not applied")
+    return patched
+
 def register_addon(root):
     roots = []
     for p in root.rglob("__init__.py"):
@@ -236,6 +254,7 @@ def register_addon(root):
     patched_matrix_vector = patch_legacy_matrix_vector_api(addon_root)
     patched_bmesh_delete_context = patch_bmesh_delete_context_api(addon_root)
     patched_object_deselect = patch_legacy_object_deselect_api(addon_root)
+    patched_object_hide = patch_legacy_object_hide_api(addon_root)
     sys.path.insert(0,str(addon_root.parent))
     spec = importlib.util.spec_from_file_location("blosm_jau_sample",addon_root/"__init__.py",submodule_search_locations=[str(addon_root)])
     addon = importlib.util.module_from_spec(spec)
@@ -251,7 +270,7 @@ def register_addon(root):
     addon.app.app.isPremium = False
     addon.register()
     addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
-    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint,"patched_scene_collection_api":patched_scene_collection,"patched_object_selection_api":patched_object_selection,"patched_active_object_api":patched_active_object,"patched_matrix_vector_api":patched_matrix_vector,"patched_bmesh_delete_context_api":patched_bmesh_delete_context,"patched_object_deselect_api":patched_object_deselect}
+    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint,"patched_scene_collection_api":patched_scene_collection,"patched_object_selection_api":patched_object_selection,"patched_active_object_api":patched_active_object,"patched_matrix_vector_api":patched_matrix_vector,"patched_bmesh_delete_context_api":patched_bmesh_delete_context,"patched_object_deselect_api":patched_object_deselect,"patched_object_hide_api":patched_object_hide}
 
 def set_extent(s,b):
     w,so,e,n=b
