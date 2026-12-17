@@ -12,7 +12,7 @@
 //
 // STAT MODEL (deliberately simple, deliberately real):
 //   mass       — sums; thrust/mass = acceleration. Heavier ships fly heavier.
-//   thrust     — engines only (Newtons, game-scaled).
+//   thrust     — engines only (Newtons); mass is kilograms.
 //   fuelCap    — fuel tanks. Thrusting burns fuel; no fuel = no thrust.
 //   powerDraw / powerSupply — cockpit+engines draw, power cells supply;
 //                readiness requires supply >= draw.
@@ -70,6 +70,17 @@ export const SLOTS = [
 // frame, cockpit, >=1 engine, >=1 fuel tank, power supply >= draw, >=3 gear.
 Object.assign(PART_TYPES, PART_TYPES_EXPANDED);
 SLOTS.push(...SLOTS_EXPANDED);
+
+// Physical ship registry migration: the old prototype values were tiny game
+// placeholders. Geometry/slot offsets remain metres; module masses are kg and
+// engine thrust is N. This yields a several-hundred-tonne gunship with a
+// high-thrust rocket engine suitable for full-scale planetary ascent.
+export const PART_MASS_SCALE = 1000;
+export const PART_THRUST_SCALE = 4000;
+for (const part of Object.values(PART_TYPES)) {
+  if (Number.isFinite(part.mass)) part.mass *= PART_MASS_SCALE;
+  if (Number.isFinite(part.thrust)) part.thrust *= PART_THRUST_SCALE;
+}
 
 export const READINESS_RULES = {
   requiredTypes: ['frame', 'cockpit', 'engine', 'fueltank', 'power'],
