@@ -70,7 +70,7 @@ function polygonVertices(rings) {
   return { outer, holes };
 }
 
-function makeOsmSurface(feature, category, body, grid, parent) {
+function makeOsmSurface(feature, category, body, grid, parent, origin) {
   const material = category === 'water'
     ? new THREE.MeshPhongMaterial({ color: 0x347fa4, transparent: true, opacity: 0.78,
       depthWrite: false, side: THREE.DoubleSide, shininess: 70 })
@@ -97,7 +97,7 @@ function makeOsmSurface(feature, category, body, grid, parent) {
       if (!Number.isFinite(ground)) { valid = false; break; }
       geodeticPosition(lon, lat, ground + (category === 'water' ? 0.12 : 0.06),
         body, direction);
-      positions.set([direction.x, direction.y, direction.z], i * 3);
+      positions.set([direction.x - origin.x, direction.y - origin.y, direction.z - origin.z], i * 3);
     }
     if (!valid) continue;
     const geometry = new THREE.BufferGeometry();
@@ -116,7 +116,7 @@ function makeOsmSurface(feature, category, body, grid, parent) {
   return created;
 }
 
-function makeWaterway(feature, body, grid, parent) {
+function makeWaterway(feature, body, grid, parent, origin) {
   const geometry = feature?.geometry;
   if (!geometry) return 0;
   const lines = geometry.type === 'LineString' ? [geometry.coordinates]
@@ -128,7 +128,7 @@ function makeWaterway(feature, body, grid, parent) {
     for (const [lon, lat] of line) {
       const ground = sampleJauRegionalElevation(grid, lon, lat);
       if (!Number.isFinite(ground)) continue;
-      points.push(geodeticPosition(lon, lat, ground + 0.14, body, new THREE.Vector3()));
+      points.push(geodeticPosition(lon, lat, ground + 0.14, body, new THREE.Vector3()).sub(origin));
     }
     if (points.length < 2) continue;
     const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -188,7 +188,7 @@ function createBuildingColliders(features, body, zone) {
   return colliders.length;
 }
 
-function addGeoreferencedGltf(gltf, body, parent, grid) {
+function addGeoreferencedGltf(gltf, body, parent, grid, origin) {
   gltf.scene.updateMatrixWorld(true);
   let terrainSource = null;
   gltf.scene.traverse(node => {
@@ -218,7 +218,7 @@ function addGeoreferencedGltf(gltf, body, parent, grid) {
       const localGround = localTerrainHeightAt(east, south);
       const aboveGround = Number.isFinite(localGround) ? localHeight - localGround : 0;
       geodeticPosition(geo.longitude, geo.latitude, ground + aboveGround, body, point);
-      positions.setXYZ(i, point.x, point.y, point.z);
+      positions.setXYZ(i, point.x - origin.x, point.y - origin.y, point.z - origin.z);
     }
     positions.needsUpdate = true;
     geometry.computeVertexNormals();
@@ -268,6 +268,7 @@ export async function loadJauRegionalWorld({
   }
   const root = baseUrl ?? new URL('earth/jau/', globalThis.document?.baseURI ?? 'http://localhost/').href;
   const url = name => new URL(name, root).href;
+  let regionalRoot = null;
   try {
     report({ state: 'loading-dem' });
     const demResponse = await fetchImpl(url(DEM_URL));
@@ -288,16 +289,29 @@ export async function loadJauRegionalWorld({
       throw new Error('Jaú OSM GeoJSON is invalid');
     }
 
-    const renderedMeshes = addGeoreferencedGltf(gltf, body, parent, grid);
+    // Rebase the complete Jaú city patch at its own geodetic origin. Its
+    // vertices stay in metre-scale local coordinates instead of being stored
+    // as ~6.37-million-metre float32 positions on the planetary shell.
+    const regionalOrigin = geodeticPosition(
+      JAU_REFERENCE.longitude, JAU_REFERENCE.latitude, 0, body, new THREE.Vector3()
+    );
+    regionalRoot = new THREE.Group();
+    regionalRoot.name = 'earth:jau-regional-local-frame';
+    regionalRoot.position.copy(regionalOrigin);
+    regionalRoot.userData.geographicOrigin = { ...JAU_REFERENCE };
+    parent.add(regionalRoot);
+
+    const renderedMeshes = addGeoreferencedGltf(gltf, body, regionalRoot, grid, regionalOrigin);
     let greenPolygons = 0, waterPolygons = 0, waterways = 0;
     for (const feature of geojson.features) {
       const category = feature.properties?.category;
-      if (category === 'green') greenPolygons += makeOsmSurface(feature, 'green', body, grid, parent);
-      else if (category === 'water') waterPolygons += makeOsmSurface(feature, 'water', body, grid, parent);
-      else if (category === 'waterway') waterways += makeWaterway(feature, body, grid, parent);
+      if (category === 'green') greenPolygons += makeOsmSurface(feature, 'green', body, grid, regionalRoot, regionalOrigin);
+      else if (category === 'water') waterPolygons += makeOsmSurface(feature, 'water', body, grid, regionalRoot, regionalOrigin);
+      else if (category === 'waterway') waterways += makeWaterway(feature, body, grid, regionalRoot, regionalOrigin);
     }
     const zone = body.landingZones.find(z => z.id === body.spawn?.zoneId);
     const buildingColliders = createBuildingColliders(geojson.features, body, zone);
+    body._jauRegionalRoot = regionalRoot;
     body._jauRegionalRuntime = {
       state: 'ready',
       source: 'Blender-OSM + OSM + SRTM3',
@@ -315,6 +329,8 @@ export async function loadJauRegionalWorld({
       body._jauRegionalRuntime);
     return body._jauRegionalRuntime;
   } catch (error) {
+    if (regionalRoot) parent.remove(regionalRoot);
+    body._jauRegionalRoot = null;
     body._jauRegionalRuntime = { state: 'failed', message: error?.message ?? String(error) };
     report(body._jauRegionalRuntime);
     console.warn('[Earth] Jaú regional data unavailable; keeping the global Earth surface.', error);
