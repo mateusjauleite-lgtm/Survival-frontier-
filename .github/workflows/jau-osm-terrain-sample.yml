@@ -25,7 +25,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender unzip
+          sudo apt-get install -y blender unzip python3-numpy
       - name: Download Blender-OSM release source
         run: |
           curl -fL --retry 3 https://github.com/CapeSepias/blender-osm/archive/06bb9e7ab6954b3018130984eabf54d488281b8f.zip -o "$RUNNER_TEMP/blender-osm-release.zip"
@@ -36,11 +36,14 @@ jobs:
       - name: Import bounded Jaú sample and compare elevation
         run: |
           mkdir -p "$RUNNER_TEMP/jau-sample"
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+          blender --background --factory-startup --python-expr "import numpy; print('NumPy available to Blender:', numpy.__version__, numpy.__file__)"
           blender --background --factory-startup --python scripts/blosm-jau-sample.py -- "$BLOSM_SOURCE" "$RUNNER_TEMP/jau-sample"
           test -s "$RUNNER_TEMP/jau-sample/jau-osm-terrain-sample.glb"
           test -s "$RUNNER_TEMP/jau-sample/jau-osm-terrain-report.json"
           test -s "$RUNNER_TEMP/jau-sample/jau-osm-landcover-water.geojson"
       - name: Upload Jaú sample artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jau-osm-terrain-sample
@@ -52,3 +55,4 @@ jobs:
             ${{ runner.temp }}/jau-sample/jau-osm-sample.osm
             ${{ runner.temp }}/jau-sample/jau-etopo-60s.csv
           retention-days: 3
+          if-no-files-found: warn
