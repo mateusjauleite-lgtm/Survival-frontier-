@@ -19,7 +19,7 @@ const parent = new THREE.Group();
 const manager = new SphericalTerrainTileManager({
   body, bodyMesh, parent,
   activationAltitude: 5000,
-  maxTiles: 1,
+  maxTiles: 4,
   maxZoom: 0,
   maxTilePixels: 5000,
   segments: 4,
@@ -52,7 +52,24 @@ const radius = Math.hypot(
 assert.ok(Math.abs(radius - 1010) < 1e-6,
   'tile vertices sample the same updated radial terrain grid');
 
-manager.update({ cameraRelative: new THREE.Vector3(0, 0, 20_000), now: 2 });
+// Move one LOD level closer: the old root remains visible until all child
+// patches have been generated, so a replacement never exposes a blank globe.
+manager.maxZoom = 1;
+manager.maxTilePixels = 1000;
+manager.update({ cameraRelative, now: 2 });
+const desiredChildren = manager.getStats().selectedTiles;
+assert.ok(desiredChildren > 1, 'the camera LOD selector requests child patches');
+assert.equal(manager.getStats().visibleTiles, 1,
+  'the previous root patch remains visible during child generation');
+assert.ok(manager.getStats().queuedTiles > 0,
+  'child patches are generated progressively instead of in one blocking frame');
+for (let now = 3; now < 12 && manager.getStats().queuedTiles > 0; now++) {
+  manager.update({ cameraRelative, now });
+}
+assert.equal(manager.getStats().visibleTiles, desiredChildren,
+  'the complete child set replaces the root only after generation finishes');
+
+manager.update({ cameraRelative: new THREE.Vector3(0, 0, 20_000), now: 12 });
 assert.equal(manager.getStats().visibleTiles, 0,
   'tiles are released outside the configured proximity altitude');
 assert.equal(manager.group.children.length, 0,
