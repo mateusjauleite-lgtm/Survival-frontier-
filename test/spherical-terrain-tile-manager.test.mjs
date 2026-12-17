@@ -21,7 +21,7 @@ const manager = new SphericalTerrainTileManager({
   activationAltitude: 5000,
   maxTiles: 4,
   maxZoom: 0,
-  maxTilePixels: 5000,
+  maxTilePixels: 500,
   segments: 4,
   skirtDepth: 5,
   buildsPerFrame: 1,
@@ -55,7 +55,7 @@ assert.ok(Math.abs(radius - 1010) < 1e-6,
 // Move one LOD level closer: the old root remains visible until all child
 // patches have been generated, so a replacement never exposes a blank globe.
 manager.maxZoom = 1;
-manager.maxTilePixels = 1000;
+manager.maxTilePixels = 500;
 manager.update({ cameraRelative, now: 2 });
 const desiredChildren = manager.getStats().selectedTiles;
 assert.ok(desiredChildren > 1, 'the camera LOD selector requests child patches');
