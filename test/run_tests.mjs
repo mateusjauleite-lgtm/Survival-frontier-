@@ -39,6 +39,7 @@ if (!existsSync(join(shimDir, 'package.json'))) {
 }
 
 await import('./spherical-tile-geometry.test.mjs');
+await import('./spherical-terrain-tile-manager.test.mjs');
 
 const THREE = await import('three');
 
