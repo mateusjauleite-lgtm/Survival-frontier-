@@ -30,7 +30,7 @@ jobs:
       - name: Install Blender and utilities
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender unzip
+          sudo apt-get install -y blender unzip xvfb
 
       - name: Download Blender-OSM release source
         run: |
@@ -42,7 +42,7 @@ jobs:
 
       - name: Inspect add-on registration API in headless Blender
         run: |
-          blender --background --factory-startup --python scripts/blosm-probe.py -- "$BLOSM_SOURCE" "$RUNNER_TEMP/blosm-probe"
+          xvfb-run -a blender --factory-startup --python scripts/blosm-probe.py -- "$BLOSM_SOURCE" "$RUNNER_TEMP/blosm-probe"
           test -s "$RUNNER_TEMP/blosm-probe/report.json"
           test -s "$RUNNER_TEMP/blosm-probe/source-manifest.txt"
 
