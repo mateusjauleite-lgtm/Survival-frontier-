@@ -46,13 +46,13 @@ const ASSIST_MAX_SPEED = 70;
 // much faster and coasts. True space attitude must NOT rebuild itself from the
 // currently dominant body's up vector; otherwise crossing between Earth,
 // Aethelgard, moons, etc. snaps the craft toward the new planet.
-const ASSIST_SPACE_MAX_SPEED = 50000; // 50 km/s sublight cruise at full planetary scale
-const ASSIST_SPACE_ACTIVE_DAMP = 0.0005; // near-frictionless vacuum drag
-const ASSIST_SPACE_IDLE_DAMP = 0.0001; // released throttle => you COAST
+const ASSIST_SPACE_MAX_SPEED = 100000; // 100 km/s advanced sublight cruise
+const ASSIST_SPACE_ACTIVE_DAMP = 0.0002; // near-frictionless vacuum drag
+const ASSIST_SPACE_IDLE_DAMP = 0.00005; // released throttle => you COAST
 const ASSIST_SPACE_ATTITUDE_RATE = 1.15;
-const ASSIST_SPACE_FORWARD_ACCEL = 80; // m/s²; inertial-compensated long-range thrust
-const ASSIST_SPACE_STRAFE_ACCEL = 60;  // m/s²; lateral translation in vacuum
-const ASSIST_SPACE_FUEL_FACTOR = 0.18; // efficient vacuum cruise thrusters // slower than low-alt assisted bank
+const ASSIST_SPACE_FORWARD_ACCEL = 300; // m/s²; inertial-compensated long-range thrust
+const ASSIST_SPACE_STRAFE_ACCEL = 180; // m/s²; lateral translation in vacuum
+const ASSIST_SPACE_FUEL_FACTOR = 0.05; // high-Isp fusion cruise // slower than low-alt assisted bank
 const ASSIST_SPACE_ROLL_RATE = 0.45;     // subtle roll; yaw/pitch do the aiming
 const ASSIST_SPACE_ALT_MIN = 160;        // airless-body free attitude threshold
 const ASSIST_MAX_PITCH = 1.35;           // low-alt clamp only (~77deg)
@@ -494,7 +494,7 @@ export class Ship {
       // near-ground flight hovers instead of sliding. Brake stays strong.
       const spaceRegime = alt > (body.atmosphere ? body.atmosphere.height : 60);
       const maxSpd = spaceRegime ? ASSIST_SPACE_MAX_SPEED : ASSIST_MAX_SPEED;
-      const damp = controls.brake ? ASSIST_BRAKE_DAMP
+      const damp = controls.brake ? (spaceRegime ? 0.12 : ASSIST_BRAKE_DAMP)
         : (active ? (spaceRegime ? ASSIST_SPACE_ACTIVE_DAMP : ASSIST_ACTIVE_DAMP)
                   : (spaceRegime ? ASSIST_SPACE_IDLE_DAMP : ASSIST_IDLE_TAN_DAMP));
       this.velocity.multiplyScalar(Math.max(0, 1 - damp * dt));
