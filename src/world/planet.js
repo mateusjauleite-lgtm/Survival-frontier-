@@ -36,6 +36,7 @@ import { fbm, smoothstep } from '../core/math3d.js';
 import { loadEtopo2022GlobalGrid, sampleEtopoElevation } from './earth/etopoElevation.js';
 import { isEarthDemActivationAltitude, isEarthDemReleaseAltitude } from './earth/etopoProximity.js';
 import { buildSphericalTileGeometry } from './earth/sphericalTileGeometry.js';
+import { tileUvToLonLat, lonLatToUnitDirection } from './earth/sphericalTileAdapter.js';
 import { sampleJauRegionalElevationAtDirection } from './earth/jauRegionalTerrain.js';
 
 // ---------------------------------------------------------------------------
@@ -160,7 +161,7 @@ export function buildBodyTerrainTile(body, tile, segments = 32, skirtDepth = 0) 
     throw new Error('Body terrain must be initialized before building a tile.');
   }
   const direction = new THREE.Vector3();
-  return buildSphericalTileGeometry({
+  const geometry = buildSphericalTileGeometry({
     tile,
     baseRadius: body.radius,
     segments,
@@ -173,6 +174,24 @@ export function buildBodyTerrainTile(body, tile, segments = 32, skirtDepth = 0) 
       return terrainRadiusAt(body, direction) - body.radius;
     }
   });
+
+  // Store each tile around its own geocentric origin. This keeps the active
+  // terrain vertices close to zero in float32 GPU buffers even on a 6,371 km
+  // Earth; the parent transform carries the large planetary offset.
+  const center = tileUvToLonLat(tile, 0.5, 0.5);
+  lonLatToUnitDirection(center.longitude, center.latitude, direction);
+  const origin = direction.multiplyScalar(terrainRadiusAt(body, direction));
+  const positions = geometry.getAttribute('position');
+  for (let i = 0; i < positions.count; i++) {
+    positions.setXYZ(i,
+      positions.getX(i) - origin.x,
+      positions.getY(i) - origin.y,
+      positions.getZ(i) - origin.z);
+  }
+  positions.needsUpdate = true;
+  geometry.userData.localOrigin = origin.toArray();
+  geometry.computeBoundingSphere();
+  return geometry;
 }
 
 // Vertex position of grid point (ix,iy) into `out` (body-local, meters).
