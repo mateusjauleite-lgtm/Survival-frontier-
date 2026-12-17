@@ -150,7 +150,7 @@ export function terrainRadiusAt(body, dir) {
 // Build a local spherical tile from the exact same radius query used by
 // collision. This is a safe integration seam for a future tile scheduler:
 // patches are derived from the body's current authoritative terrain revision.
-export function buildBodyTerrainTile(body, tile, segments = 32) {
+export function buildBodyTerrainTile(body, tile, segments = 32, skirtDepth = 0) {
   if (!body?._centerV || !body?._terrainGrid) {
     throw new Error('Body terrain must be initialized before building a tile.');
   }
@@ -159,6 +159,7 @@ export function buildBodyTerrainTile(body, tile, segments = 32) {
     tile,
     baseRadius: body.radius,
     segments,
+    skirtDepth,
     elevationAt: (longitude, latitude) => {
       const lon = THREE.MathUtils.degToRad(longitude);
       const lat = THREE.MathUtils.degToRad(latitude);
@@ -280,6 +281,7 @@ function applyEarthEtopoGrid(body, bodyMesh, grid) {
   bodyMesh.geometry.computeVertexNormals();
   bodyMesh.geometry.computeBoundingSphere();
   body._earthElevationSource = grid.source;
+  body._terrainRevision = (body._terrainRevision ?? 0) + 1;
   return true;
 }
 
@@ -297,6 +299,7 @@ function resetEarthEtopoGrid(body, bodyMesh) {
   bodyMesh.geometry.computeVertexNormals();
   bodyMesh.geometry.computeBoundingSphere();
   body._earthElevationSource = null;
+  body._terrainRevision = (body._terrainRevision ?? 0) + 1;
 }
 
 export function updateEarthElevationForPosition(body, worldPosition) {
@@ -481,6 +484,7 @@ export function buildBodyVisual(body, factionById) {
       }
     }
     body._terrainGrid = { W, H, radii };
+    body._terrainRevision = 0;
   }
   const geo = new THREE.SphereGeometry(1, detail * 2, detail);
   const pos = geo.attributes.position;
