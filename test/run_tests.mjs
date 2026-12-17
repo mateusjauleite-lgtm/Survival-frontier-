@@ -137,6 +137,15 @@ check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
 check('Fortis starter objects remain attached to the same Jaú spawn sector',
   PICKUPS.filter(p => p.bodyId === 'earth' && p.id.startsWith('earth:fortis:'))
     .every(p => p.zoneId === 'fortis_outpost'));
+const mobileEntrySource = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8');
+const desktopEntrySource = readFileSync(join(ROOT, 'src', 'desktopMain.js'), 'utf8');
+const authoritativeSpawnLookup = /landingZones\\.find\\(\\(z\\) => z\\.id === homeBody\\.spawn\\.zoneId\\)/;
+check('mobile gameplay places player and ship from the authoritative spawn zone',
+  authoritativeSpawnLookup.test(mobileEntrySource));
+check('desktop gameplay places player and ship from the authoritative spawn zone',
+  authoritativeSpawnLookup.test(desktopEntrySource));
+check('civil transport remains at its dedicated Fortis terminal, not the starter outpost',
+  CIVIL_TRANSPORT_STOPS[0]?.zoneId === 'fortis_civil_terminal');
 check('every landing zone id unique', (() => {
   const ids = BODIES.flatMap(b => b.landingZones.map(z => z.id));
   return new Set(ids).size === ids.length;
@@ -463,7 +472,8 @@ check('modules affect stats (thrust > 0, mass grew)', ship.stats.thrust > 0 && s
 
 console.log('\n== 5. FULL TRAVERSAL SIM: Earth pad → space → Moon landing ==');
 // Uses the REAL Ship integrator — this is the gameplay loop, headless.
-const pad = earth.landingZones[0];
+const pad = earth.landingZones.find(zone => zone.id === earth.spawn.zoneId);
+check('traversal simulation starts from the configured Earth spawn zone', !!pad);
 const start = zoneWorldPos(earth, pad, 1.95);
 ship.placeAt(start, upAt(earth, start));
 ship.fuel = ship.stats.fuelCap;
@@ -492,15 +502,29 @@ controls.thrustUp = false;
 let landedOnMoon = false, crashed = false;
 const MAX_T = 1800;
 while (t < MAX_T && !landedOnMoon) {
-  // Simple autopilot: orient toward the moon-intercept, manage speed by range.
+  // Closed-loop intercept: steer toward the velocity vector needed to reach
+  // the Moon, not merely toward its position. The old position-only controller
+  // ignored cross-track velocity and could burn fuel for the full 30-minute cap.
   const toMoon = moon._centerV.clone().sub(ship.worldPos);
-  const range = toMoon.length() - moon.radius;
-  toMoon.normalize();
-  ship.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), toMoon);
-  const closing = -ship.velocity.dot(toMoon.clone().negate()); // + = toward moon
-  const targetSpeed = Math.min(320, Math.max(12, range * 0.04));
-  ship.throttle = closing < targetSpeed ? 1 : 0;
-  controls.brake = closing > targetSpeed * 1.15;
+  const range = Math.max(0, toMoon.length() - moon.radius);
+  const direction = toMoon.normalize();
+  const targetSpeed = Math.min(240, Math.max(3, range * 0.035));
+  const desiredVelocity = direction.clone().multiplyScalar(targetSpeed);
+  const deltaV = desiredVelocity.sub(ship.velocity);
+  const currentSpeed = ship.velocity.length();
+
+  if (currentSpeed > targetSpeed + 18) {
+    ship.throttle = 0;
+    controls.brake = true;
+  } else if (deltaV.length() > 7) {
+    ship.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), deltaV.normalize());
+    ship.throttle = 1;
+    controls.brake = false;
+  } else {
+    ship.throttle = 0;
+    controls.brake = false;
+  }
+
   ship.tick(dt, true, controls); t += dt;
   if (ship.landed && dominantBody(BODIES, ship.worldPos).id === 'moon') landedOnMoon = true;
 }
