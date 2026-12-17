@@ -569,10 +569,12 @@ export function buildBodyVisual(body, factionById) {
     terrainMap.repeat.set(rep, rep / 2);
     terrainMap.needsUpdate = true;
   }
-  const bodyMesh = new THREE.Mesh(
-    geo,
-    new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainMap })
-  );
+  const earthSurfaceMaterial = body.id === 'earth'
+    ? new THREE.MeshStandardMaterial({
+      vertexColors: true, map: terrainMap, roughness: 0.96, metalness: 0.0
+    })
+    : new THREE.MeshLambertMaterial({ vertexColors: true, map: terrainMap });
+  const bodyMesh = new THREE.Mesh(geo, earthSurfaceMaterial);
   // Earth borrows the proven Blue Marble visual asset pipeline from the main
   // Star Frontier repo. This is color/topography shading only: the mesh shape,
   // terrain grid, altitude and all collision queries remain owned by this file.
