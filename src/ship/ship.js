@@ -46,10 +46,13 @@ const ASSIST_MAX_SPEED = 70;
 // much faster and coasts. True space attitude must NOT rebuild itself from the
 // currently dominant body's up vector; otherwise crossing between Earth,
 // Aethelgard, moons, etc. snaps the craft toward the new planet.
-const ASSIST_SPACE_MAX_SPEED = 400;   // interplanetary hop in ~1 min, not 6
-const ASSIST_SPACE_ACTIVE_DAMP = 0.05; // thrusting in space (near-frictionless)
-const ASSIST_SPACE_IDLE_DAMP = 0.02;   // released throttle => you COAST
-const ASSIST_SPACE_ATTITUDE_RATE = 1.15; // slower than low-alt assisted bank
+const ASSIST_SPACE_MAX_SPEED = 50000; // 50 km/s sublight cruise at full planetary scale
+const ASSIST_SPACE_ACTIVE_DAMP = 0.0005; // near-frictionless vacuum drag
+const ASSIST_SPACE_IDLE_DAMP = 0.0001; // released throttle => you COAST
+const ASSIST_SPACE_ATTITUDE_RATE = 1.15;
+const ASSIST_SPACE_FORWARD_ACCEL = 80; // m/s²; inertial-compensated long-range thrust
+const ASSIST_SPACE_STRAFE_ACCEL = 60;  // m/s²; lateral translation in vacuum
+const ASSIST_SPACE_FUEL_FACTOR = 0.18; // efficient vacuum cruise thrusters // slower than low-alt assisted bank
 const ASSIST_SPACE_ROLL_RATE = 0.45;     // subtle roll; yaw/pitch do the aiming
 const ASSIST_SPACE_ALT_MIN = 160;        // airless-body free attitude threshold
 const ASSIST_MAX_PITCH = 1.35;           // low-alt clamp only (~77deg)
@@ -431,11 +434,11 @@ export class Ship {
           ? _assistRight3.set(1, 0, 0).applyQuaternion(this.quaternion).normalize()
           : _mobileRight;
         if (Math.abs(forward) > 0.01) {
-          accel.addScaledVector(assistFwd, forward * ASSIST_FORWARD_ACCEL * (TUNE.thrust || 1));
+          accel.addScaledVector(assistFwd, forward * (freeAttitude ? ASSIST_SPACE_FORWARD_ACCEL : ASSIST_FORWARD_ACCEL) * (TUNE.thrust || 1));
           burning += Math.abs(forward) * 0.45;
         }
         if (Math.abs(strafe) > 0.01) {
-          accel.addScaledVector(assistRight, strafe * ASSIST_STRAFE_ACCEL * (TUNE.thrust || 1));
+          accel.addScaledVector(assistRight, strafe * (freeAttitude ? ASSIST_SPACE_STRAFE_ACCEL : ASSIST_STRAFE_ACCEL) * (TUNE.thrust || 1));
           burning += Math.abs(strafe) * 0.30;
         }
         if (controls.descend) {
@@ -445,7 +448,7 @@ export class Ship {
           accel.addScaledVector(up, ASSIST_LIFT_SPEED * (TUNE.thrust || 1));
           burning += 0.35;
         }
-        this.fuel = Math.max(0, this.fuel - burning * dt);
+        this.fuel = Math.max(0, this.fuel - burning * dt * (freeAttitude ? ASSIST_SPACE_FUEL_FACTOR : 1));
       }
     } else if (piloted && this.stats.ready && this.fuel > 0) {
       // Raw 6-DOF thrust (non-assisted): throttle through the nose + RCS up.
@@ -541,7 +544,8 @@ export class Ship {
     }
     // Mild atmospheric drag inside an atmosphere (also aids stable landings).
     if (body.atmosphere && alt < body.atmosphere.height) {
-      const density = 1 - Math.max(0, alt) / body.atmosphere.height;
+      const scaleHeight = body.id === 'earth' ? 8500 : Math.max(100, body.atmosphere.height * 0.22);
+      const density = Math.exp(-Math.max(0, alt) / scaleHeight);
       this.velocity.multiplyScalar(Math.max(0, 1 - 0.12 * density * dt));
     }
 
