@@ -202,6 +202,27 @@ for (const body of BODIES) {
   }
 }
 
+// Place the gameplay Moon above the Jaú starter horizon while preserving its
+// existing scaled orbital distance. The old prototype vector pointed through
+// the Earth from the starter pad, making a direct transfer intersect the planet.
+const starterMoon = BODIES.find(body => body.id === 'moon');
+if (starterMoon) {
+  const lat = -22.29462 * Math.PI / 180;
+  const lon = -48.5548995 * Math.PI / 180;
+  const up = [
+    -Math.cos(lon) * Math.cos(lat),
+    Math.sin(lat),
+    Math.sin(lon) * Math.cos(lat)
+  ];
+  const east = [Math.sin(lon), 0, Math.cos(lon)];
+  const elevation = 55 * Math.PI / 180;
+  const direction = up.map((value, i) =>
+    value * Math.sin(elevation) + east[i] * Math.cos(elevation));
+  const length = Math.hypot(...direction);
+  const distance = Math.hypot(...starterMoon.position);
+  starterMoon.position = direction.map(value => value / length * distance);
+}
+
 export function getBody(id) {
   const b = BODIES.find((x) => x.id === id);
   if (!b) throw new Error(`Unknown body id: ${id}`);
