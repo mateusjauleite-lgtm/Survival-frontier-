@@ -494,7 +494,7 @@ export class Ship {
       // near-ground flight hovers instead of sliding. Brake stays strong.
       const spaceRegime = alt > (body.atmosphere ? body.atmosphere.height : 60);
       const maxSpd = spaceRegime ? ASSIST_SPACE_MAX_SPEED : ASSIST_MAX_SPEED;
-      const damp = controls.brake ? (spaceRegime ? 0.12 : ASSIST_BRAKE_DAMP)
+      const damp = controls.brake ? (spaceRegime ? 0.035 : ASSIST_BRAKE_DAMP)
         : (active ? (spaceRegime ? ASSIST_SPACE_ACTIVE_DAMP : ASSIST_ACTIVE_DAMP)
                   : (spaceRegime ? ASSIST_SPACE_IDLE_DAMP : ASSIST_IDLE_TAN_DAMP));
       this.velocity.multiplyScalar(Math.max(0, 1 - damp * dt));
