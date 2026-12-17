@@ -43,6 +43,17 @@ export function sampleJauRegionalElevation(grid, longitude, latitude) {
   return samples.reduce((sum, v, i) => sum + v * weights[i], 0);
 }
 
+export function sampleJauRegionalElevationClamped(grid, longitude, latitude) {
+  if (!grid) return null;
+  const west = grid.west;
+  const east = west + (grid.width - 1) * grid.longitudeStep;
+  const south = grid.north + (grid.height - 1) * grid.latitudeStep;
+  const north = grid.north;
+  return sampleJauRegionalElevation(grid,
+    Math.max(west, Math.min(east, longitude)),
+    Math.max(south, Math.min(north, latitude)));
+}
+
 export function sampleJauRegionalElevationAtDirection(patch, direction) {
   if (!patch?.grid || !direction) return null;
   const y = Math.max(-1, Math.min(1, direction.y));
