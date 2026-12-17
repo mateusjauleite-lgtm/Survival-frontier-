@@ -2,14 +2,10 @@ name: Jaú OSM terrain sample
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches:
-      - fix/jau-greenland-spawn
   push:
     branches:
       - experiment/jau-osm-terrain-sample
     paths:
-      - ".github/workflows/jau-osm-terrain-sample.yml"
       - "scripts/blosm-jau-sample.py"
 
 permissions:
@@ -32,7 +28,7 @@ jobs:
           sudo apt-get install -y blender unzip
       - name: Download Blender-OSM release source
         run: |
-          curl -fL --retry 3 https://github.com/CapeSepias/blender-osm/archive/refs/heads/release.zip -o "$RUNNER_TEMP/blender-osm-release.zip"
+          curl -fL --retry 3 https://github.com/CapeSepias/blender-osm/archive/06bb9e7ab6954b3018130984eabf54d488281b8f.zip -o "$RUNNER_TEMP/blender-osm-release.zip"
           mkdir -p "$RUNNER_TEMP/blosm-source"
           unzip -q "$RUNNER_TEMP/blender-osm-release.zip" -d "$RUNNER_TEMP/blosm-source"
           test -n "$(find "$RUNNER_TEMP/blosm-source" -name '__init__.py' -type f -exec grep -l 'bl_info' {} \; -print -quit)"
