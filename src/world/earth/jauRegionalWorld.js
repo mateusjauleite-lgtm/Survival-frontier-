@@ -72,9 +72,14 @@ function polygonVertices(rings) {
 
 function makeOsmSurface(feature, category, body, grid, parent, origin) {
   const material = category === 'water'
-    ? new THREE.MeshPhongMaterial({ color: 0x347fa4, transparent: true, opacity: 0.78,
-      depthWrite: false, side: THREE.DoubleSide, shininess: 70 })
-    : new THREE.MeshLambertMaterial({ color: 0x477c49, side: THREE.DoubleSide });
+    ? new THREE.MeshPhysicalMaterial({
+      color: 0x236b91, roughness: 0.2, metalness: 0.0, clearcoat: 0.35,
+      clearcoatRoughness: 0.16, transparent: true, opacity: 0.86,
+      depthWrite: false, side: THREE.DoubleSide
+    })
+    : new THREE.MeshStandardMaterial({
+      color: 0x477c49, roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide
+    });
   let created = 0;
   for (const rings of featurePolygons(feature)) {
     const { outer, holes } = polygonVertices(rings);
