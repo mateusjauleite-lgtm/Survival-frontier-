@@ -43,6 +43,7 @@ await import('./spherical-tile-geometry.test.mjs');
 await import('./spherical-terrain-tile-manager.test.mjs');
 
 const THREE = await import('three');
+await import('./jau-regional-world.test.mjs');
 
 // Mock localStorage for headless Node testing (Settings module uses it).
 const _lsStore = new Map();
