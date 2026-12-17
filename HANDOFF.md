@@ -1,3 +1,17 @@
+## 2026-12-17 — Alexia — Blender 4 version detection fix for Jaú OSM lab
+
+**State:** PR #9 remains open and Draft on `experiment/jau-osm-terrain-sample`, targeting `fix/jau-greenland-spawn`. The lab is still isolated; no game-runtime, ETOPO, LOD, collision, water-renderer, spawn, or `main` changes.
+
+**Shipped:** Commit `172fd916345ab4481173a8a549f59c890d98bf84` updates `scripts/blosm-jau-sample.py`. The #28 log showed Blender-OSM's own `util/blender.py` taking its legacy branch because it detected Blender 2.80+ with `bpy.app.version[1] >= 80`; Blender 4.0.2 reports version tuple `(4, 0, 2)`, so that test is false. The preparation shim now patches the downloaded add-on's version check to `bpy.app.version >= (2, 80, 0)` before importing it, and records the patched files in the report. The upstream add-on remains downloaded into the temporary Actions workspace; it is not vendored or modified in the repository.
+
+**Verified:** Reviewed run #28 (ID `50150242123`): Blender and Blender-OSM download succeeded, SRTM was downloaded, and OSM parsing found 33 buildings. Import then failed at `util/blender.py:56` on `obj.hide = hide`. The new commit is on the PR head. Its validation run has not yet been confirmed; do not mark the sample successful until GLB, report, GeoJSON, and elevation comparison artifacts exist.
+
+**Next up:** Confirm the workflow triggered by this commit and inspect its logs/artifacts. If it reaches a new compatibility error, patch only the isolated preparation shim and rerun.
+
+**Gotchas:** The previous `addon._isBlender280 = True` assignment happened after module imports and did not correct the already-initialized `util.blender` and renderer module flags. Fixing the source version test before importing the add-on addresses that root cause instead of adding another one-off `obj.hide` replacement.
+
+---
+
 ## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
 
 **Timestamp:** 2026-12-13 21:59 BRT (UTC−03:00).
