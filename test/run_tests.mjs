@@ -128,6 +128,14 @@ check('every body has required fields', BODIES.every(b =>
   b.id && b.name && b.radius > 0 && b.surfaceGravity > 0 && b.terrain && Array.isArray(b.landingZones)));
 check('body ids unique', new Set(BODIES.map(b => b.id)).size === BODIES.length);
 check('item ids unique', new Set(ITEMS.map(i => i.id)).size === ITEMS.length);
+const jauSpawn = getBody('earth').landingZones.find(zone => zone.id === getBody('earth').spawn.zoneId);
+check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
+  Math.abs(jauSpawn._dirV.x - (-0.6123886201845121)) < 1e-6 &&
+  Math.abs(jauSpawn._dirV.y - (-0.3793980261389407)) < 1e-6 &&
+  Math.abs(jauSpawn._dirV.z - (-0.6935685370822304)) < 1e-6);
+check('Fortis starter objects remain attached to the same Jaú spawn sector',
+  PICKUPS.filter(p => p.bodyId === 'earth' && p.id.startsWith('earth:fortis:'))
+    .every(p => p.zoneId === 'fortis_outpost'));
 check('every landing zone id unique', (() => {
   const ids = BODIES.flatMap(b => b.landingZones.map(z => z.id));
   return new Set(ids).size === ids.length;
