@@ -424,7 +424,9 @@ export function resolveStructureCollision(body, worldPos, radius = 0.45) {
 
   for (const zone of body.landingZones) {
     const ang = Math.acos(Math.min(1, Math.max(-1, dir.dot(zone._dirV))));
-    if (ang > zone.angularRadius * 1.8) continue;
+    const colliderReach = Math.max(zone.angularRadius * 1.8,
+      zone._extraColliderAngularRadius ?? 0);
+    if (ang > colliderReach) continue;
 
     const frame = zoneFrame(zone._dirV, body);
     const dEast = dir.dot(frame.east) * body.radius;
