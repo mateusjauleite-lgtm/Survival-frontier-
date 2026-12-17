@@ -72,7 +72,7 @@ const body = {
   _centerV: new THREE.Vector3(),
   _terrainGrid: { W: 8, H: 4, radii: new Float64Array((8 + 1) * (4 + 1)).fill(100) }
 };
-const bodyTile = buildBodyTerrainTile(body, { x: 0, y: 0, z: 0 }, 4);
+const bodyTile = buildBodyTerrainTile(body, { x: 64, y: 64, z: 7 }, 4);
 const bodyPositions = bodyTile.getAttribute('position');
 const bodyOrigin = new THREE.Vector3().fromArray(bodyTile.userData.localOrigin);
 assert.ok(bodyOrigin.length() > 99 && bodyOrigin.length() < 101);
