@@ -75,7 +75,8 @@ const body = {
 const bodyTile = buildBodyTerrainTile(body, { x: 64, y: 64, z: 7 }, 4);
 const bodyPositions = bodyTile.getAttribute('position');
 const bodyOrigin = new THREE.Vector3().fromArray(bodyTile.userData.localOrigin);
-assert.ok(bodyOrigin.length() > 99 && bodyOrigin.length() < 101, `origin=${JSON.stringify(bodyTile.userData.localOrigin)} length=${bodyOrigin.length()}`);
+assert.ok(Math.abs(bodyOrigin.length() - terrainRadiusAt(body, bodyOrigin.clone().normalize())) < 1e-6,
+  'tile origin must lie on the same authoritative radial terrain surface');
 for (let i = 0; i < bodyPositions.count; i++) {
   const p = new THREE.Vector3().fromBufferAttribute(bodyPositions, i).add(bodyOrigin);
   const direction = p.clone().normalize();
