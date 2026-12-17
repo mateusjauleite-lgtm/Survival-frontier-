@@ -1,3 +1,4 @@
+# Final validation trigger: NumPy is supplied by the Ubuntu Blender runtime workflow.
 """Isolated Jaú OSM + SRTM3 import and regional NOAA ETOPO comparison."""
 import csv, gzip, importlib.util, json, math, os, shutil, struct, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
