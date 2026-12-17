@@ -109,6 +109,24 @@ def patch_legacy_srtm_endpoint(root):
         raise RuntimeError("Legacy AWS SRTM HTTP endpoint not found; HTTPS compatibility patch was not applied")
     return patched
 
+def patch_legacy_scene_collection_api(root):
+    """Adapt Blender 2.7 scene.objects.link to Blender 2.8+ collections."""
+    old = "context.scene.objects.link("
+    new = "context.scene.collection.objects.link("
+    patched = []
+    for path in root.rglob("*.py"):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        updated = source.replace(old, new)
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+            patched.append(str(path.relative_to(root)))
+    if not patched:
+        raise RuntimeError("Legacy context.scene.objects.link call not found; collection compatibility patch was not applied")
+    return patched
+
 def register_addon(root):
     roots = []
     for p in root.rglob("__init__.py"):
@@ -122,6 +140,7 @@ def register_addon(root):
     addon_root = roots[0]
     patched_preferences = patch_legacy_preferences_api(addon_root)
     patched_srtm_endpoint = patch_legacy_srtm_endpoint(addon_root)
+    patched_scene_collection = patch_legacy_scene_collection_api(addon_root)
     sys.path.insert(0,str(addon_root.parent))
     spec = importlib.util.spec_from_file_location("blosm_jau_sample",addon_root/"__init__.py",submodule_search_locations=[str(addon_root)])
     addon = importlib.util.module_from_spec(spec)
@@ -137,7 +156,7 @@ def register_addon(root):
     addon.app.app.isPremium = False
     addon.register()
     addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
-    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint}
+    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint,"patched_scene_collection_api":patched_scene_collection}
 
 def set_extent(s,b):
     w,so,e,n=b
