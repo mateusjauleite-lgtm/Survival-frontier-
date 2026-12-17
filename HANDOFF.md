@@ -5,38 +5,51 @@
 **State:** In progress on `feat/jau-spherical-world-integration`, PR #10
 (Draft) targeting `fix/jau-greenland-spawn`. PR #9 laboratory remains frozen.
 The APK #142 the user tested came from the older `fix/jau-greenland-spawn`
-branch and did not include the Jaú Blender-OSM integration. No new APK has
-been produced from the updated branch yet.
+branch and did not include the Jaú Blender-OSM integration.
 
-**Shipped in source:** Migrated the runtime to 1 metre per world unit with
-Earth radius 6,371,000 m; scaled body positions/radii and landing-zone angular
-footprints together; selected the registered physical gravity values. Kept
-the existing character, ship, pickup, collision, movement and force dimensions
-at their authored metre scale. Added local-origin geometry for active
-spherical terrain tiles and the Jaú GLB/OSM patch to protect float32 detail.
-Replaced the incorrect below-horizon daylight vector with a Sun reference
-using 696,340 km radius, 1 AU distance and a 0.533° visible disc; restored
-explicit ambient and hemisphere fill. Earth, vegetation and water surfaces
-now use PBR materials. Added scale, tile-origin and solar-lighting tests.
-Updated `DECISIONS.md`.
+**Shipped in source:** Runtime world units are 1 metre; Earth radius is
+6,371,000 m. Body positions/radii and landing-zone angular footprints were
+migrated together, physical gravity references are active, and the character,
+ship geometry, pickups and collision dimensions remain metre-scale. Active
+spherical terrain tiles and the Jaú GLB/OSM patch use local render origins.
+Global terrain collision uses radial interpolation of the shared height
+sampler, avoiding the large chord error of a coarse full-radius sphere. The
+Jaú starter point is the OSM-tagged Praça da República (Jardim de Baixo)
+candidate with regional SRTM elevation. OSM building colliders cover the full
+sample area, not just the landing-pad radius.
 
-**Verified:** Source inspection confirms the previous APK run #142 used
-`fix/jau-greenland-spawn`, not PR #10. The Jaú spawn candidate is inside the
-OSM feature tagged `Praça da República (Jardim de Baixo)` and the regional SRTM
-grid samples about 503.9 m elevation at its center. Automated tests and the
-new Android APK build are still pending.
+Lighting now has explicit ambient and hemisphere fill, a Sun reference using
+696,340 km radius and 1 AU distance, and a visible 0.533° solar disc. The
+daylight vector is above the Jaú horizon. Earth, vegetation and water use PBR
+materials; atmospheric density and flight drag fall off exponentially. The
+gunship module registry now uses kg/N-scale mass and thrust, with a
+high-efficiency 100 km/s sublight cruise model. The Moon's gameplay route was
+moved above the Jaú horizon while preserving its scaled distance; Aethelgard
+and Cryos were moved together to keep their gravity field out of the
+Earth–Moon starter region. Camera far plane reaches 20,000 km.
 
-**Next up:** Trigger the Android workflow on this exact integration branch,
-inspect every failed step if any, and only share the APK artifact after tests,
-web build, asset checks and Android packaging all succeed. Then install it on
-the Galaxy A34 and visually verify Jaú ground/water, player/ship/object spawn,
-lighting, Sun disc, scale, shadows and performance.
+**Verified:** The older APK provenance is confirmed: run #142 was built from
+`fix/jau-greenland-spawn`. On the latest full-scale test before the final
+assertion cleanup, ascent reached about 120 km, and the ship completed the
+Moon transfer/landing at up to 100 km/s with fuel remaining. The only test
+failure in that run was an outdated assertion expecting the Moon's old X
+coordinate after its safe-horizon reposition; that assertion now checks the
+preserved orbital distance instead. Repository checks run #182 and Android
+APK run #177 are pending on the current branch head. No new APK has yet been
+verified or shared.
+
+**Next up:** Confirm run #182 passes all regressions, then let APK run #177
+complete tests, web build, runtime asset checks, Android packaging and artifact
+upload. Share only the verified artifact. Install it on the Galaxy A34 and
+visually verify Jaú ground/water, player/ship/object spawn, lighting, solar
+disc, terrain detail, shadows and performance.
 
 **Gotchas:** OSM park tagging is not proof of a safe, obstacle-free landing
 surface. The APK test on a physical phone is still required. The Blender
 executable stays in GitHub Actions; only the generated GLB and supporting
 geospatial assets belong in the APK.
 
+---
 ---
 
 ## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
