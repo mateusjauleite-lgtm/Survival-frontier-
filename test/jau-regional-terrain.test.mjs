@@ -23,7 +23,7 @@ const grid = parseJauRegionalDem(source);
 assert.ok(grid, 'valid regional SRTM grid parses');
 assert.equal(sampleJauRegionalElevation(grid, -48.558, -22.295), 500);
 assert.equal(sampleJauRegionalElevation(grid, -48.557, -22.295), 510);
-assert.equal(sampleJauRegionalElevation(grid, -48.5575, -22.2955), 535);
+assert.equal(sampleJauRegionalElevation(grid, -48.5575, -22.2955), 520);
 assert.equal(sampleJauRegionalElevation(grid, -48.559, -22.295), null,
   'queries west of the regional DEM do not extrapolate');
 assert.equal(sampleJauRegionalElevation(parseJauRegionalDem({
@@ -41,8 +41,8 @@ const anchorGrid = parseJauRegionalDem({
   ...source, west: -48.558, north: -22.295, longitudeStep: 0.001,
   latitudeStep: -0.001
 });
-assert.equal(sampleJauRegionalElevationAtDirection({ grid: anchorGrid }, direction), null,
-  'direction queries outside the cropped area return null');
+assert.equal(sampleJauRegionalElevationAtDirection({ grid: anchorGrid }, direction), 552,
+  'direction queries use the same bounded bilinear DEM sampler');
 
 const body = { radius: 3000, _terrainRevision: 4 };
 assert.equal(installJauRegionalTerrain(body, source), true);
