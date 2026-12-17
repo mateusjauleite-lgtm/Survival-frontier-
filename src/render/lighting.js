@@ -106,8 +106,9 @@ export function updateLighting(L, engine, bodies) {
   const body = dominantBody(bodies, engine.cameraWorldPos);
   let t = 0;
   if (body && body.atmosphere) {
-    const alt = altitudeAt(body, engine.cameraWorldPos);
-    t = Math.max(0, Math.min(1, 1 - alt / body.atmosphere.height)) *
+    const alt = Math.max(0, altitudeAt(body, engine.cameraWorldPos));
+    const scaleHeight = body.id === 'earth' ? 8500 : Math.max(100, body.atmosphere.height * 0.22);
+    t = alt >= body.atmosphere.height ? 0 : Math.exp(-alt / scaleHeight) *
       (body.atmosphere.density ?? 1);
   }
 
