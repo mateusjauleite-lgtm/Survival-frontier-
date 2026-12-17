@@ -35,7 +35,7 @@ export const PART_TYPES = {
               visual: { kind: 'box', size: [1.8, 1.2, 1.8], color: 0x90a4ae } },
   engine:   { id: 'engine',   name: 'Propulsor principal', mass: 40, required: true,  maxHp: 90, thrust: 5200, powerDraw: 3,
               visual: { kind: 'cyl', size: [0.75, 1.9], color: 0x37474f } },
-  fueltank: { id: 'fueltank', name: 'Tanque de combustível',     mass: 25, required: true,  maxHp: 70, fuelCap: 100,
+  fueltank: { id: 'fueltank', name: 'Tanque de combustível',     mass: 25, required: true,  maxHp: 70, fuelCap: 500,
               visual: { kind: 'cyl', size: [0.65, 2.2], color: 0x607d8b } },
   power:    { id: 'power',    name: 'Célula de energia',    mass: 18, required: true,  maxHp: 60, powerSupply: 6,
               visual: { kind: 'box', size: [0.9, 0.9, 1.4], color: 0xffb300 } },
