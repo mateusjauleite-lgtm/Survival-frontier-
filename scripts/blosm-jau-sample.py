@@ -107,7 +107,7 @@ def import_data(addon, osm_path, bounds):
     set_extent(s,bounds)
     s.dataType="osm"; s.mode="3Dsimple"
     s.buildings=True; s.water=True; s.forests=True; s.vegetation=True
-    s.highways=False; s.railways=False; s.loadMissingMembers=False; s.singleObject=False
+    s.highways=True; s.railways=False; s.loadMissingMembers=False; s.singleObject=False
     s.ignoreGeoreferencing=False
     result=bpy.ops.blosm.import_data()
     if "CANCELLED" in result:
@@ -151,7 +151,7 @@ def export_landcover(osm_path, geo_path):
             area,center=0,(sum(p[0] for p in coords)/len(coords),sum(p[1] for p in coords)/len(coords))
         counts[cat]+=1
         features.append({"type":"Feature","geometry":geom,"properties":{"osm_id":way.attrib.get("id"),"category":cat,**tags}})
-        if cat=="green" and closed and area>=300:
+        if cat=="green" and closed and area>=300 and (tags.get("landuse") in ("grass","meadow","recreation_ground") or tags.get("leisure") in ("park","garden","nature_reserve") or tags.get("natural")=="grassland"):
             candidates.append({"osm_id":way.attrib.get("id"),"type":tags.get("leisure") or tags.get("landuse") or tags.get("natural"),"area_m2":round(area,1),"centroid":{"longitude":center[0],"latitude":center[1]},"tags":tags,"validation":"OSM green tag only; visual dryness and obstacles not yet verified"})
     geo_path.write_text(json.dumps({"type":"FeatureCollection","features":features},ensure_ascii=False,indent=2),encoding="utf-8")
     candidates.sort(key=lambda x:x["area_m2"],reverse=True)
@@ -209,7 +209,7 @@ def main():
       "sources":{"osm":{"attribution":"© OpenStreetMap contributors","license":"ODbL 1.0",**osm_meta},"srtm":{"product":"SRTM 3 arc-second HGT via AWS elevation-tiles-prod","nominal_resolution_m":90},"etopo":{"product":"NOAA NCEI ETOPO 2022 60 arc-second","doi":"10.25921/fd45-gt74","nominal_resolution_m":1850,"url":etopo["url"],"samples":len(etopo["rows"])}},
       "dem_comparison":dem,"osm_landcover_water":land,"terrain_mesh":{"name":terrain.name,"vertices":len(terrain.data.vertices),"polygons":len(terrain.data.polygons)},
       "objects":objects,"addon":{"blender":bpy.app.version_string,"skipped_ui_panels":skipped,"mode":"3Dsimple"},
-      "limits":["OSM green tags do not prove grass surface, flatness, dryness or absence of obstacles.","SRTM 90m sampling cannot validate small landing obstacles.","SRTM and ETOPO vertical datums differ; no automatic offset is applied.","Regional comparison uses NOAA 60-arcsecond source, not the project's documented 0.25-degree runtime grid.","No game runtime, collision, LOD, water renderer, spawn logic or main branch was modified."],
+      "limits":["OSM green tags do not prove grass surface, flatness, dryness or absence of obstacles. Candidate summary is based on closed ways; multipolygon relations remain in the Blender import but are not yet polygon-ranked in GeoJSON.","SRTM 90m sampling cannot validate small landing obstacles.","SRTM and ETOPO vertical datums differ; no automatic offset is applied.","Regional comparison uses NOAA 60-arcsecond source, not the project's documented 0.25-degree runtime grid.","No game runtime, collision, LOD, water renderer, spawn logic or main branch was modified."],
       "outputs":[glb.name,blend.name,osm_path.name,etopo_path.name,geo_path.name]
     }
     (OUT/"jau-osm-terrain-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
