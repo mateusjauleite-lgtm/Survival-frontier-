@@ -8,8 +8,9 @@ function setEquirectangularUvs(geometry) {
   const positions = geometry.getAttribute('position');
   const uv = geometry.getAttribute('uv');
   const direction = new THREE.Vector3();
+  const origin = new THREE.Vector3().fromArray(geometry.userData.localOrigin ?? [0, 0, 0]);
   for (let i = 0; i < positions.count; i++) {
-    direction.fromBufferAttribute(positions, i).normalize();
+    direction.fromBufferAttribute(positions, i).add(origin).normalize();
     const longitude = THREE.MathUtils.radToDeg(Math.atan2(direction.z, -direction.x));
     const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(direction.y, -1, 1)));
     uv.setXY(i, (longitude + 180) / 360, (latitude + 90) / 180);
@@ -25,9 +26,14 @@ function setFallbackVertexColors(geometry, body) {
   const high = new THREE.Color(body.colors?.high ?? 0xd0d0c8);
   const sample = new THREE.Color();
   const amplitude = Math.max(1, body.terrain?.amplitude ?? 1);
+  const origin = new THREE.Vector3().fromArray(geometry.userData.localOrigin ?? [0, 0, 0]);
 
   for (let i = 0; i < positions.count; i++) {
-    const radius = Math.hypot(positions.getX(i), positions.getY(i), positions.getZ(i));
+    const radius = Math.hypot(
+      positions.getX(i) + origin.x,
+      positions.getY(i) + origin.y,
+      positions.getZ(i) + origin.z
+    );
     const normalizedHeight = (radius - body.radius) / amplitude;
     if (normalizedHeight < 0) sample.lerpColors(low, mid, THREE.MathUtils.clamp(normalizedHeight + 1, 0, 1));
     else sample.lerpColors(mid, high, THREE.MathUtils.clamp(normalizedHeight, 0, 1));
@@ -180,6 +186,9 @@ export class SphericalTerrainTileManager {
         setEquirectangularUvs(geometry);
         setFallbackVertexColors(geometry, this.body);
         const mesh = new THREE.Mesh(geometry, this.material);
+        if (Array.isArray(geometry.userData.localOrigin)) {
+          mesh.position.fromArray(geometry.userData.localOrigin);
+        }
         mesh.name = `earth-terrain-tile:${tileKey(tile)}`;
         mesh.userData.sphericalTile = { ...tile };
         mesh.userData.terrainRevision = stage.revision;
