@@ -127,6 +127,37 @@ for category_name in dir(bpy.ops):
             except Exception:
                 continue
 
+scene_properties = []
+try:
+    settings = bpy.context.scene.blosm
+    for prop in settings.bl_rna.properties:
+        if prop.identifier == "rna_type":
+            continue
+        item = {
+            "name": prop.identifier,
+            "type": prop.type,
+            "description": prop.description,
+        }
+        if hasattr(prop, "default"):
+            try:
+                item["default"] = prop.default
+            except Exception:
+                pass
+        if prop.type == "ENUM":
+            item["enum_items"] = [
+                {"identifier": enum.identifier, "name": enum.name}
+                for enum in prop.enum_items
+            ]
+        try:
+            value = getattr(settings, prop.identifier)
+            if isinstance(value, (str, int, float, bool)) or value is None:
+                item["current_value"] = value
+        except Exception:
+            pass
+        scene_properties.append(item)
+except Exception as exc:
+    scene_properties = [{"error": f"{type(exc).__name__}: {exc}"}]
+
 source_files = sorted(path for path in source_root.rglob("*") if path.is_file())
 (output_root / "source-manifest.txt").write_text(
     "\n".join(str(path.relative_to(source_root)) for path in source_files) + "\n",
@@ -138,6 +169,7 @@ report = {
     "source_branch": "CapeSepias/blender-osm@release",
     "addon_packages": registered,
     "registered_import_and_osm_operators": operators,
+    "scene_blosm_properties": scene_properties,
     "operator_count": len(operators),
     "probe_mode": "background; add-on operators and non-Panel classes registered",
     "compatibility_shims": [
