@@ -1,3 +1,33 @@
+## 2026-12-17 — Alexia — Stage Blender-OSM bundled assets; final controlled run
+
+**State:** PR #9 remains open and Draft on `experiment/jau-osm-terrain-sample`, targeting `fix/jau-greenland-spawn`. The Jaú lab remains isolated. One final controlled push-triggered run is expected from the script commit; after reviewing it, freeze this experiment unless Mateus explicitly reopens it.
+
+**Diagnosis from run #31 (ID `50151402331`):** Blender 4.0.2 installed successfully; Blender-OSM release source downloaded; SRTM tile `S23W049.hgt.gz` downloaded; OSM parsed and found 32 buildings. Import failed because Blender-OSM tried to load `<basePath>/assets/way_profiles.blend`, but the workflow had not staged the add-on's bundled assets at that path. This is an asset-path/staging failure, not another Blender API compatibility failure.
+
+**Shipped:** Workflow commit `5fa2cc3326a920a526cbbde21c5fab01e3bd8cfe` pins CapeSepias/blender-osm to release commit `06bb9e7ab6954b3018130984eabf54d488281b8f` and removes the `pull_request` trigger to prevent duplicate runs while the PR is open. Script commit `22404c182d5795ae0ec59ba7389119f81d733311` copies the complete upstream `assets/` directory to the exact `basePath/assets` location expected by the add-on, and fails early with a clear message if `base.blend`, `roofs.blend`, or `way_profiles.blend` is absent or not staged.
+
+**Upstream audit:** The pinned release's `assets/` tree contains `base.blend`, `roofs.blend`, and `way_profiles.blend`. The workflow no longer follows a moving branch head.
+
+**Next up:** Inspect the single run triggered by the script commit. Success requires the GLB, Blender file, JSON report, GeoJSON, OSM sample, and ETOPO comparison artifact as configured. Do not launch another run after this one; record the outcome and freeze.
+
+**Boundary:** No game runtime, ETOPO loader, LOD, collision, water renderer, spawn, or `main` changes.
+
+---
+
+## 2026-12-17 — Alexia — Blender 4 version detection fix for Jaú OSM lab
+
+**State:** PR #9 remains open and Draft on `experiment/jau-osm-terrain-sample`, targeting `fix/jau-greenland-spawn`. The lab is still isolated; no game-runtime, ETOPO, LOD, collision, water-renderer, spawn, or `main` changes.
+
+**Shipped:** Commit `172fd916345ab4481173a8a549f59c890d98bf84` updates `scripts/blosm-jau-sample.py`. The #28 log showed Blender-OSM's own `util/blender.py` taking its legacy branch because it detected Blender 2.80+ with `bpy.app.version[1] >= 80`; Blender 4.0.2 reports version tuple `(4, 0, 2)`, so that test is false. The preparation shim now patches the downloaded add-on's version check to `bpy.app.version >= (2, 80, 0)` before importing it, and records the patched files in the report. The upstream add-on remains downloaded into the temporary Actions workspace; it is not vendored or modified in the repository.
+
+**Verified:** Reviewed run #28 (ID `50150242123`): Blender and Blender-OSM download succeeded, SRTM was downloaded, and OSM parsing found 33 buildings. Import then failed at `util/blender.py:56` on `obj.hide = hide`. The new commit is on the PR head. Its validation run has not yet been confirmed; do not mark the sample successful until GLB, report, GeoJSON, and elevation comparison artifacts exist.
+
+**Next up:** Confirm the workflow triggered by this commit and inspect its logs/artifacts. If it reaches a new compatibility error, patch only the isolated preparation shim and rerun.
+
+**Gotchas:** The previous `addon._isBlender280 = True` assignment happened after module imports and did not correct the already-initialized `util.blender` and renderer module flags. Fixing the source version test before importing the add-on addresses that root cause instead of adding another one-off `obj.hide` replacement.
+
+---
+
 ## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
 
 **Timestamp:** 2026-12-13 21:59 BRT (UTC−03:00).

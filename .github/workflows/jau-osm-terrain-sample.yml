@@ -1,0 +1,58 @@
+name: Jaú OSM terrain sample
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/jau-osm-terrain-sample
+    paths:
+      - "scripts/blosm-jau-sample.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jau-osm-terrain-sample
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated experiment
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender unzip python3-numpy
+      - name: Download Blender-OSM release source
+        run: |
+          curl -fL --retry 3 https://github.com/CapeSepias/blender-osm/archive/06bb9e7ab6954b3018130984eabf54d488281b8f.zip -o "$RUNNER_TEMP/blender-osm-release.zip"
+          mkdir -p "$RUNNER_TEMP/blosm-source"
+          unzip -q "$RUNNER_TEMP/blender-osm-release.zip" -d "$RUNNER_TEMP/blosm-source"
+          test -n "$(find "$RUNNER_TEMP/blosm-source" -name '__init__.py' -type f -exec grep -l 'bl_info' {} \; -print -quit)"
+          echo "BLOSM_SOURCE=$RUNNER_TEMP/blosm-source" >> "$GITHUB_ENV"
+      - name: Import bounded Jaú sample and compare elevation
+        run: |
+          mkdir -p "$RUNNER_TEMP/jau-sample"
+          export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+          blender --background --factory-startup --python-expr "import numpy; print('NumPy available to Blender:', numpy.__version__, numpy.__file__)"
+          blender --background --factory-startup --python scripts/blosm-jau-sample.py -- "$BLOSM_SOURCE" "$RUNNER_TEMP/jau-sample"
+          test -s "$RUNNER_TEMP/jau-sample/jau-osm-terrain-sample.glb"
+          test -s "$RUNNER_TEMP/jau-sample/jau-osm-terrain-report.json"
+          test -s "$RUNNER_TEMP/jau-sample/jau-osm-landcover-water.geojson"
+      - name: Upload Jaú sample artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jau-osm-terrain-sample
+          path: |
+            ${{ runner.temp }}/jau-sample/jau-osm-terrain-sample.glb
+            ${{ runner.temp }}/jau-sample/jau-osm-terrain-sample.blend
+            ${{ runner.temp }}/jau-sample/jau-osm-terrain-report.json
+            ${{ runner.temp }}/jau-sample/jau-osm-landcover-water.geojson
+            ${{ runner.temp }}/jau-sample/jau-osm-sample.osm
+            ${{ runner.temp }}/jau-sample/jau-etopo-60s.csv
+          retention-days: 3
+          if-no-files-found: warn
