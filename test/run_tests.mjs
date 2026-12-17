@@ -460,6 +460,9 @@ for (let i = 0; i < 4; i++) loadFuel(ship, inv);
 ship.refreshStats();
 const rep = readinessReport(ship);
 check('ship becomes FLIGHT READY after repairs+installs', ship.stats.ready, rep.lines.join(' | '));
+check('starter gunship uses physical kg/N-scale propulsion',
+  ship.stats.mass > 100000 && ship.stats.thrust > 1000000,
+  `mass=${ship.stats.mass.toFixed(0)}kg thrust=${ship.stats.thrust.toFixed(0)}N`);
 check('fuel loaded', ship.fuel > 50, `fuel=${ship.fuel}`);
 check('modules affect stats (thrust > 0, mass grew)', ship.stats.thrust > 0 && ship.stats.mass > 200);
 {
