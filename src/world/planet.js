@@ -180,7 +180,10 @@ export function buildBodyTerrainTile(body, tile, segments = 32, skirtDepth = 0) 
   // Earth; the parent transform carries the large planetary offset.
   const center = tileUvToLonLat(tile, 0.5, 0.5);
   lonLatToUnitDirection(center.longitude, center.latitude, direction);
-  const origin = direction.multiplyScalar(terrainRadiusAt(body, direction));
+  const centerRadius = terrainRadiusAt(body, direction);
+  const origin = direction.clone().multiplyScalar(
+    Number.isFinite(centerRadius) && centerRadius > 0 ? centerRadius : body.radius
+  );
   const positions = geometry.getAttribute('position');
   for (let i = 0; i < positions.count; i++) {
     positions.setXYZ(i,
