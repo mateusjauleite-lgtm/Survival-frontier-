@@ -532,7 +532,7 @@ while (t < MAX_T && !landedOnMoon) {
   const toMoon = moon._centerV.clone().sub(ship.worldPos);
   const range = Math.max(0, toMoon.length() - moon.radius);
   const direction = toMoon.normalize();
-  const targetSpeed = Math.min(50000, Math.max(3, range * 0.035));
+  const targetSpeed = Math.min(100000, Math.max(3, range * 0.035));
   const desiredVelocity = direction.clone().multiplyScalar(targetSpeed);
   const deltaV = desiredVelocity.sub(ship.velocity);
   const currentSpeed = ship.velocity.length();
