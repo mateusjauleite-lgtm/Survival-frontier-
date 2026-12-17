@@ -39,6 +39,7 @@ if (!existsSync(join(shimDir, 'package.json'))) {
   writeFileSync(join(shimDir, 'index.js'), `export * from '../../lib/three.module.js';\n`);
 }
 
+await import('./sun-lighting.test.mjs');
 await import('./spherical-tile-geometry.test.mjs');
 await import('./spherical-terrain-tile-manager.test.mjs');
 
@@ -53,7 +54,7 @@ globalThis.localStorage = {
   removeItem: (k) => _lsStore.delete(k),
 };
 
-const { BODIES, getBody } = await import('../src/world/bodies.js');
+const { BODIES, getBody, WORLD_SCALE_FACTOR, WORLD_UNIT_METERS } = await import('../src/world/bodies.js');
 const { DESKTOP_BODIES, DESKTOP_WORLD_SCALE } = await import('../src/desktop/desktopBodies.js');
 const {
   terrainRadiusAt, altitudeAt, gravityAt, upAt, dominantBody, buildBodyVisual,
@@ -130,7 +131,16 @@ check('every body has required fields', BODIES.every(b =>
   b.id && b.name && b.radius > 0 && b.surfaceGravity > 0 && b.terrain && Array.isArray(b.landingZones)));
 check('body ids unique', new Set(BODIES.map(b => b.id)).size === BODIES.length);
 check('item ids unique', new Set(ITEMS.map(i => i.id)).size === ITEMS.length);
-const jauSpawn = getBody('earth').landingZones.find(zone => zone.id === getBody('earth').spawn.zoneId);
+const earthRuntimeBody = getBody('earth');
+const jauSpawn = earthRuntimeBody.landingZones.find(zone => zone.id === earthRuntimeBody.spawn.zoneId);
+check('runtime world uses one metre per unit and Earth real mean radius',
+  WORLD_UNIT_METERS === 1 && Math.abs(earthRuntimeBody.radius - 6371000) < 1e-6);
+check('global body positions and radii use the same scale migration',
+  Math.abs(WORLD_SCALE_FACTOR - (6371000 / 3000)) < 1e-12 &&
+  Math.abs(getBody('moon').radius - 950 * WORLD_SCALE_FACTOR) < 1e-6 &&
+  Math.abs(getBody('moon').position[0] - 26000 * WORLD_SCALE_FACTOR) < 1e-6);
+check('Jaú landing pad keeps its original physical footprint after Earth scaling',
+  Math.abs(earthRuntimeBody.radius * jauSpawn.angularRadius - 135) < 1e-6);
 const jauDirLength = Math.hypot(...jauSpawn.dir);
 check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
   Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6124218472639626)) < 1e-6 &&
