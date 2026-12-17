@@ -77,9 +77,11 @@ def register_addon(root):
     addon.gui._isBlender280 = True
     panels = [c.__name__ for c in addon.gui._classes if issubclass(c,bpy.types.Panel)]
     addon.gui._classes = tuple(c for c in addon.gui._classes if not issubclass(c,bpy.types.Panel))
-    addon.register()
+    # Set capability flags before register(): register() conditionally loads
+    # the premium realistic extension, which contains its own sidebar panels.
     addon.app.app.has = lambda key: key == "mode3d"
     addon.app.app.isPremium = False
+    addon.register()
     addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
     return addon,panels
 
