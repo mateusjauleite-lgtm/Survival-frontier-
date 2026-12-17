@@ -52,11 +52,13 @@ const BASE_BODIES = [
     landingZones: [
       {
         id: 'fortis_outpost',
-        name: 'Posto Fortis — Clareira de Jaú',
-        // Jaú-SP reference point: -22.2964, -48.5570. Keep the player,
-        // parked ship and Fortis starter pickups anchored to this land sector.
-        // Direction convention matches SphereGeometry: -cos(lon)cos(lat), sin(lat), sin(lon)cos(lat).
-        dir: [-0.6123886201845121, -0.3793980261389407, -0.6935685370822304],
+        name: 'Posto Fortis — Jardim de Baixo, Jaú',
+        // OSM green-land candidate: Praça da República (Jardim de Baixo),
+        // near -22.2946200, -48.5548995. The OSM park tag is a candidate,
+        // not proof of grass, dryness or obstacle clearance; the APK must be
+        // visually checked. Player, ship and Fortis starter pickups share it.
+        // Direction convention: -cos(lon)cos(lat), sin(lat), sin(lon)cos(lat).
+        dir: [-0.6124218472639626, -0.37936928223059424, -0.6935549211804639],
         angularRadius: 0.045,
         flatten: true,
         factionId: 'fortis',
