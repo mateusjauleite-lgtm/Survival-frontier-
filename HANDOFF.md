@@ -1,3 +1,44 @@
+## 2026-12-17 — Alexia — Full-scale Earth, Jaú local frame and solar lighting
+
+**Timestamp:** 2026-12-17 BRT (UTC−03:00).
+
+**State:** In progress on `feat/jau-spherical-world-integration`, PR #10
+(Draft) targeting `fix/jau-greenland-spawn`. PR #9 laboratory remains frozen.
+The APK #142 the user tested came from the older `fix/jau-greenland-spawn`
+branch and did not include the Jaú Blender-OSM integration. No new APK has
+been produced from the updated branch yet.
+
+**Shipped in source:** Migrated the runtime to 1 metre per world unit with
+Earth radius 6,371,000 m; scaled body positions/radii and landing-zone angular
+footprints together; selected the registered physical gravity values. Kept
+the existing character, ship, pickup, collision, movement and force dimensions
+at their authored metre scale. Added local-origin geometry for active
+spherical terrain tiles and the Jaú GLB/OSM patch to protect float32 detail.
+Replaced the incorrect below-horizon daylight vector with a Sun reference
+using 696,340 km radius, 1 AU distance and a 0.533° visible disc; restored
+explicit ambient and hemisphere fill. Earth, vegetation and water surfaces
+now use PBR materials. Added scale, tile-origin and solar-lighting tests.
+Updated `DECISIONS.md`.
+
+**Verified:** Source inspection confirms the previous APK run #142 used
+`fix/jau-greenland-spawn`, not PR #10. The Jaú spawn candidate is inside the
+OSM feature tagged `Praça da República (Jardim de Baixo)` and the regional SRTM
+grid samples about 503.9 m elevation at its center. Automated tests and the
+new Android APK build are still pending.
+
+**Next up:** Trigger the Android workflow on this exact integration branch,
+inspect every failed step if any, and only share the APK artifact after tests,
+web build, asset checks and Android packaging all succeed. Then install it on
+the Galaxy A34 and visually verify Jaú ground/water, player/ship/object spawn,
+lighting, Sun disc, scale, shadows and performance.
+
+**Gotchas:** OSM park tagging is not proof of a safe, obstacle-free landing
+surface. The APK test on a physical phone is still required. The Blender
+executable stays in GitHub Actions; only the generated GLB and supporting
+geospatial assets belong in the APK.
+
+---
+
 ## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
 
 **Timestamp:** 2026-12-13 21:59 BRT (UTC−03:00).
