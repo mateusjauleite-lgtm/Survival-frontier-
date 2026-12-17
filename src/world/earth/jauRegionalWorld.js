@@ -289,6 +289,13 @@ export async function loadJauRegionalWorld({
     const dem = await demResponse.json();
     if (!installJauRegionalTerrain(body, dem)) throw new Error('Jaú SRTM DEM validation failed');
     const grid = body._jauRegionalTerrain.grid;
+    const spawnZone = body.landingZones.find(zone => zone.id === body.spawn?.zoneId);
+    if (spawnZone?._dirV) {
+      const spawnLatitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(spawnZone._dirV.y, -1, 1)));
+      const spawnLongitude = THREE.MathUtils.radToDeg(Math.atan2(spawnZone._dirV.z, -spawnZone._dirV.x));
+      const spawnGround = sampleJauRegionalElevation(grid, spawnLongitude, spawnLatitude);
+      if (Number.isFinite(spawnGround)) spawnZone._flatHeight = spawnGround;
+    }
     refreshEarthBaseMesh(body);
 
     report({ state: 'loading-osm' });
