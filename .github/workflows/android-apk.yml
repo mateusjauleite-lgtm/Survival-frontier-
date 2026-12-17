@@ -8,6 +8,7 @@ on:
       - feat/android-gameplay-menu
       - feat/earth-dem-proximity
       - fix/jau-greenland-spawn
+      - feat/jau-spherical-world-integration
   pull_request:
     branches:
       - main
@@ -69,6 +70,9 @@ jobs:
           test -s dist/index.html
           test -s dist/assets/manifest.json
           test -s dist/lib/three.module.js
+          test -s dist/earth/jau/jau-osm-terrain-sample.glb
+          test -s dist/earth/jau/jau-osm-landcover-water.geojson
+          test -s dist/earth/jau/jau-srtm3-dem.json
           test -s dist/src/main.js || grep -q '<script type="module"' dist/index.html
           echo "Web bundle and runtime assets are present."
 
