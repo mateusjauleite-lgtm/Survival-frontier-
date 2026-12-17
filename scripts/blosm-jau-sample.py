@@ -1,5 +1,5 @@
 """Isolated Jaú OSM + SRTM3 import and regional NOAA ETOPO comparison."""
-import csv, gzip, importlib.util, json, math, os, struct, sys, urllib.parse, urllib.request
+import csv, gzip, importlib.util, json, math, os, shutil, struct, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import bpy
@@ -288,7 +288,26 @@ def register_addon(root):
     addon.app.app.has = lambda key: key == "mode3d"
     addon.app.app.isPremium = False
     addon.register()
-    addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
+
+    # Blender-OSM resolves its bundled curve profiles from <basePath>/assets.
+    # The add-on archive already contains these files under addon_root/assets;
+    # stage the complete directory at the exact path expected by App.setAttributes.
+    base_path = OUT/"addon"/"a"/"b"/"c"
+    source_assets = addon_root/"assets"
+    expected_assets = base_path/"assets"
+    required_assets = ("base.blend","roofs.blend","way_profiles.blend")
+    if not source_assets.is_dir():
+        raise RuntimeError(f"Blender-OSM assets directory is missing: {source_assets}")
+    missing_assets = [name for name in required_assets if not (source_assets/name).is_file()]
+    if missing_assets:
+        raise RuntimeError("Blender-OSM release is missing required assets: " + ", ".join(missing_assets))
+    expected_assets.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source_assets, expected_assets, dirs_exist_ok=True)
+    staged_missing = [name for name in required_assets if not (expected_assets/name).is_file()]
+    if staged_missing:
+        raise RuntimeError("Failed to stage Blender-OSM assets: " + ", ".join(staged_missing))
+
+    addon.app.app.basePath = str(base_path)
     return addon,{"skipped_ui_panels":panels,"patched_blender_version_detection":patched_version_detection,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint,"patched_scene_collection_api":patched_scene_collection,"patched_object_selection_api":patched_object_selection,"patched_active_object_api":patched_active_object,"patched_matrix_vector_api":patched_matrix_vector,"patched_bmesh_delete_context_api":patched_bmesh_delete_context,"patched_object_deselect_api":patched_object_deselect,"patched_object_hide_api":patched_object_hide}
 
 def set_extent(s,b):
