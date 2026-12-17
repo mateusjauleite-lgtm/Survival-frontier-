@@ -10,12 +10,12 @@
 // is the reusable pattern for all of them. ADD A BODY = ADD AN ENTRY HERE.
 // Nothing else in the codebase needs to change.
 //
-// LEGACY V1 SCALE — reopened for V2 in DECISIONS.md:
-//   realRadiusKm / realGravity record the true design-intent values (NASA-ish).
-//   radius / surfaceGravity are the PLAYABLE game-unit values (meters, m/s²),
-//   scaled down for the old session loop. Do not author permanent geology
-//   against these values until radius, mass/gravity, crust, atmosphere,
-//   terrain relief, and travel pacing are made physically coherent together.
+// WORLD SCALE (2026-12-17): 1 runtime unit = 1 metre. The V1 body registry
+// was authored in a compressed scale where Earth radius was 3,000 units.
+// The single conversion below expands every body's position/radius and
+// converts landing-zone angular footprints back to their original metre size.
+// Player, ship, collision dimensions, speeds and forces are already authored
+// in metres, m/s and m/s² and therefore remain 1:1. Earth is now 6,371,000 m.
 //
 // FIELDS:
 //   id, name          — stable id (save files use it) and display name
@@ -45,18 +45,20 @@ const BASE_BODIES = [
     surfaceGravity: 9.81,
     realRadiusKm: 6371, realGravity: 9.81,
     colors: { low: 0x2e4a2f, mid: 0x4a5d3a, high: 0x8d8d84, water: 0x1a3a5c },
-    atmosphere: { color: 0x6ab7ff, height: 900, density: 1.0 },
+    atmosphere: { color: 0x6ab7ff, height: 100000, density: 1.0 },
     terrain: { seed: 1337, amplitude: 90, octaves: 6, freq: 3.0 },
-    seaLevel: -12,
+    seaLevel: 0,
     ownerFactionId: 'fortis',
     landingZones: [
       {
         id: 'fortis_outpost',
-        name: 'Posto Fortis — Clareira de Jaú',
-        // Jaú-SP reference point: -22.2964, -48.5570. Keep the player,
-        // parked ship and Fortis starter pickups anchored to this land sector.
-        // Direction convention matches SphereGeometry: -cos(lon)cos(lat), sin(lat), sin(lon)cos(lat).
-        dir: [-0.6123886201845121, -0.3793980261389407, -0.6935685370822304],
+        name: 'Posto Fortis — Jardim de Baixo, Jaú',
+        // OSM green-land candidate: Praça da República (Jardim de Baixo),
+        // near -22.2946200, -48.5548995. The OSM park tag is a candidate,
+        // not proof of grass, dryness or obstacle clearance; the APK must be
+        // visually checked. Player, ship and Fortis starter pickups share it.
+        // Direction convention: -cos(lon)cos(lat), sin(lat), sin(lon)cos(lat).
+        dir: [-0.6124218472639626, -0.37936928223059424, -0.6935549211804639],
         angularRadius: 0.045,
         flatten: true,
         factionId: 'fortis',
@@ -174,6 +176,52 @@ const BASE_BODIES = [
 ];
 
 export const BODIES = [...BASE_BODIES, ...BODIES_EXPANDED];
+
+// One migration factor keeps the old playable system layout and relative body
+// proportions intact while moving it into the documented metre-based runtime.
+// Earth is the calibration reference; no per-asset scaling is applied to
+// characters, ships, pickups, terrain relief or physical interactions.
+export const WORLD_SCALE_FACTOR = 6371000 / 3000;
+export const WORLD_UNIT_METERS = 1;
+
+const BODY_LAYOUT_MULTIPLIERS = Object.freeze({
+  // Keep Aethelgard and its moon Cryos outside the Earth–Moon gravity region
+  // after the real-scale migration; their legacy staging coordinates were
+  // authored for a 3 km Earth and would otherwise dominate the Moon's gravity.
+  aethelgard: 4,
+  cryos: 4
+});
+
+for (const body of BODIES) {
+  const layoutMultiplier = BODY_LAYOUT_MULTIPLIERS[body.id] ?? 1;
+  body.position = body.position.map(value => value * WORLD_SCALE_FACTOR * layoutMultiplier);
+  body.radius *= WORLD_SCALE_FACTOR;
+  if (Number.isFinite(body.realGravity)) body.surfaceGravity = body.realGravity;
+  for (const zone of body.landingZones) {
+    zone.angularRadius /= WORLD_SCALE_FACTOR;
+  }
+}
+
+// Place the gameplay Moon above the Jaú starter horizon while preserving its
+// existing scaled orbital distance. The old prototype vector pointed through
+// the Earth from the starter pad, making a direct transfer intersect the planet.
+const starterMoon = BODIES.find(body => body.id === 'moon');
+if (starterMoon) {
+  const lat = -22.29462 * Math.PI / 180;
+  const lon = -48.5548995 * Math.PI / 180;
+  const up = [
+    -Math.cos(lon) * Math.cos(lat),
+    Math.sin(lat),
+    Math.sin(lon) * Math.cos(lat)
+  ];
+  const east = [Math.sin(lon), 0, Math.cos(lon)];
+  const elevation = 55 * Math.PI / 180;
+  const direction = up.map((value, i) =>
+    value * Math.sin(elevation) + east[i] * Math.cos(elevation));
+  const length = Math.hypot(...direction);
+  const distance = Math.hypot(...starterMoon.position);
+  starterMoon.position = direction.map(value => value / length * distance);
+}
 
 export function getBody(id) {
   const b = BODIES.find((x) => x.id === id);

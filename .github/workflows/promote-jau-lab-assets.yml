@@ -1,0 +1,67 @@
+name: Promote validated Jaú Blender lab assets
+
+on:
+  push:
+    branches:
+      - feat/jau-spherical-world-integration
+    paths:
+      - ".github/workflows/promote-jau-lab-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: promote-jau-lab-assets
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Download the successful isolated Blender lab artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50154390831 --repo "$GITHUB_REPOSITORY" \
+            --name jau-osm-terrain-sample --dir "$RUNNER_TEMP/jau-lab"
+          test -s "$RUNNER_TEMP/jau-lab/jau-osm-terrain-sample.glb"
+          test -s "$RUNNER_TEMP/jau-lab/jau-osm-landcover-water.geojson"
+          test -s "$RUNNER_TEMP/jau-lab/jau-osm-terrain-report.json"
+
+      - name: Prepare runtime-ready OSM and SRTM assets
+        # DEM crop includes the complete exported Blender terrain footprint.
+        run: |
+          python3 scripts/promote-jau-runtime-assets.py \
+            --source-dir "$RUNNER_TEMP/jau-lab" \
+            --output-dir public/earth/jau
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("public/earth/jau")
+          dem = json.loads((root / "jau-srtm3-dem.json").read_text())
+          assert dem["format"] == "star-frontier-srtm-grid-v1"
+          assert dem["width"] >= 10 and dem["height"] >= 10
+          assert len(dem["values"]) == dem["width"] * dem["height"]
+          print("Jaú SRTM runtime grid validation passed.")
+          PY
+
+      - name: Commit promoted runtime assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/earth/jau
+          if git diff --cached --quiet; then
+            echo "No runtime asset changes to commit."
+            exit 0
+          fi
+          git commit -m "assets(earth): promote validated Jaú Blender OSM sample"
+          git push origin "HEAD:$GITHUB_REF_NAME"

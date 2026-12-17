@@ -1,0 +1,8 @@
+{
+  "osm": "© OpenStreetMap contributors",
+  "osmLicense": "ODbL 1.0",
+  "srtm": "NASA/USGS SRTM 3 arc-second HGT",
+  "etopoComparison": "NOAA NCEI ETOPO 2022, DOI 10.25921/fd45-gt74",
+  "blenderOsm": "CapeSepias/blender-osm, pinned commit 06bb9e7ab6954b3018130984eabf54d488281b8f",
+  "note": "The GLB is a local Blender-OSM scene. Runtime code georeferences it onto the existing spherical Earth; it is not a second flat world surface."
+}

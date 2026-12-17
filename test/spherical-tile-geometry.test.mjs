@@ -72,14 +72,19 @@ const body = {
   _centerV: new THREE.Vector3(),
   _terrainGrid: { W: 8, H: 4, radii: new Float64Array((8 + 1) * (4 + 1)).fill(100) }
 };
-const bodyTile = buildBodyTerrainTile(body, { x: 0, y: 0, z: 0 }, 4);
+const bodyTile = buildBodyTerrainTile(body, { x: 64, y: 64, z: 7 }, 4);
 const bodyPositions = bodyTile.getAttribute('position');
+const bodyOrigin = new THREE.Vector3().fromArray(bodyTile.userData.localOrigin);
+assert.ok(Math.abs(bodyOrigin.length() - terrainRadiusAt(body, bodyOrigin.clone().normalize())) < 1e-6,
+  'tile origin must lie on the same authoritative radial terrain surface');
 for (let i = 0; i < bodyPositions.count; i++) {
-  const p = new THREE.Vector3().fromBufferAttribute(bodyPositions, i);
+  const p = new THREE.Vector3().fromBufferAttribute(bodyPositions, i).add(bodyOrigin);
   const direction = p.clone().normalize();
   const expectedRadius = terrainRadiusAt(body, direction);
   assert.ok(Number.isFinite(expectedRadius) && expectedRadius > 0);
   assert.ok(Math.abs(p.length() - expectedRadius) < 0.001);
+  assert.ok(new THREE.Vector3().fromBufferAttribute(bodyPositions, i).length() < 10,
+    'tile vertex buffers stay local for float32 precision');
 }
 bodyTile.dispose();
 

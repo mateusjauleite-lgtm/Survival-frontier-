@@ -28,6 +28,7 @@ await import('./spherical-texture-provider.test.mjs');
 await import('./spherical-texture-cache.test.mjs');
 await import('./spherical-texture-mapping.test.mjs');
 await import('./spherical-texture-integration.test.mjs');
+await import('./jau-regional-terrain.test.mjs');
 
 // --- three shim so `import 'three'` resolves in Node -----------------------
 const shimDir = join(ROOT, 'node_modules', 'three');
@@ -38,10 +39,12 @@ if (!existsSync(join(shimDir, 'package.json'))) {
   writeFileSync(join(shimDir, 'index.js'), `export * from '../../lib/three.module.js';\n`);
 }
 
+await import('./sun-lighting.test.mjs');
 await import('./spherical-tile-geometry.test.mjs');
 await import('./spherical-terrain-tile-manager.test.mjs');
 
 const THREE = await import('three');
+await import('./jau-regional-world.test.mjs');
 
 // Mock localStorage for headless Node testing (Settings module uses it).
 const _lsStore = new Map();
@@ -51,7 +54,7 @@ globalThis.localStorage = {
   removeItem: (k) => _lsStore.delete(k),
 };
 
-const { BODIES, getBody } = await import('../src/world/bodies.js');
+const { BODIES, getBody, WORLD_SCALE_FACTOR, WORLD_UNIT_METERS } = await import('../src/world/bodies.js');
 const { DESKTOP_BODIES, DESKTOP_WORLD_SCALE } = await import('../src/desktop/desktopBodies.js');
 const {
   terrainRadiusAt, altitudeAt, gravityAt, upAt, dominantBody, buildBodyVisual,
@@ -128,20 +131,34 @@ check('every body has required fields', BODIES.every(b =>
   b.id && b.name && b.radius > 0 && b.surfaceGravity > 0 && b.terrain && Array.isArray(b.landingZones)));
 check('body ids unique', new Set(BODIES.map(b => b.id)).size === BODIES.length);
 check('item ids unique', new Set(ITEMS.map(i => i.id)).size === ITEMS.length);
-const jauSpawn = getBody('earth').landingZones.find(zone => zone.id === getBody('earth').spawn.zoneId);
+const earthRuntimeBody = getBody('earth');
+const jauSpawn = earthRuntimeBody.landingZones.find(zone => zone.id === earthRuntimeBody.spawn.zoneId);
+check('runtime world uses one metre per unit and Earth real mean radius',
+  WORLD_UNIT_METERS === 1 && Math.abs(earthRuntimeBody.radius - 6371000) < 1e-6);
+check('global body positions and radii use the same scale migration',
+  Math.abs(WORLD_SCALE_FACTOR - (6371000 / 3000)) < 1e-12 &&
+  Math.abs(getBody('moon').radius - 950 * WORLD_SCALE_FACTOR) < 1e-6 &&
+  Math.abs(Math.hypot(...getBody('moon').position) - Math.hypot(26000, 6000, -14000) * WORLD_SCALE_FACTOR) < 1e-6);
+check('Jaú landing pad keeps its original physical footprint after Earth scaling',
+  Math.abs(earthRuntimeBody.radius * jauSpawn.angularRadius - 135) < 1e-6);
 const jauDirLength = Math.hypot(...jauSpawn.dir);
+const moonDirection = new THREE.Vector3(...getBody('moon').position).normalize();
+const jauUp = new THREE.Vector3(...jauSpawn.dir).normalize();
+check('gameplay Moon is above the Jaú starter horizon',
+  moonDirection.dot(jauUp) > 0.8,
+  `solar elevation dot=${moonDirection.dot(jauUp).toFixed(3)}`);
 check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
-  Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6123886201845121)) < 1e-6 &&
-  Math.abs(jauSpawn.dir[1] / jauDirLength - (-0.3793980261389407)) < 1e-6 &&
-  Math.abs(jauSpawn.dir[2] / jauDirLength - (-0.6935685370822304)) < 1e-6);
+  Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6124218472639626)) < 1e-6 &&
+  Math.abs(jauSpawn.dir[1] / jauDirLength - (-0.37936928223059424)) < 1e-6 &&
+  Math.abs(jauSpawn.dir[2] / jauDirLength - (-0.6935549211804639)) < 1e-6);
 const desktopEarth = DESKTOP_BODIES.find(body => body.id === 'earth');
 const desktopSpawn = desktopEarth?.landingZones.find(zone => zone.id === desktopEarth.spawn?.zoneId);
 const desktopDirLength = desktopSpawn ? Math.hypot(...desktopSpawn.dir) : 0;
 check('desktop body registry preserves the Jaú-SP starter spawn direction',
   !!desktopSpawn &&
-  Math.abs(desktopSpawn.dir[0] / desktopDirLength - (-0.6123886201845121)) < 1e-6 &&
-  Math.abs(desktopSpawn.dir[1] / desktopDirLength - (-0.3793980261389407)) < 1e-6 &&
-  Math.abs(desktopSpawn.dir[2] / desktopDirLength - (-0.6935685370822304)) < 1e-6);
+  Math.abs(desktopSpawn.dir[0] / desktopDirLength - (-0.6124218472639626)) < 1e-6 &&
+  Math.abs(desktopSpawn.dir[1] / desktopDirLength - (-0.37936928223059424)) < 1e-6 &&
+  Math.abs(desktopSpawn.dir[2] / desktopDirLength - (-0.6935549211804639)) < 1e-6);
 check('Fortis starter objects remain attached to the same Jaú spawn sector',
   PICKUPS.filter(p => p.bodyId === 'earth' && p.id.startsWith('earth:fortis:'))
     .every(p => p.zoneId === 'fortis_outpost'));
@@ -371,7 +388,7 @@ console.log('\n== 3b. Civil transport line ==');
     last.copy(transport.worldPos);
   }
   check('civil transport moves continuously from stop to stop',
-    transport.worldPos.distanceTo(startPos) > 100 && maxStep < 900,
+    transport.worldPos.distanceTo(startPos) > 100 && maxStep < transport.worldPos.distanceTo(startPos) * 0.02,
     `moved=${transport.worldPos.distanceTo(startPos).toFixed(1)} maxStep=${maxStep.toFixed(1)}`);
   check('passenger rides with civil transport',
     rider.worldPos.distanceTo(transport.worldPos) < 10,
@@ -448,6 +465,9 @@ for (let i = 0; i < 4; i++) loadFuel(ship, inv);
 ship.refreshStats();
 const rep = readinessReport(ship);
 check('ship becomes FLIGHT READY after repairs+installs', ship.stats.ready, rep.lines.join(' | '));
+check('starter gunship uses physical kg/N-scale propulsion',
+  ship.stats.mass > 100000 && ship.stats.thrust > 1000000,
+  `mass=${ship.stats.mass.toFixed(0)}kg thrust=${ship.stats.thrust.toFixed(0)}N`);
 check('fuel loaded', ship.fuel > 50, `fuel=${ship.fuel}`);
 check('modules affect stats (thrust > 0, mass grew)', ship.stats.thrust > 0 && ship.stats.mass > 200);
 {
@@ -507,6 +527,7 @@ phaseLog.push('SPACE');
 
 // Phase B: point at the Moon and burn (main throttle), then brake and fall.
 controls.thrustUp = false;
+controls.assist = true; // enter the high-efficiency, inertial-compensated vacuum regime
 let landedOnMoon = false, crashed = false;
 const MAX_T = 1800;
 while (t < MAX_T && !landedOnMoon) {
@@ -516,7 +537,7 @@ while (t < MAX_T && !landedOnMoon) {
   const toMoon = moon._centerV.clone().sub(ship.worldPos);
   const range = Math.max(0, toMoon.length() - moon.radius);
   const direction = toMoon.normalize();
-  const targetSpeed = Math.min(240, Math.max(3, range * 0.035));
+  const targetSpeed = Math.min(100000, Math.max(3, range * 0.035));
   const desiredVelocity = direction.clone().multiplyScalar(targetSpeed);
   const deltaV = desiredVelocity.sub(ship.velocity);
   const currentSpeed = ship.velocity.length();
@@ -582,7 +603,7 @@ console.log('\n== 8. Turning (yaw authority) ==');
 {
   const t = new Ship(stubEngine, BODIES);
   // Deep space so it won't clamp to ground or auto-settle upright.
-  t.worldPos.set(200000, 0, 0);
+  t.worldPos.set(20000000, 0, 0);
   t.velocity.set(0, 0, 0);
   t.quaternion.identity();
   t.angVel.set(0, 0, 0);

@@ -1,3 +1,59 @@
+## 2026-12-17 — Alexia — Full-scale Earth, Jaú local frame and solar lighting
+
+**Timestamp:** 2026-12-17 BRT (UTC−03:00).
+
+**State:** In progress on `feat/jau-spherical-world-integration`, PR #10
+(Draft) targeting `fix/jau-greenland-spawn`. PR #9 laboratory remains frozen.
+The APK #142 the user tested came from the older `fix/jau-greenland-spawn`
+branch and did not include the Jaú Blender-OSM integration.
+
+**Shipped in source:** Runtime world units are 1 metre; Earth radius is
+6,371,000 m. Body positions/radii and landing-zone angular footprints were
+migrated together, physical gravity references are active, and the character,
+ship geometry, pickups and collision dimensions remain metre-scale. Active
+spherical terrain tiles and the Jaú GLB/OSM patch use local render origins.
+Global terrain collision uses radial interpolation of the shared height
+sampler, avoiding the large chord error of a coarse full-radius sphere. The
+Jaú starter point is the OSM-tagged Praça da República (Jardim de Baixo)
+candidate with regional SRTM elevation. OSM building colliders cover the full
+sample area, not just the landing-pad radius.
+
+Lighting now has explicit ambient and hemisphere fill, a Sun reference using
+696,340 km radius and 1 AU distance, and a visible 0.533° solar disc. The
+daylight vector is above the Jaú horizon. Earth, vegetation and water use PBR
+materials; atmospheric density and flight drag fall off exponentially. The
+gunship module registry now uses kg/N-scale mass and thrust, with a
+high-efficiency 100 km/s sublight cruise model. The Moon's gameplay route was
+moved above the Jaú horizon while preserving its scaled distance; Aethelgard
+and Cryos were moved together to keep their gravity field out of the
+Earth–Moon starter region. Camera far plane reaches 20,000 km.
+
+**Verified:** The older APK provenance is confirmed: run #142 was built from
+`fix/jau-greenland-spawn`, not the integration branch. Repository checks
+run #183 passed all 174 regression tests. Android APK run #178 completed
+successfully on code SHA `d3242199f02b07575a16076dd95875d3908a3d1b`:
+regressions, web build, Jaú runtime asset checks, Capacitor sync, Android
+packaging and APK verification all passed. The debug APK is 8.9 MB and its
+SHA-256 is
+`12bd5e0a0e43d5f17aa5ba4f8f0249d4c0a32e7a75360b9ad4c02ffc9ad69e9a`.
+Artifact `star-frontier-android-apk` (ID `17168578184`) expires
+2026-12-20 22:01 UTC. Release signing secrets are not configured, so this is
+a debug-signed APK. The APK contains the Blender-generated GLB and supporting
+DEM/OSM assets; it does **not** bundle the Blender executable.
+
+**Next up:** Install the verified APK on the Galaxy A34 and visually verify
+Jaú ground/water, player/ship/object spawn, lighting, solar disc, terrain
+detail, shadows and performance. Keep PR #10 in Draft until this device test
+is reviewed; do not merge automatically.
+
+**Gotchas:** OSM park tagging is not proof of a safe, obstacle-free landing
+surface. The APK test on a physical phone is still required. The Blender
+executable stays in GitHub Actions; only the generated GLB and supporting
+geospatial assets belong in the APK.
+
+---
+---
+
 ## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
 
 **Timestamp:** 2026-12-13 21:59 BRT (UTC−03:00).

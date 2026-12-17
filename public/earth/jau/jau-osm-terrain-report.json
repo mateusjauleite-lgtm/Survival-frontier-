@@ -1,0 +1,905 @@
+{
+  "status": "sample_imported_and_dem_compared",
+  "center": {
+    "lat": -22.2964,
+    "lon": -48.557
+  },
+  "osm_bounds": {
+    "west": -48.567,
+    "south": -22.3064,
+    "east": -48.547000000000004,
+    "north": -22.286399999999997
+  },
+  "osm_extent_approx_m": {
+    "north_south": 2223.9,
+    "east_west": 2057.6
+  },
+  "sources": {
+    "osm": {
+      "attribution": "© OpenStreetMap contributors",
+      "license": "ODbL 1.0",
+      "url": "https://overpass-api.de/api/interpreter",
+      "bytes": 1196378,
+      "elements": 13190,
+      "attempt": 2
+    },
+    "srtm": {
+      "product": "SRTM 3 arc-second HGT via AWS elevation-tiles-prod",
+      "nominal_resolution_m": 90
+    },
+    "etopo": {
+      "product": "NOAA NCEI ETOPO 2022 60 arc-second",
+      "doi": "10.25921/fd45-gt74",
+      "nominal_resolution_m": 1850,
+      "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv?z[(-22.346400):1:(-22.246400)][(311.393000):1:(311.493000)]",
+      "samples": 49
+    }
+  },
+  "dem_comparison": {
+    "srtm_file": "S23W049.hgt.gz",
+    "srtm_grid_side": 3601,
+    "sample_count": 49,
+    "mean_delta_m": 6.33,
+    "median_delta_m": 7.42,
+    "min_delta_m": -26.14,
+    "max_delta_m": 64.61,
+    "rmse_m": 15.22,
+    "samples": [
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.60833333333335,
+        "etopo_m": 492.85138,
+        "srtm3_m": 494.9999999999591,
+        "delta_m": 2.1486199999590667
+      },
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.5916666666667,
+        "etopo_m": 521.5831,
+        "srtm3_m": 528.9999999998909,
+        "delta_m": 7.416899999890916
+      },
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.57499999999999,
+        "etopo_m": 558.9705,
+        "srtm3_m": 568.0000000000682,
+        "delta_m": 9.029500000068197
+      },
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.55833333333334,
+        "etopo_m": 595.8287,
+        "srtm3_m": 599.9999999999659,
+        "delta_m": 4.171299999965868
+      },
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.54166666666663,
+        "etopo_m": 625.4318,
+        "srtm3_m": 631.9999999994475,
+        "delta_m": 6.568199999447529
+      },
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.52499999999998,
+        "etopo_m": 607.2805,
+        "srtm3_m": 622.9999999999045,
+        "delta_m": 15.719499999904542
+      },
+      {
+        "lat": -22.34166666666667,
+        "lon": -48.508333333333326,
+        "etopo_m": 565.1772,
+        "srtm3_m": 579.9999999999591,
+        "delta_m": 14.822799999959102
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.60833333333335,
+        "etopo_m": 501.44498,
+        "srtm3_m": 504.00000000002046,
+        "delta_m": 2.555020000020477
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.5916666666667,
+        "etopo_m": 531.2187,
+        "srtm3_m": 532.0000000000102,
+        "delta_m": 0.7813000000102193
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.57499999999999,
+        "etopo_m": 589.3247,
+        "srtm3_m": 610.0000000000614,
+        "delta_m": 20.675300000061384
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.55833333333334,
+        "etopo_m": 599.34937,
+        "srtm3_m": 601.0000000000341,
+        "delta_m": 1.6506300000340843
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.54166666666663,
+        "etopo_m": 587.74304,
+        "srtm3_m": 601.9999999998738,
+        "delta_m": 14.256959999873857
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.52499999999998,
+        "etopo_m": 558.6921,
+        "srtm3_m": 581.000000000266,
+        "delta_m": 22.307900000266045
+      },
+      {
+        "lat": -22.325000000000003,
+        "lon": -48.508333333333326,
+        "etopo_m": 542.2318,
+        "srtm3_m": 533.0000000000341,
+        "delta_m": -9.231799999965915
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.60833333333335,
+        "etopo_m": 540.0581,
+        "srtm3_m": 537.9999999999454,
+        "delta_m": -2.0581000000545373
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.5916666666667,
+        "etopo_m": 561.42535,
+        "srtm3_m": 561.0000000000955,
+        "delta_m": -0.4253499999044834
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.57499999999999,
+        "etopo_m": 580.99384,
+        "srtm3_m": 596.0000000000273,
+        "delta_m": 15.006160000027307
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.55833333333334,
+        "etopo_m": 550.56805,
+        "srtm3_m": 564.9999999999591,
+        "delta_m": 14.431949999959102
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.54166666666663,
+        "etopo_m": 528.4278,
+        "srtm3_m": 531.9999999996044,
+        "delta_m": 3.5721999996043223
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.52499999999998,
+        "etopo_m": 536.3934,
+        "srtm3_m": 601.0000000001774,
+        "delta_m": 64.60660000017731
+      },
+      {
+        "lat": -22.308333333333337,
+        "lon": -48.508333333333326,
+        "etopo_m": 586.33167,
+        "srtm3_m": 604.0000000000546,
+        "delta_m": 17.66833000005454
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.60833333333335,
+        "etopo_m": 555.31604,
+        "srtm3_m": 576.9999999999454,
+        "delta_m": 21.683959999945387
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.5916666666667,
+        "etopo_m": 565.9783,
+        "srtm3_m": 573.0000000001432,
+        "delta_m": 7.021700000143255
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.57499999999999,
+        "etopo_m": 544.6765,
+        "srtm3_m": 553.0000000001501,
+        "delta_m": 8.323500000150034
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.55833333333334,
+        "etopo_m": 516.28705,
+        "srtm3_m": 505.00000000001364,
+        "delta_m": -11.28704999998638
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.54166666666663,
+        "etopo_m": 551.9794,
+        "srtm3_m": 569.0000000004263,
+        "delta_m": 17.02060000042627
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.52499999999998,
+        "etopo_m": 580.2538,
+        "srtm3_m": 589.0000000001637,
+        "delta_m": 8.746200000163753
+      },
+      {
+        "lat": -22.29166666666667,
+        "lon": -48.508333333333326,
+        "etopo_m": 582.1385,
+        "srtm3_m": 556.0000000000716,
+        "delta_m": -26.1384999999284
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.60833333333335,
+        "etopo_m": 516.2421,
+        "srtm3_m": 512.9999999999113,
+        "delta_m": -3.242100000088726
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.5916666666667,
+        "etopo_m": 506.59946,
+        "srtm3_m": 512.0000000000205,
+        "delta_m": 5.400540000020442
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.57499999999999,
+        "etopo_m": 513.731,
+        "srtm3_m": 488.9999999998772,
+        "delta_m": -24.731000000122776
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.55833333333334,
+        "etopo_m": 534.80133,
+        "srtm3_m": 532.9999999999454,
+        "delta_m": -1.8013300000545769
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.54166666666663,
+        "etopo_m": 558.40326,
+        "srtm3_m": 559.0000000001774,
+        "delta_m": 0.5967400001773058
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.52499999999998,
+        "etopo_m": 597.3413,
+        "srtm3_m": 595.0000000002046,
+        "delta_m": -2.3412999997954103
+      },
+      {
+        "lat": -22.275000000000006,
+        "lon": -48.508333333333326,
+        "etopo_m": 635.2049,
+        "srtm3_m": 660.9999999999591,
+        "delta_m": 25.79509999995912
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.60833333333335,
+        "etopo_m": 494.61856,
+        "srtm3_m": 482.0000000001023,
+        "delta_m": -12.618559999897684
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.5916666666667,
+        "etopo_m": 543.89294,
+        "srtm3_m": 545.9999999997817,
+        "delta_m": 2.107059999781768
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.57499999999999,
+        "etopo_m": 573.44055,
+        "srtm3_m": 586.0000000000819,
+        "delta_m": 12.559450000081824
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.55833333333334,
+        "etopo_m": 601.2254,
+        "srtm3_m": 610.9999999999488,
+        "delta_m": 9.774599999948805
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.54166666666663,
+        "etopo_m": 600.5946,
+        "srtm3_m": 604.9999999998158,
+        "delta_m": 4.405399999815813
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.52499999999998,
+        "etopo_m": 601.8378,
+        "srtm3_m": 617.000000000058,
+        "delta_m": 15.162200000057965
+      },
+      {
+        "lat": -22.25833333333334,
+        "lon": -48.508333333333326,
+        "etopo_m": 613.5365,
+        "srtm3_m": 621.0000000000716,
+        "delta_m": 7.463500000071576
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.60833333333335,
+        "etopo_m": 540.36066,
+        "srtm3_m": 548.0,
+        "delta_m": 7.639339999999947
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.5916666666667,
+        "etopo_m": 555.3669,
+        "srtm3_m": 565.0000000000546,
+        "delta_m": 9.633100000054583
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.57499999999999,
+        "etopo_m": 548.648,
+        "srtm3_m": 556.9999999999864,
+        "delta_m": 8.351999999986333
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.55833333333334,
+        "etopo_m": 570.6065,
+        "srtm3_m": 579.0000000000546,
+        "delta_m": 8.393500000054587
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.54166666666663,
+        "etopo_m": 574.52594,
+        "srtm3_m": 581.9999999998909,
+        "delta_m": 7.474059999890869
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.52499999999998,
+        "etopo_m": 572.92084,
+        "srtm3_m": 553.9999999998909,
+        "delta_m": -18.920840000109138
+      },
+      {
+        "lat": -22.241666666666674,
+        "lon": -48.508333333333326,
+        "etopo_m": 601.8486,
+        "srtm3_m": 600.0000000000273,
+        "delta_m": -1.8485999999727483
+      }
+    ],
+    "datum_note": "Diagnostic only: SRTM and ETOPO vertical references differ; do not apply an automatic offset."
+  },
+  "osm_landcover_water": {
+    "counts": {
+      "water": 2,
+      "waterway": 7,
+      "green": 18,
+      "building": 37
+    },
+    "geojson_features": 64,
+    "candidate_green_polygons": [
+      {
+        "osm_id": "327883786",
+        "type": "park",
+        "area_m2": 11848.0,
+        "centroid": {
+          "longitude": -48.55450895794902,
+          "latitude": -22.294368339079938
+        },
+        "tags": {
+          "addr:city": "Jau",
+          "addr:postcode": "17201-040",
+          "addr:street": "Rua Major Prado",
+          "addr:suburb": "Centro",
+          "leisure": "park",
+          "name": "Praça da República (Jardim de Baixo)"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "328039187",
+        "type": "park",
+        "area_m2": 5242.2,
+        "centroid": {
+          "longitude": -48.56066779987171,
+          "latitude": -22.297336689340693
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "1058016880",
+        "type": "park",
+        "area_m2": 4436.9,
+        "centroid": {
+          "longitude": -48.55016306488509,
+          "latitude": -22.289703630525064
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "684343174",
+        "type": "park",
+        "area_m2": 4100.9,
+        "centroid": {
+          "longitude": -48.552353562627054,
+          "latitude": -22.295090601484414
+        },
+        "tags": {
+          "leisure": "park",
+          "name": "Praça das Virgens"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "327884033",
+        "type": "park",
+        "area_m2": 3511.4,
+        "centroid": {
+          "longitude": -48.557963635770015,
+          "latitude": -22.29649180851501
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "589066243",
+        "type": "park",
+        "area_m2": 2846.5,
+        "centroid": {
+          "longitude": -48.55728779606408,
+          "latitude": -22.296088745625973
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "684342934",
+        "type": "park",
+        "area_m2": 2774.1,
+        "centroid": {
+          "longitude": -48.552571158697496,
+          "latitude": -22.29604915555925
+        },
+        "tags": {
+          "addr:street": "Rua Treze de Maio",
+          "leisure": "park",
+          "name": "Praça do Instituto",
+          "surface": "grass"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "1058009062",
+        "type": "park",
+        "area_m2": 2431.1,
+        "centroid": {
+          "longitude": -48.54951140715621,
+          "latitude": -22.29835188235845
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414501912",
+        "type": "park",
+        "area_m2": 1715.6,
+        "centroid": {
+          "longitude": -48.556427495741815,
+          "latitude": -22.304793898143824
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414215219",
+        "type": "park",
+        "area_m2": 1379.7,
+        "centroid": {
+          "longitude": -48.56070547108339,
+          "latitude": -22.297788589400547
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414501935",
+        "type": "park",
+        "area_m2": 1358.1,
+        "centroid": {
+          "longitude": -48.55673753331728,
+          "latitude": -22.30445637293856
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414501941",
+        "type": "park",
+        "area_m2": 1280.5,
+        "centroid": {
+          "longitude": -48.55691050418287,
+          "latitude": -22.30415025650385
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414501903",
+        "type": "park",
+        "area_m2": 1162.1,
+        "centroid": {
+          "longitude": -48.556125711594746,
+          "latitude": -22.30407985499455
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414501919",
+        "type": "park",
+        "area_m2": 959.2,
+        "centroid": {
+          "longitude": -48.5558478717682,
+          "latitude": -22.304352426108263
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "414501915",
+        "type": "park",
+        "area_m2": 594.8,
+        "centroid": {
+          "longitude": -48.55641996822593,
+          "latitude": -22.303771090516783
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      },
+      {
+        "osm_id": "328039188",
+        "type": "park",
+        "area_m2": 313.2,
+        "centroid": {
+          "longitude": -48.55707421676382,
+          "latitude": -22.299797661150574
+        },
+        "tags": {
+          "leisure": "park"
+        },
+        "validation": "OSM green tag only; visual dryness and obstacles not yet verified"
+      }
+    ]
+  },
+  "terrain_mesh": {
+    "name": "Terrain",
+    "vertices": 196,
+    "polygons": 169
+  },
+  "objects": [
+    {
+      "name": "Terrain",
+      "vertices": 196,
+      "polygons": 169
+    },
+    {
+      "name": "Terrain_envelope",
+      "vertices": 52,
+      "polygons": 1
+    },
+    {
+      "name": "Cube",
+      "vertices": 8,
+      "polygons": 6
+    },
+    {
+      "name": "element",
+      "vertices": 16,
+      "polygons": 9
+    },
+    {
+      "name": "element.001",
+      "vertices": 16,
+      "polygons": 9
+    },
+    {
+      "name": "Terminal Rodoviário de Jaú",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Gare",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Estação Ferroviária de Jaú",
+      "vertices": 16,
+      "polygons": 9
+    },
+    {
+      "name": "Companhia Paulista de Armazéns Gerais",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.002",
+      "vertices": 12,
+      "polygons": 7
+    },
+    {
+      "name": "Catedral Nossa Senhora do Patrocínio",
+      "vertices": 56,
+      "polygons": 29
+    },
+    {
+      "name": "element.003",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.004",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.005",
+      "vertices": 12,
+      "polygons": 7
+    },
+    {
+      "name": "element.006",
+      "vertices": 12,
+      "polygons": 7
+    },
+    {
+      "name": "element.007",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.008",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.009",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Mirian Alves Harmonização Facial",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Shell",
+      "vertices": 10,
+      "polygons": 6
+    },
+    {
+      "name": "element.010",
+      "vertices": 16,
+      "polygons": 9
+    },
+    {
+      "name": "SintaxOil",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Jaú Serve Supermercados",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.011",
+      "vertices": 32,
+      "polygons": 17
+    },
+    {
+      "name": "Terminal Urbano de Jaú",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Unimed Regional Jaú - Sede Administrativa",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Rode Lanches",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Prefeitura Municipal de Jahu",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Comércio Bebidas Jaú",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Podóloga Juliana Cesarino",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Spaço D Cabelo & Estética",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "McDonald's",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "Petz",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "AutoZone",
+      "vertices": 8,
+      "polygons": 5
+    },
+    {
+      "name": "element.012",
+      "vertices": 12,
+      "polygons": 7
+    },
+    {
+      "name": "element.013",
+      "vertices": 38,
+      "polygons": 20
+    },
+    {
+      "name": "Chafariz Praça das Virgens",
+      "vertices": 14,
+      "polygons": 6
+    },
+    {
+      "name": "element.086",
+      "vertices": 19,
+      "polygons": 1
+    },
+    {
+      "name": "element.087",
+      "vertices": 24,
+      "polygons": 4
+    }
+  ],
+  "addon": {
+    "blender": "4.0.2",
+    "skipped_ui_panels": [
+      "BLOSM_PT_Extent",
+      "BLOSM_PT_Settings",
+      "BLOSM_PT_BpyProj"
+    ],
+    "patched_blender_version_detection": [
+      "__init__.py",
+      "app/__init__.py",
+      "gpx/__init__.py",
+      "gui/__init__.py",
+      "terrain/__init__.py",
+      "setup/geojson_microsoft_us_building_footprints.py",
+      "renderer/node_renderer.py",
+      "renderer/curve_layer.py",
+      "renderer/curve_renderer.py",
+      "renderer/layer.py",
+      "renderer/__init__.py",
+      "realistic/renderer.py",
+      "realistic/manager.py",
+      "util/blender.py",
+      "building/roof/mesh.py",
+      "realistic/material/renderer.py",
+      "realistic/building/layer.py",
+      "util/blender_extra/material.py"
+    ],
+    "patched_preferences_api": [
+      "app/__init__.py",
+      "gui/__init__.py"
+    ],
+    "patched_srtm_https_endpoint": [
+      "app/__init__.py"
+    ],
+    "patched_scene_collection_api": [
+      "app/__init__.py",
+      "gpx/__init__.py",
+      "terrain/__init__.py",
+      "renderer/node_renderer.py",
+      "renderer/curve_renderer.py",
+      "renderer/__init__.py",
+      "util/blender.py",
+      "building/roof/mesh.py"
+    ],
+    "patched_object_selection_api": [
+      "gpx/__init__.py",
+      "util/blender.py"
+    ],
+    "patched_active_object_api": [
+      "gpx/__init__.py",
+      "util/blender.py"
+    ],
+    "patched_matrix_vector_api": [
+      "terrain/__init__.py"
+    ],
+    "patched_bmesh_delete_context_api": [
+      "terrain/__init__.py",
+      "renderer/curve_renderer.py"
+    ],
+    "patched_object_deselect_api": [
+      "terrain/__init__.py"
+    ],
+    "patched_object_hide_api": [
+      "terrain/__init__.py"
+    ],
+    "mode": "3Dsimple"
+  },
+  "limits": [
+    "OSM green tags do not prove grass surface, flatness, dryness or absence of obstacles. Candidate summary is based on closed ways; multipolygon relations remain in the Blender import but are not yet polygon-ranked in GeoJSON.",
+    "SRTM 90m sampling cannot validate small landing obstacles.",
+    "SRTM and ETOPO vertical datums differ; no automatic offset is applied.",
+    "Regional comparison uses NOAA 60-arcsecond source, not the project's documented 0.25-degree runtime grid.",
+    "No game runtime, collision, LOD, water renderer, spawn logic or main branch was modified."
+  ],
+  "outputs": [
+    "jau-osm-terrain-sample.glb",
+    "jau-osm-terrain-sample.blend",
+    "jau-osm-sample.osm",
+    "jau-etopo-60s.csv",
+    "jau-osm-landcover-water.geojson"
+  ]
+}

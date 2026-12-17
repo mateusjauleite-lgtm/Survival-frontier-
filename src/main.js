@@ -19,6 +19,7 @@ import { BODIES, getBody } from './world/bodies.js';
 import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody, updateEarthElevationForPosition } from './world/planet.js';
 import { SphericalTextureManager } from './world/earth/sphericalTextureManager.js';
 import { SphericalTerrainTileManager } from './world/earth/sphericalTerrainTileManager.js';
+import { loadJauRegionalWorld } from './world/earth/jauRegionalWorld.js';
 import { WorldState } from './world/worldState.js';
 import { Traversal, MODE, PHASE } from './world/traversal.js';
 import { Player } from './player/player.js';
@@ -108,7 +109,17 @@ if (earthBody?._group && earthBody?._earthDemRuntime?.bodyMesh) {
     console.warn('[Earth] Spherical terrain tiles are unavailable; retaining the global Earth mesh.', error);
   }
 }
-startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
+startupExperience.updateProgress({ status: 'running', currentStage: 'regional-earth-data', progress: 36 });
+const jauRegionalWorld = await loadJauRegionalWorld({
+  body: earthBody,
+  parent: earthBody?._group,
+  onStatus: state => {
+    if (state?.state === 'ready' || state?.state === 'failed') {
+      console.info('[Earth] Jaú regional world status:', state);
+    }
+  }
+});
+startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 42 });
 const stars = buildStarfield();
 stars.material.fog = false; // stars live above any atmosphere
 engine.scene.add(stars); // camera-anchored (position 0), rotates with nothing
