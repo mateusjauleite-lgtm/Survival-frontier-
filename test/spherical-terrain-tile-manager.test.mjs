@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { SphericalTerrainTileManager } from '../src/world/earth/sphericalTerrainTileManager.js';
+
+const body = {
+  id: 'earth',
+  radius: 1000,
+  _centerV: new THREE.Vector3(),
+  _terrainGrid: { W: 4, H: 2, radii: new Float64Array(15).fill(1000) },
+  _terrainRevision: 0,
+  terrain: { amplitude: 100 },
+  colors: { low: 0x315b79, mid: 0x568b64, high: 0xd0d0c8 }
+};
+const bodyMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 8, 4),
+  new THREE.MeshLambertMaterial({ vertexColors: true })
+);
+const parent = new THREE.Group();
+const manager = new SphericalTerrainTileManager({
+  body, bodyMesh, parent,
+  activationAltitude: 5000,
+  maxTiles: 1,
+  maxZoom: 0,
+  maxTilePixels: 5000,
+  segments: 4,
+  skirtDepth: 5,
+  buildsPerFrame: 1,
+  selectionIntervalMs: 0
+});
+const cameraRelative = new THREE.Vector3(0, 0, 2000);
+
+manager.update({ cameraRelative, now: 0 });
+assert.equal(manager.getStats().visibleTiles, 1, 'the selected root tile becomes visible');
+const firstMesh = manager.group.children[0];
+assert.ok(firstMesh?.geometry?.getAttribute('position')?.count > 0,
+  'the visible tile owns real spherical BufferGeometry');
+assert.ok(firstMesh.geometry.getAttribute('color'),
+  'fallback vertex colors exist while Blue Marble is unavailable');
+const firstGeometry = firstMesh.geometry;
+
+body._terrainGrid.radii.fill(1010);
+body._terrainRevision++;
+manager.update({ cameraRelative, now: 1 });
+assert.equal(manager.getStats().visibleTiles, 1, 'replacement tile set commits');
+assert.notEqual(manager.group.children[0].geometry, firstGeometry,
+  'a terrain revision rebuilds the visible tile geometry');
+const radius = Math.hypot(
+  manager.group.children[0].geometry.attributes.position.getX(0),
+  manager.group.children[0].geometry.attributes.position.getY(0),
+  manager.group.children[0].geometry.attributes.position.getZ(0)
+);
+assert.ok(Math.abs(radius - 1010) < 1e-6,
+  'tile vertices sample the same updated radial terrain grid');
+
+manager.update({ cameraRelative: new THREE.Vector3(0, 0, 20_000), now: 2 });
+assert.equal(manager.getStats().visibleTiles, 0,
+  'tiles are released outside the configured proximity altitude');
+assert.equal(manager.group.children.length, 0,
+  'the global Earth mesh remains the only surface outside tile proximity');
+
+manager.dispose();
+assert.equal(parent.children.length, 0, 'dispose removes the tile group from its parent');
+bodyMesh.geometry.dispose();
+bodyMesh.material.dispose();
+
+console.log('  PASS  spherical terrain tile manager runtime integration');
