@@ -426,7 +426,7 @@ def main():
     terrain=import_data(addon,osm_path,osm_bounds)
     dem=compare_dem(etopo,Path(addon.app.app.terrainDir))
     glb=OUT/"jau-osm-terrain-sample.glb"; blend=OUT/"jau-osm-terrain-sample.blend"
-    bpy.ops.export_scene.gltf(filepath=str(glb),export_format="GLB",use_selection=False)
+    # Preserve the imported scene before invoking the optional GLB exporter.
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
     objects=[{"name":o.name,"vertices":len(o.data.vertices),"polygons":len(o.data.polygons)} for o in bpy.context.scene.objects if o.type=="MESH"]
     report={
@@ -441,5 +441,7 @@ def main():
     }
     (OUT/"jau-osm-terrain-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
+    # Export last so the .blend, OSM, ETOPO, GeoJSON and report survive exporter failures.
+    bpy.ops.export_scene.gltf(filepath=str(glb),export_format="GLB",use_selection=False)
 
 if __name__=="__main__":main()
