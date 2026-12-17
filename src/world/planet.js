@@ -152,7 +152,7 @@ export function terrainRadiusAt(body, dir) {
     const angle = Math.acos(THREE.MathUtils.clamp(dir.dot(zone._dirV), -1, 1));
     if (angle >= zone.angularRadius * 1.6) continue;
     const blend = smoothstep(zone.angularRadius * 0.7, zone.angularRadius * 1.6, angle);
-    const flatRadius = body.radius + zone._flatHeight * (body.radius / 6371000);
+    const flatRadius = body.radius + zone._flatHeight;
     radius = flatRadius + (radius - flatRadius) * blend;
   }
   return radius;
