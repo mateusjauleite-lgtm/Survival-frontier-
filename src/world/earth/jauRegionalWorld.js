@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../../../lib/examples/jsm/loaders/GLTFLoader.js';
 import { installJauRegionalTerrain, jauLocalMeters, jauLocalToGeodetic,
-  sampleJauRegionalElevation, JAU_REFERENCE } from './jauRegionalTerrain.js';
+  sampleJauRegionalElevation, sampleJauRegionalElevationClamped, JAU_REFERENCE } from './jauRegionalTerrain.js';
 import { terrainRadiusAt } from '../planet.js';
 
 const EARTH_RADIUS_METERS = JAU_REFERENCE.earthRadiusMeters;
@@ -212,7 +212,8 @@ function addGeoreferencedGltf(gltf, body, parent, grid) {
       const localHeight = positions.getY(i);
       const south = positions.getZ(i);
       const geo = jauLocalToGeodetic(east, -south);
-      const ground = sampleJauRegionalElevation(grid, geo.longitude, geo.latitude);
+      const ground = sampleJauRegionalElevation(grid, geo.longitude, geo.latitude) ??
+        sampleJauRegionalElevationClamped(grid, geo.longitude, geo.latitude);
       if (!Number.isFinite(ground)) continue;
       const localGround = localTerrainHeightAt(east, south);
       const aboveGround = Number.isFinite(localGround) ? localHeight - localGround : 0;
