@@ -8,6 +8,7 @@ on:
       - feat/android-gameplay-menu
       - feat/earth-dem-proximity
       - fix/jau-greenland-spawn
+      - feat/jau-spherical-world-integration
   pull_request:
     branches:
       - main
