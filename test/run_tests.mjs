@@ -139,7 +139,7 @@ check('Fortis starter objects remain attached to the same Jaú spawn sector',
     .every(p => p.zoneId === 'fortis_outpost'));
 const mobileEntrySource = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8');
 const desktopEntrySource = readFileSync(join(ROOT, 'src', 'desktopMain.js'), 'utf8');
-const authoritativeSpawnLookup = /landingZones\\.find\\(\\(z\\) => z\\.id === homeBody\\.spawn\\.zoneId\\)/;
+const authoritativeSpawnLookup = /landingZones\.find\\(\\(z\\) => z\.id === homeBody\.spawn\.zoneId\\)/;
 check('mobile gameplay places player and ship from the authoritative spawn zone',
   authoritativeSpawnLookup.test(mobileEntrySource));
 check('desktop gameplay places player and ship from the authoritative spawn zone',
