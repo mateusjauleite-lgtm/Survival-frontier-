@@ -52,8 +52,11 @@ const BASE_BODIES = [
     landingZones: [
       {
         id: 'fortis_outpost',
-        name: 'Posto Fortis — Plataforma Norte',
-        dir: [0.05, 1, 0.02],
+        name: 'Posto Fortis — Clareira de Jaú',
+        // Jaú-SP reference point: -22.2964, -48.5570. Keep the player,
+        // parked ship and Fortis starter pickups anchored to this land sector.
+        // Direction convention matches SphereGeometry: -cos(lon)cos(lat), sin(lat), sin(lon)cos(lat).
+        dir: [-0.6123886201845121, -0.3793980261389407, -0.6935685370822304],
         angularRadius: 0.045,
         flatten: true,
         factionId: 'fortis',
