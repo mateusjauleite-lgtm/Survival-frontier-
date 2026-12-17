@@ -112,7 +112,7 @@ export class Ship {
 
   // ------------------------------------------------------------------ stats
   computeStats() {
-    const s = { mass: 80, thrust: 0, fuelCap: 0, powerDraw: 0, powerSupply: 0,
+    const s = { mass: 80000, thrust: 0, fuelCap: 0, powerDraw: 0, powerSupply: 0,
                 cargoCap: 0, armor: 0, gearCount: 0, torqueBoost: 0,
                 shieldCap: 0, shieldRecharge: 0, scanRange: 0,
                 heatDissipation: 0, weaponDamage: 0, weaponCount: 0,
