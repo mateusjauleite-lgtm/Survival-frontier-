@@ -102,7 +102,7 @@ if (earthBody?._group && earthBody?._earthDemRuntime?.bodyMesh) {
       maxTilePixels: 180,
       segments: 16,
       skirtDepth: 50,
-      buildsPerFrame: 2
+      buildsPerFrame: 4
     });
   } catch (error) {
     console.warn('[Earth] Spherical terrain tiles are unavailable; retaining the global Earth mesh.', error);
