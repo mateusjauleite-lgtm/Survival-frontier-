@@ -18,6 +18,7 @@ import { Engine, Input } from './core/engine.js';
 import { BODIES, getBody } from './world/bodies.js';
 import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody, updateEarthElevationForPosition } from './world/planet.js';
 import { SphericalTextureManager } from './world/earth/sphericalTextureManager.js';
+import { SphericalTerrainTileManager } from './world/earth/sphericalTerrainTileManager.js';
 import { WorldState } from './world/worldState.js';
 import { Traversal, MODE, PHASE } from './world/traversal.js';
 import { Player } from './player/player.js';
@@ -88,6 +89,25 @@ if (ENABLE_EOX_SATELLITE_OVERLAY) {
   }
 }
 const earthCameraRelative = new THREE.Vector3();
+let earthTerrainTileManager = null;
+if (earthBody?._group && earthBody?._earthDemRuntime?.bodyMesh) {
+  try {
+    earthTerrainTileManager = new SphericalTerrainTileManager({
+      body: earthBody,
+      bodyMesh: earthBody._earthDemRuntime.bodyMesh,
+      parent: earthBody._group,
+      activationAltitude: 300_000,
+      maxTiles: 48,
+      maxZoom: 12,
+      maxTilePixels: 180,
+      segments: 16,
+      skirtDepth: 50,
+      buildsPerFrame: 2
+    });
+  } catch (error) {
+    console.warn('[Earth] Spherical terrain tiles are unavailable; retaining the global Earth mesh.', error);
+  }
+}
 startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
 stars.material.fog = false; // stars live above any atmosphere
@@ -650,6 +670,28 @@ engine.addUpdater((dt) => {
 
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
+  // Spherical terrain patches refine the same radial grid queried by
+  // collision. The global Earth mesh stays underneath while replacement
+  // tiles are generated over several frames.
+  if (earthTerrainTileManager) {
+    try {
+      earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV);
+      earthTerrainTileManager.update({
+        cameraRelative: earthCameraRelative,
+        fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
+        viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
+      });
+    } catch (error) {
+      console.error('[Earth] Spherical terrain tile update failed; retaining the global mesh.', error);
+      const failedManager = earthTerrainTileManager;
+      earthTerrainTileManager = null;
+      try {
+        failedManager.dispose();
+      } catch (disposeError) {
+        console.warn('[Earth] Spherical terrain cleanup failed.', disposeError);
+      }
+    }
+  }
   // Satellite imagery is an optional visual layer. A tile/LOD failure must
   // never abort the gameplay updater (Engine.start schedules the next frame
   // only after the updater returns). Keep the base Earth material and gameplay
