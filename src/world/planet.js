@@ -117,39 +117,45 @@ function shapeTerrainProfile(t, dir, baseHeight) {
 // with a 3D material/contact query; do not build caves as a second hidden mesh.
 // ---------------------------------------------------------------------------
 export function terrainRadiusAt(body, dir) {
-  const regionalMeters = sampleJauRegionalElevationAtDirection(body._jauRegionalTerrain, dir);
-  if (Number.isFinite(regionalMeters)) {
-    return body.radius + regionalMeters * (body.radius / 6371000);
-  }
   const g = body._terrainGrid;
-  if (!g) return analyticTerrainRadiusAt(body, dir); // pre-build fallback
-  // Map dir -> SphereGeometry (u,v). three.js param: x=-cosφ·sinθ, y=cosθ, z=sinφ·sinθ.
+  if (!g) return analyticTerrainRadiusAt(body, dir);
+
+  // Interpolate the authoritative radial height grid, not the long chord of
+  // the low-resolution global sphere. At a real 6,371 km radius, a coarse
+  // triangle can sit hundreds of metres inside the true sphere. Camera-selected
+  // local tiles use this same sampler and carry their own render origin.
   const vy = Math.min(1, Math.max(-1, dir.y));
   const theta = Math.acos(vy);
   let phi = Math.atan2(dir.z, -dir.x);
   if (phi < 0) phi += Math.PI * 2;
   const fx = (phi / (Math.PI * 2)) * g.W;
   const fy = (theta / Math.PI) * g.H;
-  let ix = Math.min(Math.floor(fx), g.W - 1);
-  let iy = Math.min(Math.floor(fy), g.H - 1);
-  if (ix < 0) ix = 0;
-  if (iy < 0) iy = 0;
+  const ix = Math.min(Math.max(Math.floor(fx), 0), g.W - 1);
+  const iy = Math.min(Math.max(Math.floor(fy), 0), g.H - 1);
   const sN = fx - ix, tN = fy - iy;
-  // Quad corners (matching the geometry): b=(ix,iy) a=(ix+1,iy) c=(ix,iy+1) d=(ix+1,iy+1)
-  _gp(g, body, ix + 1, iy, _pa);
-  _gp(g, body, ix, iy, _pb);
-  _gp(g, body, ix, iy + 1, _pc);
-  _gp(g, body, ix + 1, iy + 1, _pd);
-  // three.js splits the quad along the b–d diagonal: (a,b,d) upper, (b,c,d) lower.
-  let r = sN > tN ? _rayTri(dir, _pa, _pb, _pd) : _rayTri(dir, _pb, _pc, _pd);
-  if (!(r > 0)) r = sN > tN ? _rayTri(dir, _pb, _pc, _pd) : _rayTri(dir, _pa, _pb, _pd);
-  if (!(r > 0)) {
-    // Degenerate (pole seam): bilinear on radius is exact enough there.
-    const rb = g.radii[iy * (g.W + 1) + ix], ra = g.radii[iy * (g.W + 1) + ix + 1];
-    const rc = g.radii[(iy + 1) * (g.W + 1) + ix], rd = g.radii[(iy + 1) * (g.W + 1) + ix + 1];
-    r = (rb + (ra - rb) * sN) * (1 - tN) + (rc + (rd - rc) * sN) * tN;
+  const rb = g.radii[iy * (g.W + 1) + ix];
+  const ra = g.radii[iy * (g.W + 1) + ix + 1];
+  const rc = g.radii[(iy + 1) * (g.W + 1) + ix];
+  const rd = g.radii[(iy + 1) * (g.W + 1) + ix + 1];
+  let radius = (rb + (ra - rb) * sN) * (1 - tN) +
+    (rc + (rd - rc) * sN) * tN;
+
+  // The regional SRTM overlay is higher resolution than the global grid. It
+  // replaces the coarse sample inside its bounds, then the same small landing
+  // parcel blend is applied to render and contact queries.
+  const regionalMeters = sampleJauRegionalElevationAtDirection(body._jauRegionalTerrain, dir);
+  if (Number.isFinite(regionalMeters)) {
+    radius = body.radius + regionalMeters * (body.radius / 6371000);
   }
-  return r;
+  for (const zone of body.landingZones ?? []) {
+    if (!zone.flatten || !zone._dirV || !Number.isFinite(zone._flatHeight)) continue;
+    const angle = Math.acos(THREE.MathUtils.clamp(dir.dot(zone._dirV), -1, 1));
+    if (angle >= zone.angularRadius * 1.6) continue;
+    const blend = smoothstep(zone.angularRadius * 0.7, zone.angularRadius * 1.6, angle);
+    const flatRadius = body.radius + zone._flatHeight * (body.radius / 6371000);
+    radius = flatRadius + (radius - flatRadius) * blend;
+  }
+  return radius;
 }
 
 
@@ -291,6 +297,7 @@ function applyEarthEtopoGrid(body, bodyMesh, grid) {
         const angle = Math.acos(THREE.MathUtils.clamp(direction.dot(zone._dirV), -1, 1));
         if (angle >= zone.angularRadius * 1.6) continue;
         const flatHeight = heightAt(zone._dirV);
+        zone._flatHeight = flatHeight / scale;
         const blend = smoothstep(zone.angularRadius * 0.7, zone.angularRadius * 1.6, angle);
         height = flatHeight + (height - flatHeight) * blend;
       }
