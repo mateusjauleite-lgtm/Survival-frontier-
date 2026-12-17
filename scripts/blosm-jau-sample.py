@@ -57,6 +57,22 @@ def etopo_download(bounds, path):
         raise RuntimeError(f"ETOPO supplied only {len(rows)} numeric samples")
     return {"url":url,"bytes":size,"rows":rows}
 
+def patch_legacy_preferences_api(root):
+    """Adapt Blender-OSM's Blender 2.7 context API to Blender 2.8+."""
+    patched = []
+    for path in root.rglob("*.py"):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        updated = source.replace(".user_preferences", ".preferences")
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+            patched.append(str(path.relative_to(root)))
+    if not patched:
+        raise RuntimeError("No legacy .user_preferences references found; compatibility patch was not applied")
+    return patched
+
 def register_addon(root):
     roots = []
     for p in root.rglob("__init__.py"):
@@ -68,6 +84,7 @@ def register_addon(root):
     if not roots:
         raise RuntimeError("Blender-OSM add-on package not found")
     addon_root = roots[0]
+    patched_preferences = patch_legacy_preferences_api(addon_root)
     sys.path.insert(0,str(addon_root.parent))
     spec = importlib.util.spec_from_file_location("blosm_jau_sample",addon_root/"__init__.py",submodule_search_locations=[str(addon_root)])
     addon = importlib.util.module_from_spec(spec)
@@ -83,7 +100,7 @@ def register_addon(root):
     addon.app.app.isPremium = False
     addon.register()
     addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
-    return addon,panels
+    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences}
 
 def set_extent(s,b):
     w,so,e,n=b
@@ -210,7 +227,7 @@ def main():
       "osm_extent_approx_m":{"north_south":round((osm_bounds[3]-osm_bounds[1])*math.pi/180*R,1),"east_west":round((osm_bounds[2]-osm_bounds[0])*math.pi/180*R*math.cos(math.radians(LAT)),1)},
       "sources":{"osm":{"attribution":"© OpenStreetMap contributors","license":"ODbL 1.0",**osm_meta},"srtm":{"product":"SRTM 3 arc-second HGT via AWS elevation-tiles-prod","nominal_resolution_m":90},"etopo":{"product":"NOAA NCEI ETOPO 2022 60 arc-second","doi":"10.25921/fd45-gt74","nominal_resolution_m":1850,"url":etopo["url"],"samples":len(etopo["rows"])}},
       "dem_comparison":dem,"osm_landcover_water":land,"terrain_mesh":{"name":terrain.name,"vertices":len(terrain.data.vertices),"polygons":len(terrain.data.polygons)},
-      "objects":objects,"addon":{"blender":bpy.app.version_string,"skipped_ui_panels":skipped,"mode":"3Dsimple"},
+      "objects":objects,"addon":{"blender":bpy.app.version_string,**skipped,"mode":"3Dsimple"},
       "limits":["OSM green tags do not prove grass surface, flatness, dryness or absence of obstacles. Candidate summary is based on closed ways; multipolygon relations remain in the Blender import but are not yet polygon-ranked in GeoJSON.","SRTM 90m sampling cannot validate small landing obstacles.","SRTM and ETOPO vertical datums differ; no automatic offset is applied.","Regional comparison uses NOAA 60-arcsecond source, not the project's documented 0.25-degree runtime grid.","No game runtime, collision, LOD, water renderer, spawn logic or main branch was modified."],
       "outputs":[glb.name,blend.name,osm_path.name,etopo_path.name,geo_path.name]
     }
