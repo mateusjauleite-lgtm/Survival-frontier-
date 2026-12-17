@@ -1,18 +1,18 @@
 import * as THREE from 'three';
 import { buildBodyTerrainTile } from '../planet.js';
-import { tileUvToLonLat } from './sphericalTileAdapter.js';
 import { selectSphericalTiles } from './sphericalTileLod.js';
 
 const tileKey = tile => `${tile.z}/${tile.x}/${tile.y}`;
 
-function setEquirectangularUvs(geometry, tile, segments) {
+function setEquirectangularUvs(geometry) {
+  const positions = geometry.getAttribute('position');
   const uv = geometry.getAttribute('uv');
-  let index = 0;
-  for (let row = 0; row <= segments; row++) {
-    for (let col = 0; col <= segments; col++) {
-      const { longitude, latitude } = tileUvToLonLat(tile, col / segments, row / segments);
-      uv.setXY(index++, (longitude + 180) / 360, (latitude + 90) / 180);
-    }
+  const direction = new THREE.Vector3();
+  for (let i = 0; i < positions.count; i++) {
+    direction.fromBufferAttribute(positions, i).normalize();
+    const longitude = THREE.MathUtils.radToDeg(Math.atan2(direction.z, -direction.x));
+    const latitude = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(direction.y, -1, 1)));
+    uv.setXY(i, (longitude + 180) / 360, (latitude + 90) / 180);
   }
   uv.needsUpdate = true;
 }
@@ -74,7 +74,10 @@ export class SphericalTerrainTileManager {
     this.body = body;
     this.bodyMesh = bodyMesh;
     this.parent = parent;
-    this.material = bodyMesh.material;
+    this.material = bodyMesh.material.clone();
+    this.material.polygonOffset = true;
+    this.material.polygonOffsetFactor = -1;
+    this.material.polygonOffsetUnits = -1;
     this.activationAltitude = activationAltitude;
     this.maxTiles = maxTiles;
     this.maxZoom = maxZoom;
@@ -102,6 +105,7 @@ export class SphericalTerrainTileManager {
 
   update({ cameraRelative, fovDegrees = 60, viewportHeight = 1080, now = null } = {}) {
     if (this.disposed) return;
+    this.#syncMaterial();
     const currentTime = Number.isFinite(now)
       ? now
       : (globalThis.performance?.now?.() ?? Date.now());
@@ -127,6 +131,19 @@ export class SphericalTerrainTileManager {
     }
 
     this.#buildBatch();
+  }
+
+  #syncMaterial() {
+    const source = this.bodyMesh.material;
+    if (this.material.map !== source.map || this.material.vertexColors !== source.vertexColors) {
+      this.material.map = source.map;
+      this.material.vertexColors = source.vertexColors;
+      this.material.needsUpdate = true;
+    }
+    this.material.color.copy(source.color);
+    this.material.side = source.side;
+    this.material.transparent = source.transparent;
+    this.material.opacity = source.opacity;
   }
 
   #schedule(selection, revision) {
@@ -160,13 +177,15 @@ export class SphericalTerrainTileManager {
       for (let count = 0; count < this.buildsPerFrame && stage.queue.length; count++) {
         const tile = stage.queue.shift();
         const geometry = buildBodyTerrainTile(this.body, tile, this.segments, this.skirtDepth);
-        setEquirectangularUvs(geometry, tile, this.segments);
+        setEquirectangularUvs(geometry);
         setFallbackVertexColors(geometry, this.body);
         const mesh = new THREE.Mesh(geometry, this.material);
         mesh.name = `earth-terrain-tile:${tileKey(tile)}`;
         mesh.userData.sphericalTile = { ...tile };
         mesh.userData.terrainRevision = stage.revision;
         mesh.frustumCulled = true;
+        mesh.receiveShadow = true;
+        mesh.renderOrder = Math.max(0, this.bodyMesh.renderOrder) + 1;
         stage.next.set(tileKey(tile), mesh);
         stage.created.push(mesh);
         this.stats.generated++;
@@ -222,5 +241,6 @@ export class SphericalTerrainTileManager {
     this.tiles.clear();
     this.parent.remove(this.group);
     this.group.clear();
+    this.material.dispose();
   }
 }
