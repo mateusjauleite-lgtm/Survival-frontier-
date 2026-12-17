@@ -36,6 +36,7 @@ import { fbm, smoothstep } from '../core/math3d.js';
 import { loadEtopo2022GlobalGrid, sampleEtopoElevation } from './earth/etopoElevation.js';
 import { isEarthDemActivationAltitude, isEarthDemReleaseAltitude } from './earth/etopoProximity.js';
 import { buildSphericalTileGeometry } from './earth/sphericalTileGeometry.js';
+import { sampleJauRegionalElevationAtDirection } from './earth/jauRegionalTerrain.js';
 
 // ---------------------------------------------------------------------------
 // LEGACY V1 ANALYTIC OUTER SURFACE — single source for the current client.
@@ -115,6 +116,10 @@ function shapeTerrainProfile(t, dir, baseHeight) {
 // with a 3D material/contact query; do not build caves as a second hidden mesh.
 // ---------------------------------------------------------------------------
 export function terrainRadiusAt(body, dir) {
+  const regionalMeters = sampleJauRegionalElevationAtDirection(body._jauRegionalTerrain, dir);
+  if (Number.isFinite(regionalMeters)) {
+    return body.radius + regionalMeters * (body.radius / 6371000);
+  }
   const g = body._terrainGrid;
   if (!g) return analyticTerrainRadiusAt(body, dir); // pre-build fallback
   // Map dir -> SphereGeometry (u,v). three.js param: x=-cosφ·sinθ, y=cosθ, z=sinφ·sinθ.
