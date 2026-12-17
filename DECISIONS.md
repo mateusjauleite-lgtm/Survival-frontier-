@@ -86,3 +86,30 @@ history remains visible in git, `HANDOFF.md`, and `CHANGELOG.md`.
 23. **No unsafe shared-origin staging.** `/games/syl-test/` is not an approved V2
     preview until its saves, backend state, and deployment are genuinely
     isolated from production.
+
+
+## 2026-12-17 — planetary metre scale and solar lighting
+
+24. **Runtime world units are metres (1:1).** Earth uses its mean radius of
+    6,371,000 m. The former compressed V1 body registry is migrated with one
+    global factor so body positions/radii and landing-zone angular footprints
+    remain mutually consistent. Character, ship, pickup, collision, movement
+    and force dimensions already authored in metres are not multiplied again.
+25. **Surface gravity uses the body's physical reference value.** Where
+    `realGravity` is present, it is the runtime surface acceleration in m/s²;
+    inverse-square falloff remains in the existing f64 integrator.
+26. **Large spherical surfaces use local render origins.** Active terrain tiles
+    and the Jaú Blender-OSM/OSM patch store small local vertex coordinates and
+    carry their geocentric offset on the parent transform. This preserves
+    float32 detail on a full-radius Earth while collision and rendering keep
+    the same radial elevation sampler.
+27. **The Sun is a real-scale star reference.** Solar radius (696,340 km),
+    Earth distance (1 AU), and apparent angular diameter drive the lighting
+    direction and camera-relative visible disc. Ambient and hemisphere fill
+    remain active so direct sunlight below the horizon does not black out the
+    world. The current daylight reference is 35° above the Jaú horizon.
+28. **Jaú spawn validation is geospatial, not a name-only edit.** The starter
+    point is the OSM-tagged Praça da República (Jardim de Baixo) candidate,
+    with regional SRTM elevation and the promoted Blender-OSM GLB. OSM land
+    cover is a candidate signal; visual inspection on the Android device is
+    still required before calling the site accepted.
