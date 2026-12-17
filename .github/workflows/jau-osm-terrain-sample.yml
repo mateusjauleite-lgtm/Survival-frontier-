@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: jau-osm-terrain-sample
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sample:
@@ -49,10 +49,10 @@ jobs:
         with:
           name: jau-osm-terrain-sample
           path: |
-            \${{ runner.temp }}/jau-sample/jau-osm-terrain-sample.glb
-            \${{ runner.temp }}/jau-sample/jau-osm-terrain-sample.blend
-            \${{ runner.temp }}/jau-sample/jau-osm-terrain-report.json
-            \${{ runner.temp }}/jau-sample/jau-osm-landcover-water.geojson
-            \${{ runner.temp }}/jau-sample/jau-osm-sample.osm
-            \${{ runner.temp }}/jau-sample/jau-etopo-60s.csv
+            ${{ runner.temp }}/jau-sample/jau-osm-terrain-sample.glb
+            ${{ runner.temp }}/jau-sample/jau-osm-terrain-sample.blend
+            ${{ runner.temp }}/jau-sample/jau-osm-terrain-report.json
+            ${{ runner.temp }}/jau-sample/jau-osm-landcover-water.geojson
+            ${{ runner.temp }}/jau-sample/jau-osm-sample.osm
+            ${{ runner.temp }}/jau-sample/jau-etopo-60s.csv
           retention-days: 3
