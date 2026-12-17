@@ -3,9 +3,9 @@ import { terrainRadiusAt } from '../src/world/planet.js';
 import { installJauRegionalTerrain } from '../src/world/earth/jauRegionalTerrain.js';
 
 const body = {
-  radius: 3000,
+  radius: 6371000,
   _terrainRevision: 0,
-  _terrainGrid: { W: 1, H: 1, radii: new Float64Array([3000, 3000, 3000, 3000]) }
+  _terrainGrid: { W: 1, H: 1, radii: new Float64Array([6371000, 6371000, 6371000, 6371000]) }
 };
 const dem = {
   format: 'star-frontier-srtm-grid-v1',
@@ -29,7 +29,7 @@ const direction = {
   z: Math.sin(lonRad) * Math.cos(latRad)
 };
 const expectedMeters = 552;
-const expectedRadius = body.radius + expectedMeters * (body.radius / 6371000);
+const expectedRadius = body.radius + expectedMeters;
 assert.ok(Math.abs(terrainRadiusAt(body, direction) - expectedRadius) < 1e-9,
   'terrainRadiusAt must use the regional SRTM overlay before the coarse global grid');
 
