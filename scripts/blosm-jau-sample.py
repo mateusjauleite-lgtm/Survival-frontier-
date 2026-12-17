@@ -20,19 +20,37 @@ def fetch(url, path, timeout=180):
 
 def osm_download(bounds, path):
     w,s,e,n = bounds
-    bbox = ",".join(f"{v:.6f}" for v in (w,s,e,n))
+    bbox = ",".join(f"{v:.6f}" for v in (s,w,n,e))
+    query = f"[out:xml][timeout:90];(node({bbox});way({bbox});relation({bbox}););out body;>;out skel qt;"
     errors = []
-    for host in ("overpass-api.de", "overpass.kumi.systems", "overpass.openstreetmap.ru"):
-        url = f"https://{host}/api/map?bbox={bbox}"
-        try:
-            size = fetch(url, path)
-            root = ET.parse(str(path)).getroot()
-            if root.tag != "osm" or size < 100:
-                raise RuntimeError("Invalid OSM XML response")
-            return {"url":url,"bytes":size,"elements":len(root)}
-        except Exception as exc:
-            errors.append(f"{host}: {type(exc).__name__}: {exc}")
-    raise RuntimeError("OSM download failed: " + " | ".join(errors))
+    hosts = (
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.nchc.org.tw/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://overpass.openstreetmap.ru/api/interpreter",
+    )
+    for url in hosts:
+        for attempt in range(1, 4):
+            temp_path = path.with_name(path.stem + f".attempt-{attempt}.tmp")
+            try:
+                request_url = url + "?" + urllib.parse.urlencode({"data":query})
+                size = fetch(request_url, temp_path, timeout=150)
+                raw = temp_path.read_bytes()
+                root = ET.fromstring(raw)
+                if root.tag != "osm" or size < 100 or not (root.findall("node") or root.findall("way") or root.findall("relation")):
+                    raise RuntimeError("Overpass returned empty or invalid OSM XML")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+                temp_path.unlink(missing_ok=True)
+                return {"url":url,"bytes":size,"elements":len(root),"attempt":attempt}
+            except Exception as exc:
+                errors.append(f"{url} attempt {attempt}: {type(exc).__name__}: {exc}")
+                temp_path.unlink(missing_ok=True)
+                if attempt < 3:
+                    import time
+                    time.sleep(2 ** attempt)
+    raise RuntimeError("OSM download failed after retrying all Overpass mirrors: " + " | ".join(errors))
 
 def etopo_download(bounds, path):
     w,s,e,n = bounds
