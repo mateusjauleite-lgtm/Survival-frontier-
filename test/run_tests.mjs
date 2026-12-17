@@ -518,12 +518,13 @@ while (t < 240 && !reachedSpace) {
 }
 check('ascent: surface → space (continuous, no teleport)', reachedSpace,
   `alt=${altitudeAt(earth, ship.worldPos).toFixed(0)}m t=${t.toFixed(0)}s`);
+console.log(`  debug: ascent alt=${altitudeAt(earth, ship.worldPos).toFixed(0)}m speed=${ship.speed().toFixed(1)}m/s fuel=${ship.fuel.toFixed(1)} ready=${ship.stats.ready} landed=${ship.landed}`);
 phaseLog.push('SPACE');
 
 // Phase B: point at the Moon and burn (main throttle), then brake and fall.
 controls.thrustUp = false;
 controls.assist = true; // enter the high-efficiency, inertial-compensated vacuum regime
-let landedOnMoon = false, crashed = false;
+let landedOnMoon = false, crashed = false, phaseBMaxSpeed = 0;
 const MAX_T = 1800;
 while (t < MAX_T && !landedOnMoon) {
   // Closed-loop intercept: steer toward the velocity vector needed to reach
@@ -550,8 +551,10 @@ while (t < MAX_T && !landedOnMoon) {
   }
 
   ship.tick(dt, true, controls); t += dt;
+  phaseBMaxSpeed = Math.max(phaseBMaxSpeed, ship.speed());
   if (ship.landed && dominantBody(BODIES, ship.worldPos).id === 'moon') landedOnMoon = true;
 }
+console.log(`  debug: Moon phase maxSpeed=${phaseBMaxSpeed.toFixed(1)}m/s fuel=${ship.fuel.toFixed(1)} position=${ship.worldPos.toArray().map(v=>v.toFixed(0)).join(',')}`);
 check('transit + landing: ship LANDED on the Moon', landedOnMoon,
   `t=${t.toFixed(0)}s altMoon=${altitudeAt(moon, ship.worldPos).toFixed(0)}m spd=${ship.speed().toFixed(1)}`);
 check('trip fuel budget realistic (fuel remains)', ship.fuel > 0, `fuel=${ship.fuel.toFixed(1)}`);
