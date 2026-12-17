@@ -134,6 +134,14 @@ check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
   Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6123886201845121)) < 1e-6 &&
   Math.abs(jauSpawn.dir[1] / jauDirLength - (-0.3793980261389407)) < 1e-6 &&
   Math.abs(jauSpawn.dir[2] / jauDirLength - (-0.6935685370822304)) < 1e-6);
+const desktopEarth = DESKTOP_BODIES.find(body => body.id === 'earth');
+const desktopSpawn = desktopEarth?.landingZones.find(zone => zone.id === desktopEarth.spawn?.zoneId);
+const desktopDirLength = desktopSpawn ? Math.hypot(...desktopSpawn.dir) : 0;
+check('desktop body registry preserves the Jaú-SP starter spawn direction',
+  !!desktopSpawn &&
+  Math.abs(desktopSpawn.dir[0] / desktopDirLength - (-0.6123886201845121)) < 1e-6 &&
+  Math.abs(desktopSpawn.dir[1] / desktopDirLength - (-0.3793980261389407)) < 1e-6 &&
+  Math.abs(desktopSpawn.dir[2] / desktopDirLength - (-0.6935685370822304)) < 1e-6);
 check('Fortis starter objects remain attached to the same Jaú spawn sector',
   PICKUPS.filter(p => p.bodyId === 'earth' && p.id.startsWith('earth:fortis:'))
     .every(p => p.zoneId === 'fortis_outpost'));
