@@ -64,6 +64,12 @@ for index, addon_root in enumerate(addon_roots):
 
         # Sidebar panels are presentation-only and require Blender's UI
         # registration context. Keep operators, UI lists and property groups.
+        # Upstream release checks only the minor version (>= 2.80), so
+        # Blender 4.0 is misdetected as pre-2.80 and calls the removed
+        # scene_update_post handler. Force the modern API path for Blender 2.80+.
+        addon._isBlender280 = True
+        addon.gui._isBlender280 = True
+
         gui_classes = tuple(addon.gui._classes)
         skipped_panels = [
             cls.__name__ for cls in gui_classes
@@ -129,6 +135,9 @@ report = {
     "registered_import_and_osm_operators": operators,
     "operator_count": len(operators),
     "probe_mode": "background; add-on operators and non-Panel classes registered",
+    "compatibility_shims": [
+        "Force Blender 2.80+ API path because upstream release misdetects Blender 4.0 minor version."
+    ],
     "note": (
         "Read-only API probe. Sidebar panels were skipped because they are UI-only; "
         "no geographic data was downloaded and no game runtime files were changed."
