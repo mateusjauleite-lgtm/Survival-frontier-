@@ -184,8 +184,17 @@ export const BODIES = [...BASE_BODIES, ...BODIES_EXPANDED];
 export const WORLD_SCALE_FACTOR = 6371000 / 3000;
 export const WORLD_UNIT_METERS = 1;
 
+const BODY_LAYOUT_MULTIPLIERS = Object.freeze({
+  // Keep Aethelgard and its moon Cryos outside the Earth–Moon gravity region
+  // after the real-scale migration; their legacy staging coordinates were
+  // authored for a 3 km Earth and would otherwise dominate the Moon's gravity.
+  aethelgard: 4,
+  cryos: 4
+});
+
 for (const body of BODIES) {
-  body.position = body.position.map(value => value * WORLD_SCALE_FACTOR);
+  const layoutMultiplier = BODY_LAYOUT_MULTIPLIERS[body.id] ?? 1;
+  body.position = body.position.map(value => value * WORLD_SCALE_FACTOR * layoutMultiplier);
   body.radius *= WORLD_SCALE_FACTOR;
   if (Number.isFinite(body.realGravity)) body.surfaceGravity = body.realGravity;
   for (const zone of body.landingZones) {
