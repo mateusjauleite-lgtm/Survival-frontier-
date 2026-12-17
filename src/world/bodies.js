@@ -10,12 +10,12 @@
 // is the reusable pattern for all of them. ADD A BODY = ADD AN ENTRY HERE.
 // Nothing else in the codebase needs to change.
 //
-// LEGACY V1 SCALE — reopened for V2 in DECISIONS.md:
-//   realRadiusKm / realGravity record the true design-intent values (NASA-ish).
-//   radius / surfaceGravity are the PLAYABLE game-unit values (meters, m/s²),
-//   scaled down for the old session loop. Do not author permanent geology
-//   against these values until radius, mass/gravity, crust, atmosphere,
-//   terrain relief, and travel pacing are made physically coherent together.
+// WORLD SCALE (2026-12-17): 1 runtime unit = 1 metre. The V1 body registry
+// was authored in a compressed scale where Earth radius was 3,000 units.
+// The single conversion below expands every body's position/radius and
+// converts landing-zone angular footprints back to their original metre size.
+// Player, ship, collision dimensions, speeds and forces are already authored
+// in metres, m/s and m/s² and therefore remain 1:1. Earth is now 6,371,000 m.
 //
 // FIELDS:
 //   id, name          — stable id (save files use it) and display name
@@ -45,9 +45,9 @@ const BASE_BODIES = [
     surfaceGravity: 9.81,
     realRadiusKm: 6371, realGravity: 9.81,
     colors: { low: 0x2e4a2f, mid: 0x4a5d3a, high: 0x8d8d84, water: 0x1a3a5c },
-    atmosphere: { color: 0x6ab7ff, height: 900, density: 1.0 },
+    atmosphere: { color: 0x6ab7ff, height: 100000, density: 1.0 },
     terrain: { seed: 1337, amplitude: 90, octaves: 6, freq: 3.0 },
-    seaLevel: -12,
+    seaLevel: 0,
     ownerFactionId: 'fortis',
     landingZones: [
       {
@@ -176,6 +176,22 @@ const BASE_BODIES = [
 ];
 
 export const BODIES = [...BASE_BODIES, ...BODIES_EXPANDED];
+
+// One migration factor keeps the old playable system layout and relative body
+// proportions intact while moving it into the documented metre-based runtime.
+// Earth is the calibration reference; no per-asset scaling is applied to
+// characters, ships, pickups, terrain relief or physical interactions.
+export const WORLD_SCALE_FACTOR = 6371000 / 3000;
+export const WORLD_UNIT_METERS = 1;
+
+for (const body of BODIES) {
+  body.position = body.position.map(value => value * WORLD_SCALE_FACTOR);
+  body.radius *= WORLD_SCALE_FACTOR;
+  if (Number.isFinite(body.realGravity)) body.surfaceGravity = body.realGravity;
+  for (const zone of body.landingZones) {
+    zone.angularRadius /= WORLD_SCALE_FACTOR;
+  }
+}
 
 export function getBody(id) {
   const b = BODIES.find((x) => x.id === id);
