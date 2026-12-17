@@ -29,20 +29,22 @@ and Cryos were moved together to keep their gravity field out of the
 Earth–Moon starter region. Camera far plane reaches 20,000 km.
 
 **Verified:** The older APK provenance is confirmed: run #142 was built from
-`fix/jau-greenland-spawn`. On the latest full-scale test before the final
-assertion cleanup, ascent reached about 120 km, and the ship completed the
-Moon transfer/landing at up to 100 km/s with fuel remaining. The only test
-failure in that run was an outdated assertion expecting the Moon's old X
-coordinate after its safe-horizon reposition; that assertion now checks the
-preserved orbital distance instead. Repository checks run #182 and Android
-APK run #177 are pending on the current branch head. No new APK has yet been
-verified or shared.
+`fix/jau-greenland-spawn`, not the integration branch. Repository checks
+run #183 passed all 174 regression tests. Android APK run #178 completed
+successfully on code SHA `d3242199f02b07575a16076dd95875d3908a3d1b`:
+regressions, web build, Jaú runtime asset checks, Capacitor sync, Android
+packaging and APK verification all passed. The debug APK is 8.9 MB and its
+SHA-256 is
+`12bd5e0a0e43d5f17aa5ba4f8f0249d4c0a32e7a75360b9ad4c02ffc9ad69e9a`.
+Artifact `star-frontier-android-apk` (ID `17168578184`) expires
+2026-12-20 22:01 UTC. Release signing secrets are not configured, so this is
+a debug-signed APK. The APK contains the Blender-generated GLB and supporting
+DEM/OSM assets; it does **not** bundle the Blender executable.
 
-**Next up:** Confirm run #182 passes all regressions, then let APK run #177
-complete tests, web build, runtime asset checks, Android packaging and artifact
-upload. Share only the verified artifact. Install it on the Galaxy A34 and
-visually verify Jaú ground/water, player/ship/object spawn, lighting, solar
-disc, terrain detail, shadows and performance.
+**Next up:** Install the verified APK on the Galaxy A34 and visually verify
+Jaú ground/water, player/ship/object spawn, lighting, solar disc, terrain
+detail, shadows and performance. Keep PR #10 in Draft until this device test
+is reviewed; do not merge automatically.
 
 **Gotchas:** OSM park tagging is not proof of a safe, obstacle-free landing
 surface. The APK test on a physical phone is still required. The Blender
