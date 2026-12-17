@@ -142,6 +142,11 @@ check('global body positions and radii use the same scale migration',
 check('Jaú landing pad keeps its original physical footprint after Earth scaling',
   Math.abs(earthRuntimeBody.radius * jauSpawn.angularRadius - 135) < 1e-6);
 const jauDirLength = Math.hypot(...jauSpawn.dir);
+const moonDirection = new THREE.Vector3(...getBody('moon').position).normalize();
+const jauUp = new THREE.Vector3(...jauSpawn.dir).normalize();
+check('gameplay Moon is above the Jaú starter horizon',
+  moonDirection.dot(jauUp) > 0.8,
+  `solar elevation dot=${moonDirection.dot(jauUp).toFixed(3)}`);
 check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
   Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6124218472639626)) < 1e-6 &&
   Math.abs(jauSpawn.dir[1] / jauDirLength - (-0.37936928223059424)) < 1e-6 &&
