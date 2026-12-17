@@ -1,3 +1,37 @@
+## 2026-12-13 — Alexia — First-frame Earth camera and mobile ship controls
+
+**Timestamp:** 2026-12-13 21:59 BRT (UTC−03:00).
+
+**State:** PR #6 remains open and Draft on `feat/spherical-geospatial-rendering`, targeting `feat/earth-dem-proximity`. No merge and no changes to `main`.
+
+**Shipped:** Corrected the first active camera update to snap to the computed player/ship camera pose instead of interpolating from the world origin (Earth's center), preventing the initial view from remaining inside the Earth. Added contextual touch buttons for `V` (interior camera) and `T` (ship door) in piloting mode, matching the existing keyboard actions. Updated the on-screen prompt for touch pilots and explicitly stacked the HUD above the WebGL canvas.
+
+**Verified:** Added regression assertions for first-frame camera initialization, contextual `V`/`T` touch controls, and HUD stacking. Automated test/build results are pending this session's run. No physical Android validation has been performed.
+
+**Next up:** Run `npm test` and production build, then generate a new Android APK and retest the first takeoff on device. Confirm Earth visibility, HUD visibility, and V/T touch actions.
+
+**Gotchas:** This branch has no implemented Ship Computer/terminal interaction or computer-specific slot/action; the existing `O` key opens Settings, not a ship computer. Do not relabel it as a computer without implementing that feature deliberately. The new V/T controls are touch buttons for already-existing input handlers, not new ship systems.
+
+---
+
+## 2026-12-13 — Alexia — EOX satellite imagery integration and Android build
+
+**Timestamp:** 2026-12-13 21:40 BRT (UTC−03:00).
+
+**State:** PR #6 is still open and Draft on `feat/spherical-geospatial-rendering`, targeting `feat/earth-dem-proximity`. No merge and no changes to `main`.
+
+**Shipped:** Added progressive EOX Sentinel-2 2016 XYZ imagery to the existing spherical Earth material, with independent texture provider/cache/atlas/manager, Web Mercator mapping aligned to the sphere longitude UVs, cancellation and memory limits, polar Blue Marble fallback, and source attribution. Reused the existing spherical LOD and ETOPO elevation/collision path; no competing Earth mesh or DEM was introduced. Added regression tests and updated the Android workflow to run for this PR's base branch.
+
+**Verified:** Final source commit before this handoff update: `60fbfde8897f59ef6e4e62c183fcd74138b4e8ff`. Repository CI run [#49186054312](https://github.com/mateusjauleite-lgtm/Survival-frontier-/actions/runs/49186054312) succeeded. Android APK workflow [#49186054254](https://github.com/mateusjauleite-lgtm/Survival-frontier-/actions/runs/49186054254) also succeeded and produced artifact `star-frontier-android-apk` (8,846,255 bytes; artifact ID `16705294180`; expires 2026-12-16 21:37 BRT). PR #6 remains open, Draft, and unmerged.
+
+**Not verified:** The APK has not yet been installed and visually tested on a physical Android device. Shader rendering, tile transitions, dateline/polar appearance, memory use, and mobile performance still require device validation.
+
+**Next up:** Download the APK from the Android workflow run and test it on the target Android device. Record visual and performance findings before considering the geospatial integration complete.
+
+**Gotchas:** A successful CI and APK build prove compilation and automated checks, not correct visual output on-device. Keep the PR Draft and preserve the existing ETOPO/geometry/LOD ownership boundaries until device testing is reviewed.
+
+---
+
 ## 2026-12-12 — Star Frontier identity and dependency audit
 
 **Scope:** Complete the player-facing rebrand and final baseline audit on `integration/syl-game-import`. No changes to `main`, Star Frontier Principal, or Star Frontier Beta; no additional gameplay systems imported.

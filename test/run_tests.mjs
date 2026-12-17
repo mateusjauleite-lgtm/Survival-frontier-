@@ -21,6 +21,13 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 await import('./procedural-world.test.mjs');
 await import('./performance.test.mjs');
+await import('./spherical-tile-adapter.test.mjs');
+await import('./spherical-tile-lod.test.mjs');
+await import('./spherical-tile-cache.test.mjs');
+await import('./spherical-texture-provider.test.mjs');
+await import('./spherical-texture-cache.test.mjs');
+await import('./spherical-texture-mapping.test.mjs');
+await import('./spherical-texture-integration.test.mjs');
 
 // --- three shim so `import 'three'` resolves in Node -----------------------
 const shimDir = join(ROOT, 'node_modules', 'three');
@@ -30,6 +37,9 @@ if (!existsSync(join(shimDir, 'package.json'))) {
     JSON.stringify({ name: 'three', version: '0.160.0-vendored', type: 'module', main: './index.js' }));
   writeFileSync(join(shimDir, 'index.js'), `export * from '../../lib/three.module.js';\n`);
 }
+
+await import('./spherical-tile-geometry.test.mjs');
+await import('./spherical-terrain-tile-manager.test.mjs');
 
 const THREE = await import('three');
 
@@ -1077,6 +1087,25 @@ console.log('\n== 14. Preserved render behaviour (survives the cleanup) ==');
   // The starfield is the sky, not clutter — it stays.
   const stars = buildStarfield(500, 400000);
   check('starfield still builds', stars.isPoints && stars.geometry.attributes.position.count === 500);
+}
+
+console.log('\n== 15. First-frame camera and contextual touch controls ==');
+{
+  const mainSrc = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8');
+  const touchSrc = readFileSync(join(ROOT, 'src', 'ui', 'touch.js'), 'utf8');
+  const htmlSrc = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  check('first gameplay camera pose snaps instead of lerping from Earth center',
+    mainSrc.includes('let cameraPoseInitialized = false') &&
+    mainSrc.includes('if (!cameraPoseInitialized)') &&
+    mainSrc.includes('engine.cameraWorldPos.copy(camPos)') &&
+    mainSrc.includes('cameraPoseInitialized = true'));
+  check('mobile ship controls expose V interior camera and T door actions',
+    touchSrc.includes('data-code="KeyV"') && touchSrc.includes('data-code="KeyT"') &&
+    touchSrc.includes('.ship-only { display:none; }') &&
+    touchSrc.includes('.piloting .ship-only { display:block; }'));
+  check('HUD overlay is explicitly stacked above the WebGL canvas',
+    htmlSrc.includes('#ui-root { position:fixed; inset:0; z-index:20;') &&
+    htmlSrc.includes('.syl-hud { position:absolute; z-index:2;'));
 }
 
 console.log(`\n========================================`);

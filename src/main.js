@@ -17,6 +17,8 @@ import * as THREE from 'three';
 import { Engine, Input } from './core/engine.js';
 import { BODIES, getBody } from './world/bodies.js';
 import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody, updateEarthElevationForPosition } from './world/planet.js';
+import { SphericalTextureManager } from './world/earth/sphericalTextureManager.js';
+import { SphericalTerrainTileManager } from './world/earth/sphericalTerrainTileManager.js';
 import { WorldState } from './world/worldState.js';
 import { Traversal, MODE, PHASE } from './world/traversal.js';
 import { Player } from './player/player.js';
@@ -67,6 +69,44 @@ for (const body of BODIES) {
   const { group } = buildBodyVisual(body, factionState.byId);
   engine.scene.add(group);
   engine.trackWorldObject({ worldPos: body._centerV, object3d: group });
+}
+
+// Progressive EOxCloudless imagery is isolated while the base Earth renderer
+// is being verified on Android. Keep the implementation available, but do not
+// patch the primary terrain material until shader compilation is validated.
+const ENABLE_EOX_SATELLITE_OVERLAY = false;
+const earthBody = BODIES.find(body => body.id === 'earth');
+let earthTextureManager = null;
+if (ENABLE_EOX_SATELLITE_OVERLAY) {
+  try {
+    earthTextureManager = new SphericalTextureManager({
+      body: earthBody,
+      material: earthBody._earthDemRuntime.bodyMesh.material,
+      renderer: engine.renderer
+    });
+  } catch (error) {
+    console.warn('[Earth] Satellite imagery is unavailable; retaining the global texture.', error);
+  }
+}
+const earthCameraRelative = new THREE.Vector3();
+let earthTerrainTileManager = null;
+if (earthBody?._group && earthBody?._earthDemRuntime?.bodyMesh) {
+  try {
+    earthTerrainTileManager = new SphericalTerrainTileManager({
+      body: earthBody,
+      bodyMesh: earthBody._earthDemRuntime.bodyMesh,
+      parent: earthBody._group,
+      activationAltitude: 300_000,
+      maxTiles: 48,
+      maxZoom: 12,
+      maxTilePixels: 180,
+      segments: 16,
+      skirtDepth: 50,
+      buildsPerFrame: 4
+    });
+  } catch (error) {
+    console.warn('[Earth] Spherical terrain tiles are unavailable; retaining the global Earth mesh.', error);
+  }
 }
 startupExperience.updateProgress({ status: 'running', currentStage: 'device-capabilities', progress: 32 });
 const stars = buildStarfield();
@@ -367,6 +407,7 @@ input.onPress('F9', () => {
 // Camera views.
 // ---------------------------------------------------------------------------
 let chaseCam = true; // piloting: chase (3rd person) vs cockpit; C toggles
+let cameraPoseInitialized = false;
 const camPos = new THREE.Vector3(), camQuat = new THREE.Quaternion();
 const _cv = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cm = new THREE.Matrix4();
 const _shipCamUp = new THREE.Vector3(), _shipCamFwd = new THREE.Vector3(), _shipCamViewUp = new THREE.Vector3(), _shipCamTarget = new THREE.Vector3();
@@ -433,8 +474,16 @@ function updateCamera(dt) {
       camQuat.multiply(_flipY);
     }
   }
-  engine.cameraWorldPos.lerp(camPos, Math.min(1, 14 * dt));
-  engine.camera.quaternion.slerp(camQuat, Math.min(1, 14 * dt));
+  // Snap the first active frame to a valid player/ship pose. The render camera
+  // starts at (0,0,0), Earth's center; lerping from there leaves it underground.
+  if (!cameraPoseInitialized) {
+    engine.cameraWorldPos.copy(camPos);
+    engine.camera.quaternion.copy(camQuat);
+    cameraPoseInitialized = true;
+  } else {
+    engine.cameraWorldPos.lerp(camPos, Math.min(1, 14 * dt));
+    engine.camera.quaternion.slerp(camQuat, Math.min(1, 14 * dt));
+  }
 }
 const _flipY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 
@@ -552,11 +601,11 @@ function updatePrompt() {
     if (player.worldPos.distanceTo(ship.worldPos) < 12) { ui.showPrompt('B — montar nave'); return; }
   } else if (ship.landed) {
     ui.showPrompt(touchActive
-      ? 'E — sair da nave   ·   segure o analógico para decolar'
-      : 'E — sair da nave   ·   Espaço — decolar (se pronta)   ·   V — visão interna   ·   T — abrir/fechar porta');
+      ? 'E — sair da nave   ·   analógico — decolar   ·   V — câmera interna   ·   T — porta'
+      : 'E — sair da nave   ·   Espaço — decolar (se pronta)   ·   V — câmera interna   ·   T — porta');
     return;
   } else if (traversal.mode === MODE.PILOTING) {
-    ui.showPrompt('V — visão interna   ·   T — abrir/fechar porta');
+    ui.showPrompt('V — câmera interna   ·   T — abrir/fechar porta');
     return;
   }
   ui.hidePrompt();
@@ -621,6 +670,50 @@ engine.addUpdater((dt) => {
 
   traversal.tick(player, ship, { worldPos: engine.cameraWorldPos });
   updateCamera(dt);
+  // Spherical terrain patches refine the same radial grid queried by
+  // collision. The global Earth mesh stays underneath while replacement
+  // tiles are generated over several frames.
+  if (earthTerrainTileManager) {
+    try {
+      earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV);
+      earthTerrainTileManager.update({
+        cameraRelative: earthCameraRelative,
+        fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
+        viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
+      });
+    } catch (error) {
+      console.error('[Earth] Spherical terrain tile update failed; retaining the global mesh.', error);
+      const failedManager = earthTerrainTileManager;
+      earthTerrainTileManager = null;
+      try {
+        failedManager.dispose();
+      } catch (disposeError) {
+        console.warn('[Earth] Spherical terrain cleanup failed.', disposeError);
+      }
+    }
+  }
+  // Satellite imagery is an optional visual layer. A tile/LOD failure must
+  // never abort the gameplay updater (Engine.start schedules the next frame
+  // only after the updater returns). Keep the base Earth material and gameplay
+  // running if this enhancement encounters a runtime error.
+  if (ENABLE_EOX_SATELLITE_OVERLAY && earthTextureManager) {
+    try {
+      earthTextureManager.update({
+        cameraRelative: earthCameraRelative.subVectors(engine.cameraWorldPos, earthBody._centerV),
+        fovDegrees: THREE.MathUtils.radToDeg(engine.camera.fov),
+        viewportHeight: engine.renderer.domElement.clientHeight || window.innerHeight
+      });
+    } catch (error) {
+      console.error('[Earth] Satellite imagery update failed; disabling this optional layer.', error);
+      const failedManager = earthTextureManager;
+      earthTextureManager = null;
+      try {
+        failedManager.dispose();
+      } catch (disposeError) {
+        console.warn('[Earth] Satellite imagery cleanup failed; base gameplay remains active.', disposeError);
+      }
+    }
+  }
   checkZoneDiscovery();
   discoverCivilStopIfDocked();
   updatePrompt();

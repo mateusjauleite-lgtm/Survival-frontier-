@@ -23,7 +23,11 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@takram/three-atmosphere": "0.19.1",
+    "postprocessing": "6.39.6",
+    "three": "0.171.0",
+    "three-tile": "0.11.8"
   },
   "devDependencies": {
     "@capacitor/android": "^7.4.3",

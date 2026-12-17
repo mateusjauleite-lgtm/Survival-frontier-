@@ -92,6 +92,8 @@ export function initTouch(input, root) {
       <button data-code="KeyF"  class="tbtn">F</button>
       <button data-code="KeyB"  class="tbtn">B</button>
       <button data-code="KeyM"  class="tbtn">M</button>
+      <button data-code="KeyV"  class="tbtn ship-only" aria-label="Alternar câmera interna da nave">V</button>
+      <button data-code="KeyT"  class="tbtn ship-only" aria-label="Abrir ou fechar a porta da nave">T</button>
       <button data-code="Space" class="tbtn wide foot-only">PULAR / IMPULSO</button>
     </div>
     <div id="ship-btns">
