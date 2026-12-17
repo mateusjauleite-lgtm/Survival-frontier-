@@ -70,6 +70,11 @@ for index, addon_root in enumerate(addon_roots):
         addon._isBlender280 = True
         addon.gui._isBlender280 = True
 
+        # The optional premium realistic-material extension registers extra
+        # sidebar panels of its own. It is not part of the OSM import operator
+        # API being inspected here, so keep it out of this headless probe.
+        addon.app.app.has = lambda _key: False
+
         gui_classes = tuple(addon.gui._classes)
         skipped_panels = [
             cls.__name__ for cls in gui_classes
@@ -136,7 +141,8 @@ report = {
     "operator_count": len(operators),
     "probe_mode": "background; add-on operators and non-Panel classes registered",
     "compatibility_shims": [
-        "Force Blender 2.80+ API path because upstream release misdetects Blender 4.0 minor version."
+        "Force Blender 2.80+ API path because upstream release misdetects Blender 4.0 minor version.",
+        "Skip the optional realistic-material extension because it registers additional UI panels outside the importer API."
     ],
     "note": (
         "Read-only API probe. Sidebar panels were skipped because they are UI-only; "
