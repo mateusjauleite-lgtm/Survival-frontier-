@@ -38,6 +38,7 @@ jobs:
           test -s "$RUNNER_TEMP/jau-lab/jau-osm-terrain-report.json"
 
       - name: Prepare runtime-ready OSM and SRTM assets
+        # DEM crop includes the complete exported Blender terrain footprint.
         run: |
           python3 scripts/promote-jau-runtime-assets.py \
             --source-dir "$RUNNER_TEMP/jau-lab" \
