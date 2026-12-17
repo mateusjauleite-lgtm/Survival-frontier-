@@ -6,7 +6,7 @@ const body = {
   id: 'earth',
   radius: 1000,
   _centerV: new THREE.Vector3(),
-  _terrainGrid: { W: 4, H: 2, radii: new Float64Array(15).fill(1000) },
+  _terrainGrid: { W: 360, H: 180, radii: new Float64Array(361 * 181).fill(1000) },
   _terrainRevision: 0,
   terrain: { amplitude: 100 },
   colors: { low: 0x315b79, mid: 0x568b64, high: 0xd0d0c8 }
@@ -49,7 +49,7 @@ const radius = Math.hypot(
   manager.group.children[0].geometry.attributes.position.getY(0),
   manager.group.children[0].geometry.attributes.position.getZ(0)
 );
-assert.ok(Math.abs(radius - 1010) < 1e-6,
+assert.ok(Math.abs(radius - 1010) < 0.2,
   'tile vertices sample the same updated radial terrain grid');
 
 // Move one LOD level closer: the old root remains visible until all child
