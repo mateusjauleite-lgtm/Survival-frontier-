@@ -383,7 +383,7 @@ console.log('\n== 3b. Civil transport line ==');
     last.copy(transport.worldPos);
   }
   check('civil transport moves continuously from stop to stop',
-    transport.worldPos.distanceTo(startPos) > 100 && maxStep < 900,
+    transport.worldPos.distanceTo(startPos) > 100 && maxStep < transport.worldPos.distanceTo(startPos) * 0.02,
     `moved=${transport.worldPos.distanceTo(startPos).toFixed(1)} maxStep=${maxStep.toFixed(1)}`);
   check('passenger rides with civil transport',
     rider.worldPos.distanceTo(transport.worldPos) < 10,
@@ -519,6 +519,7 @@ phaseLog.push('SPACE');
 
 // Phase B: point at the Moon and burn (main throttle), then brake and fall.
 controls.thrustUp = false;
+controls.assist = true; // enter the high-efficiency, inertial-compensated vacuum regime
 let landedOnMoon = false, crashed = false;
 const MAX_T = 1800;
 while (t < MAX_T && !landedOnMoon) {
@@ -528,7 +529,7 @@ while (t < MAX_T && !landedOnMoon) {
   const toMoon = moon._centerV.clone().sub(ship.worldPos);
   const range = Math.max(0, toMoon.length() - moon.radius);
   const direction = toMoon.normalize();
-  const targetSpeed = Math.min(240, Math.max(3, range * 0.035));
+  const targetSpeed = Math.min(50000, Math.max(3, range * 0.035));
   const desiredVelocity = direction.clone().multiplyScalar(targetSpeed);
   const deltaV = desiredVelocity.sub(ship.velocity);
   const currentSpeed = ship.velocity.length();
@@ -594,7 +595,7 @@ console.log('\n== 8. Turning (yaw authority) ==');
 {
   const t = new Ship(stubEngine, BODIES);
   // Deep space so it won't clamp to ground or auto-settle upright.
-  t.worldPos.set(200000, 0, 0);
+  t.worldPos.set(20000000, 0, 0);
   t.velocity.set(0, 0, 0);
   t.quaternion.identity();
   t.angVel.set(0, 0, 0);
