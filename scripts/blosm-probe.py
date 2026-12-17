@@ -139,7 +139,6 @@ report = {
     encoding="utf-8",
 )
 
-if not any(item.get("registered") for item in registered):
-    raise SystemExit("The Blender-OSM core could not be registered; see report.json.")
-
 print(json.dumps(report, indent=2, ensure_ascii=False))
+if not any(item.get("registered") for item in registered):
+    raise SystemExit("The Blender-OSM core could not be registered; see report above.")
