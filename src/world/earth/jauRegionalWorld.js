@@ -162,6 +162,7 @@ function createBuildingColliders(features, body, zone) {
   const zoneLocal = jauLocalMeters(zoneLongitude, zoneLatitude);
   const scale = body.radius / EARTH_RADIUS_METERS;
   const colliders = [];
+  let maxColliderReachMeters = 0;
   for (const feature of features) {
     if (feature.properties?.category !== 'building') continue;
     for (const rings of featurePolygons(feature)) {
@@ -176,12 +177,18 @@ function createBuildingColliders(features, body, zone) {
       const halfEast = Math.max(0.75, (maxLon - minLon) * metersPerDegree *
         Math.cos(centerLat * Math.PI / 180) / 2);
       const halfNorth = Math.max(0.75, (maxLat - minLat) * metersPerDegree / 2);
+      const east = (local.east - zoneLocal.east) * scale;
+      const north = (local.north - zoneLocal.north) * scale;
+      const scaledHalfEast = halfEast * scale;
+      const scaledHalfNorth = halfNorth * scale;
+      maxColliderReachMeters = Math.max(maxColliderReachMeters,
+        Math.hypot(east, north) + Math.hypot(scaledHalfEast, scaledHalfNorth));
       colliders.push({
         kind: 'box',
-        east: (local.east - zoneLocal.east) * scale,
-        north: (local.north - zoneLocal.north) * scale,
-        halfEast: halfEast * scale,
-        halfNorth: halfNorth * scale,
+        east,
+        north,
+        halfEast: scaledHalfEast,
+        halfNorth: scaledHalfNorth,
         height: buildingHeightMeters(feature.properties) * scale,
         source: 'osm-building-footprint',
         osmId: feature.properties?.osm_id ?? null
@@ -190,6 +197,7 @@ function createBuildingColliders(features, body, zone) {
   }
   zone._extraColliders = (zone._extraColliders ?? []).filter(c => c.source !== 'osm-building-footprint')
     .concat(colliders);
+  zone._extraColliderAngularRadius = maxColliderReachMeters / body.radius;
   return colliders.length;
 }
 
