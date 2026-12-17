@@ -91,6 +91,24 @@ def patch_legacy_preferences_api(root):
         raise RuntimeError("No legacy .user_preferences references found; compatibility patch was not applied")
     return patched
 
+def patch_legacy_srtm_endpoint(root):
+    """Use the public HTTPS AWS Terrain Tiles endpoint instead of legacy HTTP."""
+    old = "http://s3.amazonaws.com/elevation-tiles-prod"
+    new = "https://elevation-tiles-prod.s3.amazonaws.com"
+    patched = []
+    for path in root.rglob("*.py"):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        updated = source.replace(old, new)
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+            patched.append(str(path.relative_to(root)))
+    if not patched:
+        raise RuntimeError("Legacy AWS SRTM HTTP endpoint not found; HTTPS compatibility patch was not applied")
+    return patched
+
 def register_addon(root):
     roots = []
     for p in root.rglob("__init__.py"):
@@ -103,6 +121,7 @@ def register_addon(root):
         raise RuntimeError("Blender-OSM add-on package not found")
     addon_root = roots[0]
     patched_preferences = patch_legacy_preferences_api(addon_root)
+    patched_srtm_endpoint = patch_legacy_srtm_endpoint(addon_root)
     sys.path.insert(0,str(addon_root.parent))
     spec = importlib.util.spec_from_file_location("blosm_jau_sample",addon_root/"__init__.py",submodule_search_locations=[str(addon_root)])
     addon = importlib.util.module_from_spec(spec)
@@ -118,7 +137,7 @@ def register_addon(root):
     addon.app.app.isPremium = False
     addon.register()
     addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
-    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences}
+    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint}
 
 def set_extent(s,b):
     w,so,e,n=b
