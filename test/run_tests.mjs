@@ -28,6 +28,7 @@ await import('./spherical-texture-provider.test.mjs');
 await import('./spherical-texture-cache.test.mjs');
 await import('./spherical-texture-mapping.test.mjs');
 await import('./spherical-texture-integration.test.mjs');
+await import('./jau-regional-terrain.test.mjs');
 
 // --- three shim so `import 'three'` resolves in Node -----------------------
 const shimDir = join(ROOT, 'node_modules', 'three');
@@ -131,17 +132,17 @@ check('item ids unique', new Set(ITEMS.map(i => i.id)).size === ITEMS.length);
 const jauSpawn = getBody('earth').landingZones.find(zone => zone.id === getBody('earth').spawn.zoneId);
 const jauDirLength = Math.hypot(...jauSpawn.dir);
 check('Earth starter spawn is anchored to the Jaú-SP geographic reference',
-  Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6123886201845121)) < 1e-6 &&
-  Math.abs(jauSpawn.dir[1] / jauDirLength - (-0.3793980261389407)) < 1e-6 &&
-  Math.abs(jauSpawn.dir[2] / jauDirLength - (-0.6935685370822304)) < 1e-6);
+  Math.abs(jauSpawn.dir[0] / jauDirLength - (-0.6124218472639626)) < 1e-6 &&
+  Math.abs(jauSpawn.dir[1] / jauDirLength - (-0.37936928223059424)) < 1e-6 &&
+  Math.abs(jauSpawn.dir[2] / jauDirLength - (-0.6935549211804639)) < 1e-6);
 const desktopEarth = DESKTOP_BODIES.find(body => body.id === 'earth');
 const desktopSpawn = desktopEarth?.landingZones.find(zone => zone.id === desktopEarth.spawn?.zoneId);
 const desktopDirLength = desktopSpawn ? Math.hypot(...desktopSpawn.dir) : 0;
 check('desktop body registry preserves the Jaú-SP starter spawn direction',
   !!desktopSpawn &&
-  Math.abs(desktopSpawn.dir[0] / desktopDirLength - (-0.6123886201845121)) < 1e-6 &&
-  Math.abs(desktopSpawn.dir[1] / desktopDirLength - (-0.3793980261389407)) < 1e-6 &&
-  Math.abs(desktopSpawn.dir[2] / desktopDirLength - (-0.6935685370822304)) < 1e-6);
+  Math.abs(desktopSpawn.dir[0] / desktopDirLength - (-0.6124218472639626)) < 1e-6 &&
+  Math.abs(desktopSpawn.dir[1] / desktopDirLength - (-0.37936928223059424)) < 1e-6 &&
+  Math.abs(desktopSpawn.dir[2] / desktopDirLength - (-0.6935549211804639)) < 1e-6);
 check('Fortis starter objects remain attached to the same Jaú spawn sector',
   PICKUPS.filter(p => p.bodyId === 'earth' && p.id.startsWith('earth:fortis:'))
     .every(p => p.zoneId === 'fortis_outpost'));
