@@ -113,3 +113,23 @@ history remains visible in git, `HANDOFF.md`, and `CHANGELOG.md`.
     with regional SRTM elevation and the promoted Blender-OSM GLB. OSM land
     cover is a candidate signal; visual inspection on the Android device is
     still required before calling the site accepted.
+
+
+29. **Starter gunship propulsion is now dimensioned in kg and N.** The
+    legacy prototype registry's mass/thrust placeholders were calibrated to a
+    several-hundred-tonne craft with high-thrust ascent and an advanced
+    100 km/s sublight cruise envelope. Vacuum drag is near-frictionless;
+    atmospheric density decays exponentially with an 8.5 km Earth scale height.
+    Fuel remains an abstract propellant unit, not a full chemical/thermal
+    propulsion simulation.
+30. **The gameplay Moon route clears the Earth from the Jaú starter region.**
+    Its prior staging vector pointed through the planet. The new vector is
+    55° above the Jaú horizon and preserves the previous scaled transfer
+    distance, so the automated surface-to-space-to-Moon transfer is valid.
+    Aethelgard and Cryos were moved together to keep their gravity field out
+    of the Earth–Moon starter region.
+31. **Full-scale camera and local geometry.** The camera far plane now reaches
+    20,000 km for near-orbit views. Global terrain collision uses radial
+    interpolation of the shared height grid; local high-zoom tiles and the
+    Jaú patch use the same sampler in local-origin frames, avoiding the
+    hundreds-of-metres chord sagitta of a low-resolution 6,371 km sphere.
