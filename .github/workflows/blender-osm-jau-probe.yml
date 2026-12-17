@@ -1,0 +1,53 @@
+name: Blender-OSM Jaú probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/blender-osm-jau-import
+    paths:
+      - ".github/workflows/blender-osm-jau-probe.yml"
+      - "scripts/blosm-probe.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blosm-jau-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout experiment branch
+        uses: actions/checkout@v4
+
+      - name: Install Blender and utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender unzip
+
+      - name: Download Blender-OSM release source
+        run: |
+          curl -fL --retry 3 https://github.com/CapeSepias/blender-osm/archive/refs/heads/release.zip -o "$RUNNER_TEMP/blender-osm-release.zip"
+          mkdir -p "$RUNNER_TEMP/blosm-source"
+          unzip -q "$RUNNER_TEMP/blender-osm-release.zip" -d "$RUNNER_TEMP/blosm-source"
+          test -n "$(find "$RUNNER_TEMP/blosm-source" -name '__init__.py' -type f -print -quit)"
+          echo "BLOSM_SOURCE=$RUNNER_TEMP/blosm-source" >> "$GITHUB_ENV"
+
+      - name: Inspect add-on registration API in headless Blender
+        run: |
+          blender --background --factory-startup --python scripts/blosm-probe.py -- "$BLOSM_SOURCE" "$RUNNER_TEMP/blosm-probe"
+          test -s "$RUNNER_TEMP/blosm-probe/report.json"
+          test -s "$RUNNER_TEMP/blosm-probe/source-manifest.txt"
+
+      - name: Upload probe report
+        uses: actions/upload-artifact@v4
+        with:
+          name: blosm-jau-api-probe
+          path: |
+            ${{ runner.temp }}/blosm-probe/report.json
+            ${{ runner.temp }}/blosm-probe/source-manifest.txt
+          retention-days: 3
