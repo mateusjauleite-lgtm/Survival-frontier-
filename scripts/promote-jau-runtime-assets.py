@@ -21,7 +21,7 @@ RUN_ARTIFACT_FILES = (
 )
 SRTM_URL = "https://elevation-tiles-prod.s3.amazonaws.com/skadi/S23/S23W049.hgt.gz"
 CENTER_LAT, CENTER_LON = -22.2964, -48.5570
-HALF_EXTENT_DEG = 0.01
+HALF_EXTENT_DEG = 0.012
 TILE_NORTH, TILE_WEST = -22, -49
 TILE_SIDE = 3601
 
