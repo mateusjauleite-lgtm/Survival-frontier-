@@ -121,7 +121,7 @@ export function updateLighting(L, engine, bodies) {
     _fogCol.copy(_skyCol).lerp(new THREE.Color(0xffffff), 0.28);
     engine.scene.background.copy(SPACE_BG).lerp(_skyCol, t * 0.88);
     L.scene.fog.color.copy(_fogCol);
-    L.scene.fog.density = 0.000012 * t * (TUNE.fog ?? 1);
+    L.scene.fog.density = 0.00085 * t * (TUNE.fog ?? 1);
   } else {
     engine.scene.background.copy(SPACE_BG);
     L.scene.fog.density = 0;
