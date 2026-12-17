@@ -44,10 +44,11 @@ manager.update({ cameraRelative, now: 1 });
 assert.equal(manager.getStats().visibleTiles, 1, 'replacement tile set commits');
 assert.notEqual(manager.group.children[0].geometry, firstGeometry,
   'a terrain revision rebuilds the visible tile geometry');
+const rebuiltMesh = manager.group.children[0];
 const radius = Math.hypot(
-  manager.group.children[0].geometry.attributes.position.getX(0),
-  manager.group.children[0].geometry.attributes.position.getY(0),
-  manager.group.children[0].geometry.attributes.position.getZ(0)
+  rebuiltMesh.geometry.attributes.position.getX(0) + rebuiltMesh.position.x,
+  rebuiltMesh.geometry.attributes.position.getY(0) + rebuiltMesh.position.y,
+  rebuiltMesh.geometry.attributes.position.getZ(0) + rebuiltMesh.position.z
 );
 assert.ok(Math.abs(radius - 1010) < 0.2,
   'tile vertices sample the same updated radial terrain grid');
