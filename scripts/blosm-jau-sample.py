@@ -75,6 +75,24 @@ def etopo_download(bounds, path):
         raise RuntimeError(f"ETOPO supplied only {len(rows)} numeric samples")
     return {"url":url,"bytes":size,"rows":rows}
 
+def patch_legacy_version_detection(root):
+    """Use Blender's full version tuple; Blender 4.0 has version[1] == 0."""
+    old = "bpy.app.version[1] >= 80"
+    new = "bpy.app.version >= (2, 80, 0)"
+    patched = []
+    for path in root.rglob("*.py"):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        updated = source.replace(old, new)
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+            patched.append(str(path.relative_to(root)))
+    if not patched:
+        raise RuntimeError("Legacy Blender version detection not found; compatibility patch was not applied")
+    return patched
+
 def patch_legacy_preferences_api(root):
     """Adapt Blender-OSM's Blender 2.7 context API to Blender 2.8+."""
     patched = []
@@ -246,6 +264,7 @@ def register_addon(root):
     if not roots:
         raise RuntimeError("Blender-OSM add-on package not found")
     addon_root = roots[0]
+    patched_version_detection = patch_legacy_version_detection(addon_root)
     patched_preferences = patch_legacy_preferences_api(addon_root)
     patched_srtm_endpoint = patch_legacy_srtm_endpoint(addon_root)
     patched_scene_collection = patch_legacy_scene_collection_api(addon_root)
@@ -270,7 +289,7 @@ def register_addon(root):
     addon.app.app.isPremium = False
     addon.register()
     addon.app.app.basePath = str(OUT/"addon"/"a"/"b"/"c")
-    return addon,{"skipped_ui_panels":panels,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint,"patched_scene_collection_api":patched_scene_collection,"patched_object_selection_api":patched_object_selection,"patched_active_object_api":patched_active_object,"patched_matrix_vector_api":patched_matrix_vector,"patched_bmesh_delete_context_api":patched_bmesh_delete_context,"patched_object_deselect_api":patched_object_deselect,"patched_object_hide_api":patched_object_hide}
+    return addon,{"skipped_ui_panels":panels,"patched_blender_version_detection":patched_version_detection,"patched_preferences_api":patched_preferences,"patched_srtm_https_endpoint":patched_srtm_endpoint,"patched_scene_collection_api":patched_scene_collection,"patched_object_selection_api":patched_object_selection,"patched_active_object_api":patched_active_object,"patched_matrix_vector_api":patched_matrix_vector,"patched_bmesh_delete_context_api":patched_bmesh_delete_context,"patched_object_deselect_api":patched_object_deselect,"patched_object_hide_api":patched_object_hide}
 
 def set_extent(s,b):
     w,so,e,n=b
