@@ -546,7 +546,12 @@ export class Ship {
     if (body.atmosphere && alt < body.atmosphere.height) {
       const scaleHeight = body.id === 'earth' ? 8500 : Math.max(100, body.atmosphere.height * 0.22);
       const density = Math.exp(-Math.max(0, alt) / scaleHeight);
-      this.velocity.multiplyScalar(Math.max(0, 1 - 0.12 * density * dt));
+      // Quadratic drag approximation: drag acceleration grows with speed²
+      // and decays with atmospheric density instead of imposing a fixed
+      // terminal speed that prevents a rocket from climbing through the
+      // 100 km Kármán boundary.
+      const dragRate = 0.00003 * density * this.velocity.length();
+      this.velocity.multiplyScalar(Math.max(0, 1 - dragRate * dt));
     }
 
     this.worldPos.addScaledVector(this.velocity, dt);
