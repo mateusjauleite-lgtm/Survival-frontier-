@@ -1,4 +1,4 @@
-"""Read-only headless probe for the Blender-OSM release add-on."""
+"""Read-only Blender-OSM release probe; run under Xvfb to provide UI registration context."""
 from __future__ import annotations
 import json
 import sys
