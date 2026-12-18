@@ -9,6 +9,7 @@ on:
       - feat/earth-dem-proximity
       - fix/jau-greenland-spawn
       - feat/jau-spherical-world-integration
+      - feat/star-frontier-ai-core
   pull_request:
     branches:
       - main
