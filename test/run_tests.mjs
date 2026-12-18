@@ -19,6 +19,7 @@ import { join } from 'path';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
+await import('./ai-core.test.mjs');
 await import('./procedural-world.test.mjs');
 await import('./performance.test.mjs');
 await import('./spherical-tile-adapter.test.mjs');
