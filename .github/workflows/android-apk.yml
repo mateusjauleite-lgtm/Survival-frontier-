@@ -75,7 +75,8 @@ jobs:
           test -s dist/earth/jau/jau-osm-landcover-water.geojson
           test -s dist/earth/jau/jau-srtm3-dem.json
           test -s dist/src/main.js || grep -q '<script type="module"' dist/index.html
-          echo "Web bundle and runtime assets are present."
+          grep -R -q "STAR FRONTIER AI CORE" dist/assets
+          echo "Web bundle, AI core, and runtime assets are present."
 
       - name: Add Android platform
         run: npx cap add android
