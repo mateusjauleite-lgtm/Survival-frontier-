@@ -46,8 +46,9 @@ assert.throws(() => core.registerAgent('bad id', () => ({})), TypeError);
 assert.throws(() => core.registerAgent('test-agent', null), TypeError);
 
 const snapshot = core.getReport();
+const originalFindingCount = snapshot.findings.length;
 snapshot.findings.push({ severity: 'error', message: 'external mutation' });
-assert.equal(core.getReport().findings.length, 0);
+assert.equal(core.getReport().findings.length, originalFindingCount);
 
 const failing = new StarFrontierAICore({ contextProvider: () => { throw new Error('context unavailable'); } });
 assert.equal(failing.runAnalysis().status, 'degraded');
