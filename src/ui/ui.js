@@ -39,7 +39,8 @@ export class UI {
     this.shipPanel = makePanel(root, 'MONTAGEM DA NAVE — MODELO FORTIS', 'ship-panel');
     this.mapPanel = makePanel(root, 'CORPOS CELESTES CONHECIDOS', 'map-panel');
     this.settingsPanel = makePanel(root, 'CONFIGURAÇÕES', 'settings-panel');
-    [this.invPanel, this.shipPanel, this.mapPanel, this.settingsPanel].forEach((panel) => {
+    this.aiPanel = makePanel(root, 'STAR FRONTIER AI CORE', 'ai-panel');
+    [this.invPanel, this.shipPanel, this.mapPanel, this.settingsPanel, this.aiPanel].forEach((panel) => {
       panel.querySelector('.panel-close').addEventListener('click', () => this.closePanels());
     });
     this.openPanel = null;
@@ -88,7 +89,7 @@ export class UI {
 
   // ------------------------------------------------------------------ panels
   togglePanel(name) {
-    const panel = { inv: this.invPanel, ship: this.shipPanel, map: this.mapPanel, settings: this.settingsPanel }[name];
+    const panel = { inv: this.invPanel, ship: this.shipPanel, map: this.mapPanel, settings: this.settingsPanel, ai: this.aiPanel }[name];
     if (this.openPanel && this.openPanel !== panel) this.openPanel.style.display = 'none';
     const opening = panel.style.display !== 'block';
     panel.style.display = opening ? 'block' : 'none';
@@ -98,6 +99,7 @@ export class UI {
       if (name === 'ship') this.renderShipBuilder();
       if (name === 'map') this.renderMap();
       if (name === 'settings') this.renderSettings();
+      if (name === 'ai') this.renderAICore();
       if (document.pointerLockElement) document.exitPointerLock();
     }
     return opening;
@@ -226,6 +228,68 @@ export class UI {
        ${routeRows ? `<h3>LINHA DE TRANSPORTE CIVIL</h3>
        <table><tr><th></th><th>Parada</th><th>Corpo celeste</th></tr>${routeRows}</table>
        <p class="dim">Embarque no transporte público em um terminal civil para visitar planetas sem pilotar.</p>` : ''}`;
+  }
+
+
+  // ------------------------------------------------------------------ AI Core
+  renderAICore() {
+    const core = this.game.aiCore;
+    const body = this.aiPanel.querySelector('.body');
+    body.replaceChildren();
+
+    const report = core?.getReport();
+    const heading = document.createElement('p');
+    heading.className = report?.status === 'healthy' ? 'ok' : report?.status === 'degraded' ? 'bad' : 'warn';
+    heading.textContent = report
+      ? `STATUS: ${report.status.toUpperCase()} — ${report.summary}`
+      : 'Núcleo de IA indisponível.';
+    body.appendChild(heading);
+
+    const note = document.createElement('p');
+    note.className = 'dim';
+    note.textContent = 'Modo local e determinístico. Esta versão analisa registros, ativos 3D e saúde do renderizador; não usa rede nem modelo generativo.';
+    body.appendChild(note);
+
+    const metrics = document.createElement('p');
+    metrics.textContent = report
+      ? `Corpos: ${report.metrics.bodies} · GLBs/ativos: ${report.metrics.assets} · Objetos de cena: ${report.metrics.sceneObjects} · Geometrias GPU: ${report.metrics.geometries} · Texturas GPU: ${report.metrics.textures} · Draw calls: ${report.metrics.drawCalls} · Tiles: ${report.metrics.visibleTerrainTiles}`
+      : '';
+    body.appendChild(metrics);
+
+    const run = document.createElement('button');
+    run.type = 'button';
+    run.textContent = 'Executar análise agora';
+    run.addEventListener('click', () => {
+      core?.runAnalysis();
+      this.renderAICore();
+    });
+    body.appendChild(run);
+
+    const agentTitle = document.createElement('h3');
+    agentTitle.textContent = 'AGENTES ATIVOS';
+    body.appendChild(agentTitle);
+    for (const agent of report?.agents || []) {
+      const row = document.createElement('p');
+      row.textContent = `${agent.id} — ${agent.status} · ${agent.inspected} inspecionado(s)`;
+      body.appendChild(row);
+    }
+
+    const findingTitle = document.createElement('h3');
+    findingTitle.textContent = 'DIAGNÓSTICOS';
+    body.appendChild(findingTitle);
+    if (!report?.findings?.length) {
+      const empty = document.createElement('p');
+      empty.className = 'ok';
+      empty.textContent = 'Nenhum alerta encontrado na última análise.';
+      body.appendChild(empty);
+    } else {
+      for (const finding of report.findings) {
+        const row = document.createElement('p');
+        row.className = finding.severity === 'error' ? 'bad' : finding.severity === 'warning' ? 'warn' : 'dim';
+        row.textContent = `[${finding.severity.toUpperCase()}] ${finding.agent}: ${finding.message}`;
+        body.appendChild(row);
+      }
+    }
   }
 
   renderSettings() {
