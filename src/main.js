@@ -14,6 +14,7 @@
 // ============================================================================
 
 import * as THREE from 'three';
+import { StarFrontierAICore } from './ai/aiCore.js';
 import { Engine, Input } from './core/engine.js';
 import { BODIES, getBody } from './world/bodies.js';
 import { buildBodyVisual, buildStarfield, zoneWorldPos, upAt, dominantBody, updateEarthElevationForPosition } from './world/planet.js';
@@ -231,9 +232,19 @@ for (const t of civilTransportFleet) t.nudgeIfOverlappingPlayer(player);
 // ---------------------------------------------------------------------------
 // The `game` composition object — what save.js and ui.js see.
 // ---------------------------------------------------------------------------
+const aiCore = new StarFrontierAICore({
+  contextProvider: () => ({
+    bodies: BODIES,
+    assets: [{ id: 'earth-jau-osm-terrain', kind: 'glb', path: 'earth/jau/jau-osm-terrain-sample.glb' }],
+    scene: engine.scene,
+    rendererInfo: engine.renderer.info,
+    terrain: earthTerrainTileManager?.getStats() ?? null
+  })
+});
+
 const game = {
   engine, input, player, ship, civilTransportFleet, inventory, worldState, factionState, traversal,
-  settings,
+  settings, aiCore,
   pickupsCollected: new Set(),
   applyLoadedMode(mode) {
     traversal.mode = mode === 'PILOTING' ? MODE.PILOTING : MODE.ON_FOOT;
@@ -250,6 +261,7 @@ spawnPickups(game.pickupsCollected);
 player.civilTransportFleet = civilTransportFleet;
 const multiplayer = new Multiplayer({ engine, player, ship, traversal, civilTransportFleet });
 const ui = new UI(document.getElementById('ui-root'), game);
+aiCore.runAnalysis();
 const devTools = new DevTools(game, ui, input, BODIES);
 const tuner = new Tuner(input, engine); // F8 — Jaron's no-AI-usage tuning panel
 const colliderDebug = new ColliderDebug(engine, input, BODIES, ship); // F7 — see the physics
@@ -369,6 +381,7 @@ input.onPress('KeyB', () => {
 input.onPress('KeyI', () => ui.togglePanel('inv'));
 input.onPress('KeyM', () => ui.togglePanel('map'));
 input.onPress('KeyO', () => ui.togglePanel('settings'));
+input.onPress('F6', () => ui.togglePanel('ai'));
 input.onPress('KeyH', () => ui.toggleHelp());
 input.onPress('Escape', () => ui.closePanels());
 input.onPress('KeyC', () => { chaseCam = !chaseCam; });
@@ -637,10 +650,17 @@ function discoverCivilStopIfDocked() {
 // Main update registration (order matters — see header).
 // ---------------------------------------------------------------------------
 let saveTimer = 0;
+let aiScanTimer = 0;
 let gameplayPaused = true;
 engine.addUpdater((dt) => {
   if (gameplayPaused) { input.endFrame(); return; }
   updateLighting(lighting, engine, BODIES);
+  aiScanTimer += dt;
+  if (aiScanTimer >= 20) {
+    aiScanTimer = 0;
+    aiCore.runAnalysis();
+    if (ui.openPanel === ui.aiPanel) ui.renderAICore();
+  }
   const panelsOpen = ui.anyPanelOpen() || devTools.anyPanelOpen() || tuner.anyPanelOpen();
   controls.mouseSensitivity = settings.get('mouseSens');
   controls.touchCameraSensitivity = settings.get('touchSens');

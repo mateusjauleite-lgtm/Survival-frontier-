@@ -9,6 +9,7 @@ on:
       - feat/earth-dem-proximity
       - fix/jau-greenland-spawn
       - feat/jau-spherical-world-integration
+      - feat/star-frontier-ai-core
   pull_request:
     branches:
       - main
@@ -74,7 +75,9 @@ jobs:
           test -s dist/earth/jau/jau-osm-landcover-water.geojson
           test -s dist/earth/jau/jau-srtm3-dem.json
           test -s dist/src/main.js || grep -q '<script type="module"' dist/index.html
-          echo "Web bundle and runtime assets are present."
+          # Confirm the AI diagnostics panel is bundled in the Android web payload.
+          grep -R -q "STAR FRONTIER AI CORE" dist/assets
+          echo "Web bundle, AI core, and runtime assets are present."
 
       - name: Add Android platform
         run: npx cap add android

@@ -1,3 +1,35 @@
+## 2026-12-18 20:17 BRT — Alexia — STAR FRONTIER AI CORE — first local runtime foundation
+
+**State:** Implemented on `feat/star-frontier-ai-core`, branched from PR #10
+head `6426fe53b76c5dae4145b8df988857770f324d50`. Draft PR #11 targets
+`feat/jau-spherical-world-integration`. PR #10 and PR #9 remain untouched;
+`main` is unchanged.
+
+**Shipped in source:** Added an offline deterministic AI core with pluggable
+agents for world-registry integrity, GLB/asset catalog metadata, and renderer /
+terrain diagnostics. Exposed the core through the gameplay composition object,
+added an in-game diagnostics panel with F6 and a visible touch-access button,
+an on-demand analysis action, and a bounded 20-second scan interval while
+gameplay is active. Added headless regression coverage and an Android Actions
+push trigger for this isolated branch.
+
+**Boundary:** This first core is an intelligent diagnostics/orchestration
+foundation, not a bundled neural network or generative model. It does not make
+automatic gameplay, physics, collision, terrain, save, or asset mutations.
+Future model providers and GLB runtime loading remain separate integrations.
+
+**Verified:** Source edits committed. Android APK run #179 was triggered for
+the initial AI-core branch commit; the touch-access follow-up commit was
+pushed afterward, and its own build status must be confirmed separately.
+The last previously verified APK was run #178 from commit
+`d3242199f02b07575a16076dd95875d3908a3d1b`, not this AI branch.
+
+**Next up:** Confirm regression/build/APK results for the final branch head,
+then install and inspect the resulting APK on the Android device. Keep PR #11
+in Draft and unmerged pending review.
+
+---
+
 ## 2026-12-17 — Alexia — Full-scale Earth, Jaú local frame and solar lighting
 
 **Timestamp:** 2026-12-17 BRT (UTC−03:00).
