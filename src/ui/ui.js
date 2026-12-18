@@ -40,6 +40,13 @@ export class UI {
     this.mapPanel = makePanel(root, 'CORPOS CELESTES CONHECIDOS', 'map-panel');
     this.settingsPanel = makePanel(root, 'CONFIGURAÇÕES', 'settings-panel');
     this.aiPanel = makePanel(root, 'STAR FRONTIER AI CORE', 'ai-panel');
+    this.aiAccessButton = el('button', 'sf-ai-access');
+    this.aiAccessButton.type = 'button';
+    this.aiAccessButton.textContent = 'AI CORE';
+    this.aiAccessButton.setAttribute('aria-label', 'Abrir núcleo de inteligência');
+    this.aiAccessButton.style.cssText = 'position:fixed;top:calc(112px + env(safe-area-inset-top, 0px));left:8px;z-index:28;pointer-events:auto;background:rgba(8,12,16,0.88);border:1px solid #64b5f6;color:#d9efff;padding:7px 10px;font:700 10px Segoe UI, sans-serif;letter-spacing:0.08em;border-radius:4px;';
+    this.aiAccessButton.addEventListener('click', () => this.togglePanel('ai'));
+    root.appendChild(this.aiAccessButton);
     [this.invPanel, this.shipPanel, this.mapPanel, this.settingsPanel, this.aiPanel].forEach((panel) => {
       panel.querySelector('.panel-close').addEventListener('click', () => this.closePanels());
     });
