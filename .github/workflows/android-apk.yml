@@ -9,6 +9,7 @@ on:
       - feat/earth-dem-proximity
       - fix/jau-greenland-spawn
       - feat/jau-spherical-world-integration
+      - test/verdant-world-engine-bridge
   pull_request:
     branches:
       - main
@@ -57,6 +58,14 @@ jobs:
           python3 -m pip install --disable-pip-version-check numpy netCDF4
           python3 scripts/prepare-etopo2022.py
 
+      - name: Fetch Verdant World GLB from the Space Engine foundation branch
+        run: |
+          mkdir -p assets/space-engine
+          git fetch --no-tags origin feat/space-engine-foundation
+          git show FETCH_HEAD:src/space-engine/Verdant_World.glb > assets/space-engine/Verdant_World.glb
+          test -s assets/space-engine/Verdant_World.glb
+          ls -lh assets/space-engine/Verdant_World.glb
+
       - name: Run regression tests
         run: |
           npm test
@@ -70,6 +79,7 @@ jobs:
           test -s dist/index.html
           test -s dist/assets/manifest.json
           test -s dist/lib/three.module.js
+          test -s dist/assets/space-engine/Verdant_World.glb
           test -s dist/earth/jau/jau-osm-terrain-sample.glb
           test -s dist/earth/jau/jau-osm-landcover-water.geojson
           test -s dist/earth/jau/jau-srtm3-dem.json
