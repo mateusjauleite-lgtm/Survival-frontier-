@@ -41,6 +41,7 @@ import { CivilTransport } from './world/civilTransport.js';
 import { initLighting, updateLighting } from './render/lighting.js';
 import { enableShadows } from './render/props.js';
 import { createStartupExperience } from './ui/startupExperience.js';
+import { createSpaceEngineAssetMessage, receiveSpaceEngineAsset } from './world/spaceEngineAssetBridge.js';
 import './ui/startup.css';
 
 async function bootStarFrontier() {
@@ -250,6 +251,30 @@ spawnPickups(game.pickupsCollected);
 player.civilTransportFleet = civilTransportFleet;
 const multiplayer = new Multiplayer({ engine, player, ship, traversal, civilTransportFleet });
 const ui = new UI(document.getElementById('ui-root'), game);
+
+// Space Engine -> World Engine handoff probe. The model is visual-only:
+// Earth's existing DEM remains authoritative for ground, altitude and collision.
+const verdantMessage = createSpaceEngineAssetMessage({
+  assetId: 'verdant-world-test-v1',
+  url: './assets/space-engine/Verdant_World.glb',
+  bodyId: earthBody.id
+});
+game.spaceEngineTransfer = { state: 'sent', message: verdantMessage };
+receiveSpaceEngineAsset({
+  message: verdantMessage,
+  earthBody,
+  onStatus: (status) => {
+    game.spaceEngineTransfer = status;
+    console.info('[Space Engine -> World Engine]', status);
+    if (status.state === 'ready') {
+      ui.showToast('SPACE ENGINE → WORLD ENGINE: Verdant World recebido. Teste visual ativo; colisão continua na Earth.', 6500);
+    }
+  }
+}).catch((error) => {
+  game.spaceEngineTransfer = { state: 'failed', error: error.message };
+  console.error('[Space Engine -> World Engine] Verdant World transfer failed:', error);
+  ui.showToast('Falha ao receber Verdant World. Earth original preservada.', 6500);
+});
 const devTools = new DevTools(game, ui, input, BODIES);
 const tuner = new Tuner(input, engine); // F8 — Jaron's no-AI-usage tuning panel
 const colliderDebug = new ColliderDebug(engine, input, BODIES, ship); // F7 — see the physics
