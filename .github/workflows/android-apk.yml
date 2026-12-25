@@ -49,6 +49,7 @@ jobs:
           python3 scripts/prepare-earth-blue-marble.py
 
       - name: Prepare NOAA ETOPO physical elevation data
+        if: hashFiles('scripts/prepare-etopo2022.py') != ''
         run: |
           python3 -m pip install --disable-pip-version-check numpy netCDF4
           python3 scripts/prepare-etopo2022.py
@@ -56,7 +57,7 @@ jobs:
       - name: Run regression tests
         run: |
           npm test
-          node test/earth-elevation.test.mjs
+          if [ -f test/earth-elevation.test.mjs ]; then node test/earth-elevation.test.mjs; else echo 'ETOPO-specific test is not part of this foundation branch; skipping.'; fi
 
       - name: Build web application
         run: npm run build
